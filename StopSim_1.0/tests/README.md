@@ -1,8 +1,11 @@
 # StopSim reference tests
 
 Regression tests for the StopSim rewrite. Every change to StopSim is checked
-against `reference/`, which was produced by the Geant4 10.4.3 build of the
-commit that added these tests (original StopSim 1.0 plus the nuclear-table fix).
+against `reference/` (and `reference_long/`), produced by the Geant4 11.5 build
+(`bin/stopsim`) of commit 7d85cf4. The same commit built against Geant4 10.4.3
+(`bin/stopsim-g4-10.4`) reproduces `reference_g4-10.4/` and
+`reference_long_g4-10.4/` exactly; the differences between the two versions are
+explained in ../ROADMAP.md (step 3).
 
 ## Cases (`cases/`)
 
@@ -28,14 +31,9 @@ the `STOPSIM_TESTDATA` environment variable, which `run_tests.sh` sets.
 
 ## Running
 
-The Geant4 11.5 build runs with `bin/stopsim-g4-11.5` (it clears the Geant4
-10.4 dataset variables that `~/.bashrc` sets).
-
-
 ```bash
-# StopSim needs its Geant4 environment, e.g. for the 10.4 build:
-source /home/lucian/geant4-v10-install/bin/geant4.sh
-./run_tests.sh /path/to/StopSim /some/output/dir          # all cases
+# bin/stopsim sets up Geant4 11.5 itself (bin/stopsim-g4-10.4: Geant4 10.4)
+./run_tests.sh ../../bin/stopsim /some/output/dir         # all cases
 ./run_tests.sh /path/to/StopSim /some/output/dir sorin    # one case
 ./compare.py reference /some/output/dir --exact           # bit-identical?
 ./compare.py reference /some/output/dir                   # within 3 sigma?

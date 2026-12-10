@@ -51,13 +51,15 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
          sampled CM angles against the table. In the log, in the StopSimReport,
          as histograms in `Diagnostics/` and in `<output>_diagnostics.pdf`
          (`/StopSim/run/diagnosticsPlots false` to skip the PDF).
-3. **Port to Geant4 11.5**: new `CorrectionsAlongStep` signature,
+3. **Port to Geant4 11.5** — *done 2026-12-10: `stopsim` (and APCAD's Run
+   button) runs the 11.5 build; `stopsim-g4-10.4` the same code on 10.4.
+   References regenerated on 11.5, 10.4 ones kept in `tests/reference*_g4-10.4`.*: new `CorrectionsAlongStep` signature,
    `G4EmProcessOptions` -> `G4EmParameters`, modern CMake. Validate against
    `tests/reference` statistically; explain every difference.
    - [x] builds against 10.4 and 11.5 (`StopSimG4Compat.hh`, version checks);
-         10.4 stays bit-identical to the references. 11.5 build:
-         `build.sh ../StopSim_build_g4-11.5 /home/lucian/geant4-v11.5-install`,
-         run with `bin/stopsim-g4-11.5`.
+         10.4 stays bit-identical to its references. Builds:
+         `build.sh ../StopSim_build_main` (11.5, default),
+         `build.sh ../StopSim_build_main_g4-10.4 /home/lucian/geant4-v10-install`.
    - [x] external el. tables used on 11.5 (hook ported, steps counted)
    - [x] `/StopSim/run/printBuiltinDEDX`: Geant4's own dE/dx per ion x material
    - [x] 10000-trace comparison (`tests/cases/long`) 10.4 vs 11.5:

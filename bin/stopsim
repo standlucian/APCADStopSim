@@ -1,5 +1,8 @@
 #!/bin/bash
-# Run StopSim (current build from git main) with the Geant4 10.4 environment.
-# The original, unfixed build is still available as "stopsim-legacy".
-source /home/lucian/geant4-v10-install/bin/geant4.sh
+# Run StopSim (current build from git main) with Geant4 11.5.
+# ~/.bashrc loads Geant4 10.4, whose dataset variables (G4LEDATA, ...) Geant4 11
+# would obey: clear them so 11.5 uses its own data.
+# Geant4 10.4 build: stopsim-g4-10.4; original unfixed code: stopsim-legacy.
+for v in $(env | grep -oE '^G4[A-Z0-9_]*DATA'); do unset "$v"; done
+source /home/lucian/geant4-v11.5-install/bin/geant4.sh
 exec /home/lucian/APCADStopSim/StopSim_build_main/StopSim "$@"
