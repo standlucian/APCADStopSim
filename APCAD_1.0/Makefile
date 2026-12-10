@@ -37,12 +37,15 @@ clean:
 ###
 
 
-apcadDict.$(SrcSuf): rootapp.h apcadLinkDef.h
+apcadDict.$(SrcSuf): rootapp.h apcadLinkDef.h $(filter-out apcadLinkDef.h,$(wildcard *.h))
 	@echo "Generating dictionary $@..."
-	$(ROOTCINT) -f $@ -c $^
+	$(ROOTCINT) -f $@ -c rootapp.h apcadLinkDef.h
 
 .$(SrcSuf).$(ObjSuf):
-	$(CXX)  $(CXXFLAGS) -c $< -g -std=c++17 
+	$(CXX)  $(CXXFLAGS) -c $< -g -std=c++17 -MMD -MP
+
+# header dependencies (-MMD): a changed header rebuilds every object that includes it
+-include $(OBJS:.$(ObjSuf)=.d)
 
 #-D_GLIBCXX_DEBUG -D_GLIBCXX_DEBUG_PEDANTIC doesn't work with root!!!
 
