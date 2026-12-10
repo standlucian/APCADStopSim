@@ -59,6 +59,9 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
    - [x] APCAD StopSim form: **Run** button (writes `<out>_run.mac`, launches
          `bin/stopsim` in the background, progress bar, Stop = graceful SIGINT)
    - [ ] APCAD StopSim form: **2D drawing of the target layers**
+   - [ ] APCAD StopSim form: show the end-of-run summary and the diagnostics
+         plots in the app after a run (from the StopSimReport and the
+         `Diagnostics/` folder of the output file)
 
 ## Decisions
 
