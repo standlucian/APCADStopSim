@@ -1287,16 +1287,22 @@ StopSim::~StopSim(){
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
 void StopSim::SetLayerNum(Int_t num){ 
+  // Remove the old layer rows. Deleting a parent frame first (as this code
+  // used to) destroys the children's X windows behind their backs, and doing
+  // it synchronously inside the combo box's own Selected() signal leaves
+  // queued redraws pointing at freed widgets -> BadWindow / segfault.
+  // Instead: the row owns its widgets (deep cleanup) and is deleted deferred.
   for(int i=0; i<nLayers; i++){
+    THFrame[i]->SetCleanup(kDeepCleanup);
+    THFrame[i]->UnmapWindow();
     TListFrame->RemoveFrame(THFrame[i]);
-    delete THFrame[i];
-    delete TmatCombo[i];
-    delete TmatLabel[i];
-    delete TthickLabel[i];
-    delete TthickNumber[i];
-    delete TthickUnitLabel[i];
+    THFrame[i]->DeleteWindow();   // deletes the row and its widgets once the event is done
   }
- 
+  if(nLayers>0){
+    delete[] THFrame; delete[] TmatCombo; delete[] TmatLabel;
+    delete[] TthickLabel; delete[] TthickNumber; delete[] TthickUnitLabel;
+  }
+
   nLayers=num+1;
   
   THFrame = new TGHorizontalFrame *[nLayers];
