@@ -10,6 +10,8 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
   `{TargetLike,BeamLike}{Stopped,Escaped}`) and `InfoTree` (`nLayers`,
   `LayerMat1..5`, `LayerThick`, `timeRes`, `MaxTime`, `MaxBeta`, `TrackBeamLike`).
   New information may be added; existing names and meanings may not change.
+  Added so far: `StopSimReport` (TObjString: run summary + stopping-power
+  sources), InfoTree `BeamIons`, `Reactions`, `RecordedReactions`.
 - **Macro commands**: APCAD's "Simulate ion stopping" form (`APCAD_1.0/stopsim.cxx`)
   writes and imports macros using the existing `/StopSim/...` commands. Keep
   them working; new commands may be added.
@@ -31,7 +33,13 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
    - [ ] ions are tracked down to 1 keV, tables start at 10 keV: 11-18% of the
          recoil flight time (Sorin, Ni) is below the table. Decide: extend
          tables to 1 keV, or fall back to Geant4 below the table
-   - [ ] progress output (events, reactions, rate, ETA)
+   - [x] progress output (events, reactions, rate, ETA):
+         `/StopSim/run/progressInterval` (default 10 s)
+   - [x] run length by number of recorded reactions:
+         `/StopSim/run/stopAfterReactions N` (`/run/beamOn` becomes a cap; warns if
+         no reactions, or if the cap is hit first); APCAD form: "Stop after N
+         recorded reactions". Test case `sorin_reactions`.
+   - [x] failed macro command gives exit status 1 (was 0)
    - [ ] end-of-run summary (recoils, stop layers, escapes, energy coverage,
          sampled reaction angles) and a diagnostics plot file
 3. **Port to Geant4 11.5**: new `CorrectionsAlongStep` signature,

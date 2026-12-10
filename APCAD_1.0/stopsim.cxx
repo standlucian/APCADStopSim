@@ -425,14 +425,30 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 		TGHorizontalFrame *BprimHFrame = new TGHorizontalFrame(bSetupFrame,406,26,kHorizontalFrame);
 		bSetupFrame->AddFrame(BprimHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,20,2,2,2));
 		
-			TGLabel *Bprimlabel = new TGLabel(BprimHFrame,"Number of primary Ions");
-			Bprimlabel->SetTextJustify(36);
-			Bprimlabel->SetMargins(0,0,0,0);
-			Bprimlabel->SetWrapLength(-1);
-			BprimHFrame->AddFrame(Bprimlabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			BprimLabel = new TGLabel(BprimHFrame,"Number of primary Ions");
+			BprimLabel->SetTextJustify(36);
+			BprimLabel->SetMargins(0,0,0,0);
+			BprimLabel->SetWrapLength(-1);
+			BprimHFrame->AddFrame(BprimLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
 			
 			Bprimnumber = new TGNumberEntry(BprimHFrame, (Double_t) 100000,8,-1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAPositive);
 			BprimHFrame->AddFrame(Bprimnumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+		
+		// stop the run after a number of recorded reactions (/StopSim/run/stopAfterReactions)
+		TGHorizontalFrame *BreacHFrame = new TGHorizontalFrame(bSetupFrame,406,26,kHorizontalFrame);
+		bSetupFrame->AddFrame(BreacHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,20,2,2,2));
+		
+			BreacCheck = new TGCheckButton(BreacHFrame,"Stop after");
+			BreacCheck->SetToolTipText("End the run once this many reactions have been recorded (written as traces).\nThe number of primary ions above is then only an upper limit.");
+			BreacCheck->Connect("Clicked()","StopSim",this,"ToggleReactionTarget()");
+			BreacHFrame->AddFrame(BreacCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			
+			BreacNumber = new TGNumberEntry(BreacHFrame, (Double_t) 5000,8,-1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAPositive);
+			BreacHFrame->AddFrame(BreacNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			
+			TGLabel *BreacLabel = new TGLabel(BreacHFrame,"recorded reactions");
+			BreacHFrame->AddFrame(BreacLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			BreacNumber->SetState(kFALSE);
 		
 /// Physics Setup
 	pSetupFrame = TabFrame->AddTab("Physics");
@@ -1404,6 +1420,13 @@ void StopSim::ToggleGauss(){
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
+void StopSim::ToggleReactionTarget(){
+  // with a reaction target, the beam-ion number only caps the run
+  BreacNumber->SetState(BreacCheck->IsDown());
+  BprimLabel->SetText(BreacCheck->IsDown() ? "Max. number of primary Ions" : "Number of primary Ions");
+  ((TGCompositeFrame*)BprimLabel->GetParent())->Layout();
+}
+
 void StopSim::ToggleBSize(){
   if(BSizeCheck->IsDown()){
 	BWidthXFrame->AddFrame(BWidthXLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
@@ -2332,6 +2355,10 @@ bool StopSim::SetupMacro(){
   sprintf(tmp, "/gps/ion %i %i %i 0\n", int(BZnumber->GetNumber()), int(BAnumber->GetNumber()), int(BinitChargeNumber->GetNumber()));
   macro.append(tmp);
   
+  if(BreacCheck->IsDown()){
+    sprintf(tmp, "\n/StopSim/run/stopAfterReactions %i", int(BreacNumber->GetNumber()));
+    macro.append(tmp);
+  }
   sprintf(tmp, "\n/run/beamOn %i\n", int(Bprimnumber->GetNumber()));
   macro.append(tmp);
   
@@ -2376,6 +2403,8 @@ void StopSim::LoadMacro(){
       ToggleGauss();
       BSizeCheck->SetState(kButtonUp); 
       ToggleBSize();
+      BreacCheck->SetState(kButtonUp);
+      ToggleReactionTarget();
       
       while(ExtElStopPowerText.size()){
 	extElCombo->Select(ExtElStopPowerText.size()-1);
@@ -2683,6 +2712,12 @@ void StopSim::ProcessCommand(string cmd, char* arg1, char* arg2, char* arg3, cha
    BinitChargeNumber->SetNumber(atoi(arg3));
  }else if(cmd == "/run/beamOn"){
    Bprimnumber->SetNumber(atoi(arg1));
+ }else if(cmd == "/StopSim/run/stopAfterReactions"){
+   BreacNumber->SetNumber(atoi(arg1));
+   BreacCheck->SetState(atoi(arg1)>0 ? kButtonDown : kButtonUp);
+   ToggleReactionTarget();
+ }else if(cmd == "/StopSim/run/progressInterval"){
+   //not shown in the form
  }else if(cmd == "/StopSim/Transfer/setExEn"){
    pTransferexENumber->SetNumber(atof(arg1));
  }else if(cmd == "/StopSim/Transfer/setGsEn"){

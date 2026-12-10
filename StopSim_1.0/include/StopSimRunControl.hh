@@ -1,0 +1,81 @@
+// StopSimRunControl: event and reaction bookkeeping for a run.
+//
+//  /StopSim/run/stopAfterReactions N   end the run once N reactions have been
+//                                      recorded (written as traces); /run/beamOn
+//                                      then only caps the number of beam ions.
+//                                      0 (default) = off.
+//  /StopSim/run/progressInterval T     print a progress line every T seconds of
+//                                      wall-clock time (default 10 s, 0 = off).
+//
+// A "reaction" is an event in which the Coulex or transfer excitation happened.
+// "Recorded" means its trace was written to the output (passed all selections:
+// single excitation, exit-angle cuts, ...). The stop condition counts recorded
+// reactions, since those set the statistical precision.
+//
+// Bookkeeping draws no random numbers; it never changes a result. Stopping
+// on a count (not on what the events looked like) does not bias the traces.
+
+#ifndef StopSimRunControl_h
+#define StopSimRunControl_h 1
+
+#include "G4UImessenger.hh"
+#include "globals.hh"
+
+#include <chrono>
+
+class G4UIdirectory;
+class G4UIcmdWithAnInteger;
+class G4UIcmdWithADoubleAndUnit;
+
+class StopSimRunControl
+{
+public:
+  static StopSimRunControl* Instance();
+
+  void SetReactionTarget(long n) { fTarget = n; }
+  long GetReactionTarget() const { return fTarget; }
+  void SetProgressInterval(G4double seconds) { fInterval = seconds; }
+
+  // hooks
+  void BeginRun(long eventsRequested);
+  void EndEvent();
+  void ReactionHappened() { fReactions++; }
+  void ReactionRecorded();
+  void EndRun();
+
+  long GetEvents() const { return fEvents; }
+  long GetReactions() const { return fReactions; }
+  long GetRecorded() const { return fRecorded; }
+  long GetEventsRequested() const { return fRequested; }
+  G4bool StoppedOnTarget() const { return fStoppedOnTarget; }
+
+  // short text for the end-of-run report / output file
+  G4String Summary() const;
+
+private:
+  StopSimRunControl();
+  void PrintProgress(G4bool final);
+  G4double Elapsed() const;
+
+  long fTarget = 0;
+  G4double fInterval = 10.;   // s
+  long fRequested = 0, fEvents = 0, fReactions = 0, fRecorded = 0;
+  G4bool fStoppedOnTarget = false, fWarnedNoReactions = false;
+  std::chrono::steady_clock::time_point fStart, fLastPrint;
+};
+
+class StopSimRunControlMessenger : public G4UImessenger
+{
+public:
+  explicit StopSimRunControlMessenger(StopSimRunControl* rc);
+  ~StopSimRunControlMessenger() override;
+  void SetNewValue(G4UIcommand* cmd, G4String value) override;
+
+private:
+  StopSimRunControl* fControl;
+  G4UIdirectory* fDir;
+  G4UIcmdWithAnInteger* fTargetCmd;
+  G4UIcmdWithADoubleAndUnit* fIntervalCmd;
+};
+
+#endif

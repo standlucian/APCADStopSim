@@ -35,6 +35,11 @@
 
 
 #include "G4RunManager.hh"
+#include "G4Version.hh"
+#include "G4coutDestination.hh"
+#include "G4strstreambuf.hh"
+#include "StopSimEventAction.hh"
+#include "StopSimRunControl.hh"
 #include "G4UImanager.hh"
 
 #include "StopSimDetectorConstruction.hh"
@@ -74,6 +79,8 @@ int main(int argc,char** argv)
   runManager->SetUserAction(pga = new StopSimPrimaryGeneratorAction);
   runManager->SetUserAction(new StopSimRunAction(PhysList, pga, Detector));
   runManager->SetUserAction(StopSimSteppingAction::getInstance()); 
+  runManager->SetUserAction(new StopSimEventAction);
+  StopSimRunControl::Instance();   // registers /StopSim/run/ commands
   
   // Creation of the analysis manager
   StopSimHisto* analysis = StopSimHisto::getInstance();
@@ -99,7 +106,27 @@ int main(int argc,char** argv)
   // Batch mode
   G4String command = "/control/execute ";
   G4String fileName = argv[1];
+  G4bool macroFailed = false;
+#if G4VERSION_NUMBER >= 1060
   UI->ApplyCommand(command+fileName);
+  macroFailed = (UI->GetLastReturnCode() != 0);
+#else
+  // Geant4 10.4 cannot report a failed macro command; G4UIbatch only prints
+  // "Batch is interrupted" on G4cerr. Watch for it, so a failed macro gives
+  // a non-zero exit status (needed by scripts and APCAD's Run button).
+  G4coutDestination watcher;
+  watcher.AddCerrTransformer([&macroFailed](G4String& msg) {
+    if (msg.find("Batch is interrupted") != std::string::npos) macroFailed = true;
+    return true;
+  });
+  // 10.4 only applies cerr transformers if a cout transformer exists (bug)
+  watcher.AddCoutTransformer([](G4String&) { return true; });
+  G4coutbuf.SetDestination(&watcher);
+  G4cerrbuf.SetDestination(&watcher);
+  UI->ApplyCommand(command+fileName);
+  G4coutbuf.SetDestination(nullptr);
+  G4cerrbuf.SetDestination(nullptr);
+#endif
   
   // job termination
 #ifdef G4VIS_USE
@@ -111,6 +138,10 @@ int main(int argc,char** argv)
 
 G4cout << "Simulation took dT="<<(clock()-t1)/CLOCKS_PER_SEC<<"s"<<G4endl;
 
+  if (macroFailed) {
+    G4cerr << "StopSim: macro '" << fileName << "' was interrupted by a failed command" << G4endl;
+    return 1;
+  }
   return 0;
 }
 

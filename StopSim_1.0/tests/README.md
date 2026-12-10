@@ -10,6 +10,7 @@ commit that added these tests (original StopSim 1.0 plus the nuclear-table fix).
 |---|---|---|
 | `ni10um` | 62Ni(13C,12C)63Ni transfer, 1 layer Ni, external el. + nucl. dE/dx tables, target-like recoil, `ForceExcitation` | 20k |
 | `sorin` | 151Eu(11B,10Be)152Gd transfer, Au/Eu/Au, 8 external tables, placeholder cross-section | 100k |
+| `sorin_reactions` | as `sorin`, but ends after 2000 recorded reactions (`/StopSim/run/stopAfterReactions`); its traces equal the first 2000 of `sorin` | until 2000 reactions |
 | `example` | APCAD's bundled example: 120Sn beam on C/Cu, beam-like tracking, `KillInLayer2/3`, `ForceTargetLikeExit`, no external tables | 200k |
 
 Each macro fixes the random seed with `/random/setSeeds`, so a given build

@@ -40,6 +40,7 @@
 #include "G4TransferReaction.hh"
 #include "G4IonTable.hh"
 #include "StopSimReport.hh"
+#include "StopSimRunControl.hh"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
@@ -87,6 +88,7 @@ void StopSimRunAction::BeginOfRunAction(const G4Run* aRun)
   }
   std::vector<const G4Material*> mats(analysis->GetLayerMaterials().begin(), analysis->GetLayerMaterials().end());
   StopSimReport::Instance()->ResetCounters();
+  StopSimRunControl::Instance()->BeginRun(aRun->GetNumberOfEventToBeProcessed());
   G4cout << StopSimReport::Instance()->StartupReport(ions, mats) << G4endl;
 
 #ifdef G4VIS_USE
@@ -120,6 +122,7 @@ void StopSimRunAction::EndOfRunAction(const G4Run* )
    }
    else BeamIon = primary->GetParticleGun()->GetParticleDefinition();
    
+   StopSimRunControl::Instance()->EndRun();
    G4cout << StopSimReport::Instance()->EndOfRunReport() << G4endl;
 
    // Save the histrogramms and trees

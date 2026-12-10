@@ -223,6 +223,7 @@ private:
   TH3F* BetaTimeLayerHist;
   TH1F **ElStopHistoArr, **NucStopHistoArr;
   std::vector<G4Material*> LayerMatVec;
+  Long64_t nBeamIons = 0, nReactions = 0, nRecorded = 0;
   std::vector<G4float> LayerThickVec;
   std::vector<interactionPoint> IPlist;
   interactionPoint aPoint;

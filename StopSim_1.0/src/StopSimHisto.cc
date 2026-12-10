@@ -26,6 +26,7 @@
 
 #include "StopSimHisto.hh"
 #include "StopSimReport.hh"
+#include "StopSimRunControl.hh"
 #include "TObjString.h"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -249,6 +250,12 @@ void StopSimHisto::WriteInfos(G4double BeamE, G4ParticleDefinition* primary, Sto
   InfoTree->Branch("MaxTime",&MaxTime,"MaxTime/F");
   InfoTree->Branch("MaxBeta",&MaxBeta,"MaxBeta/F");
   InfoTree->Branch("TrackBeamLike",&TrackBeamLike,"TrackBeamLike/O");
+  InfoTree->Branch("BeamIons",&nBeamIons,"BeamIons/L");
+  InfoTree->Branch("Reactions",&nReactions,"Reactions/L");
+  InfoTree->Branch("RecordedReactions",&nRecorded,"RecordedReactions/L");
+  nBeamIons = StopSimRunControl::Instance()->GetEvents();
+  nReactions = StopSimRunControl::Instance()->GetReactions();
+  nRecorded = StopSimRunControl::Instance()->GetRecorded();
   InfoTree->Fill();
 }
 
@@ -360,7 +367,7 @@ void StopSimHisto::save(G4double BeamE, G4ParticleDefinition* primary, StopSimPh
   G4cout << "ROOT: files writing..." << G4endl;
   // stopping-power provenance, readable with  ((TObjString*)f->Get("StopSimReport"))->GetString()
   hfileROOT->cd();
-  TObjString(StopSimReport::Instance()->FullReport().c_str()).Write("StopSimReport");
+  TObjString((StopSimRunControl::Instance()->Summary() + StopSimReport::Instance()->FullReport()).c_str()).Write("StopSimReport");
   hfileROOT->Write();
   G4cout << "ROOT: files closing..." << G4endl;
   hfileROOT->Close();
@@ -614,6 +621,8 @@ void StopSimHisto::ExcitationReaction(const G4Step* fStep, G4bool coulex, G4bool
   vertex[1]=(fStep->GetPostStepPoint()->GetPosition()).getY()/millimeter;
   vertex[2]=(fStep->GetPostStepPoint()->GetPosition()).getZ()/millimeter - CenterOffset/millimeter;
   
+  StopSimRunControl::Instance()->ReactionHappened();
+
   if(coulex){
     ExcitedByCoulex=true;
   }
@@ -756,6 +765,7 @@ void StopSimHisto::WriteTrack(){
    InterpolateTrack();
   
    TraceTree->Fill();
+   if(ExcitedByCoulex || ExcitedByTransfer) StopSimRunControl::Instance()->ReactionRecorded();
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
