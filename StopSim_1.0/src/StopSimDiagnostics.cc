@@ -36,8 +36,10 @@ void StopSimDiagnostics::BeginRun(G4double timeStep_ps, const G4String& tracedIo
 }
 
 void StopSimDiagnostics::SetTransferTable(const std::vector<G4double>& energies_MeV,
-                                          const std::vector<G4double>& angles_deg, G4int aboveMax)
+                                          const std::vector<G4double>& angles_deg, G4int aboveMax,
+                                          G4bool angleIsRecoil)
 {
+  fAngleRecoil = angleIsRecoil;
   fTableE = energies_MeV;
   fTableAng = angles_deg;
   fAboveMax = (!fTableAng.empty() && fTableAng.back() < 180.) ? aboveMax : -1;
@@ -185,7 +187,7 @@ G4String StopSimDiagnostics::Summary() const
     Stat e, th, eT, thT;
     for (size_t i = 0; i < fReacE.size(); i++) { e.add(fReacE[i]); th.add(fReacTheta[i]); }
     for (size_t i = 0; i < fTraceE.size(); i++) { eT.add(fTraceE[i]); thT.add(fTraceTheta[i]); }
-    os << "  transfer reactions     (theta_cm = ejectile CM angle)\n";
+    os << Fmt("  transfer reactions     (theta_cm = %s CM angle, as in the table)\n", fAngleRecoil ? "recoil" : "ejectile");
     os << Fmt("    all sampled          %8zu   beam E %.3f - %.3f MeV (mean %.3f), theta_cm mean %.1f deg\n",
               fReacE.size(), e.lo, e.hi, e.mean(), th.mean());
     if (eT.n)
@@ -274,7 +276,7 @@ void StopSimDiagnostics::Write(TFile* file, const G4String& rootFileName) const
     if (!fTableE.empty()) { eLo = std::min(eLo, fTableE.front()); eHi = std::max(eHi, fTableE.back()); }
     hE = Hist("BeamE_atReaction", "Beam energy at the reaction (all sampled);E [MeV];reactions", 200, eLo - Pad(eLo, eHi), eHi + Pad(eLo, eHi));
     hEt = Hist("BeamE_atReaction_traced", "Beam energy at the reaction (written traces);E [MeV];reactions", 200, eLo - Pad(eLo, eHi), eHi + Pad(eLo, eHi));
-    hTh = Hist("ThetaCM", "Sampled CM angle (ejectile);#theta_{cm} [deg];reactions / deg", 180, 0, 180);
+    hTh = Hist("ThetaCM", fAngleRecoil ? "Sampled CM angle (recoil, table convention);#theta_{cm} [deg];reactions / deg" : "Sampled CM angle (ejectile);#theta_{cm} [deg];reactions / deg", 180, 0, 180);
     hThExp = Hist("ThetaCM_expected", "CM angle expected from the table;#theta_{cm} [deg];reactions / deg", 180, 0, 180);
     for (size_t i = 0; i < fReacE.size(); i++) { hE->Fill(fReacE[i]); hTh->Fill(fReacTheta[i]); }
     for (size_t i = 0; i < fTraceE.size(); i++) hEt->Fill(fTraceE[i]);

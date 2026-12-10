@@ -140,6 +140,10 @@ public:
   // cross-section above the table's last angle (only matters if it is < 180 deg):
   // 0 = zero (theta_cm sampled only up to the last angle), 1 = last value up to 180 deg
   void SetAboveMaxAngle(G4int mode){ fAboveMax = mode; G4cout << "** Transfer Reaction: cross-section above the table's last angle = " << (mode==0 ? "0" : "last value") << G4endl; }
+  // which particle's CM angle the table gives: 0 = ejectile (beam-like, default),
+  // 1 = recoil (target-like residual); theta_ejectile = 180 deg - theta_recoil
+  void SetTableAngle(G4int mode){ fTableAngleRecoil = (mode==1); G4cout << "** Transfer Reaction: table angle is the " << (fTableAngleRecoil ? "recoil (target-like)" : "ejectile (beam-like)") << " CM angle" << G4endl; }
+  G4bool TableAngleIsRecoil() const { return fTableAngleRecoil; }
   void SetBeamA(G4int a){beamA=a; G4cout << "** Transfer Reaction: Beam ion A=" << beamA << G4endl;};
   G4int GetTargetZ() const {return targetZ;}
   G4int GetTargetA() const {return targetA;}
@@ -200,6 +204,7 @@ private:
   void EnergyBracket(G4double E, G4int& i0, G4int& i1) const;
   G4String fTableSummary;
   G4int fAboveMax = -1;      // -1 = not set by the user
+  G4bool fTableAngleRecoil = false;
   G4double fMaxAngle = 180;  // last angle of the table [deg]
   long nReactions = 0, nBelow = 0, nAbove = 0;
   G4double reacEmin = DBL_MAX, reacEmax = 0;

@@ -34,7 +34,9 @@
 /StopSim/Transfer/beamA 13
 /StopSim/Transfer/setEnhance 500.000000
 /StopSim/Transfer/setTableFile {STOPSIM_TESTDATA}/CrossSection_62Ni_13C_Ni.txt
-# the table ends at theta_cm = 20 deg: no reactions above it
+# the table gives the 63Ni recoil's CM angle (0-20 deg: recoil forward, 12C
+# ejectile backward); no reactions above 20 deg
+/StopSim/Transfer/tableAngle recoil
 /StopSim/Transfer/aboveMaxAngle zero
 
 

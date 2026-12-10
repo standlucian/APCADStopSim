@@ -34,7 +34,8 @@ public:
   // transfer table: energies (MeV), angle grid (deg), what is used above the
   // last angle (0 = zero, 1 = last value, -1 = table reaches 180 deg)
   void SetTransferTable(const std::vector<G4double>& energies_MeV,
-                        const std::vector<G4double>& angles_deg, G4int aboveMax);
+                        const std::vector<G4double>& angles_deg, G4int aboveMax,
+                        G4bool angleIsRecoil = false);
 
   // hooks
   // xsec: the table interpolated to this energy, one value per angle of the grid
@@ -74,6 +75,7 @@ private:
   // transfer
   std::vector<G4double> fTableE, fTableAng;
   G4int fAboveMax = -1;
+  G4bool fAngleRecoil = false;   // table (and theta below) = recoil CM angle
   std::vector<float> fReacE, fReacTheta;   // all sampled reactions
   std::vector<G4double> fExpected;          // per angle interval, summed probabilities
   std::vector<long> fObserved;              // per angle interval

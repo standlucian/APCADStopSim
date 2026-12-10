@@ -126,7 +126,7 @@ G4cout << "TRANSFER::ReadXSecTable XSEC from file " << XSecFile << G4endl;
 	{	// angle-sampling check in the end-of-run summary
 		std::vector<G4double> tE, tA;
 		GetTableGrid(tE, tA);
-		StopSimDiagnostics::Instance()->SetTransferTable(tE, tA, fAboveMax);
+		StopSimDiagnostics::Instance()->SetTransferTable(tE, tA, fAboveMax, fTableAngleRecoil);
 	}
 
 	for(unsigned int i=0; i<xsecTable.size(); i++){
@@ -446,6 +446,8 @@ G4VParticleChange* G4TransferReaction::PostStepDoIt(const G4Track& track, const 
       for(size_t i=0; i<xs.size(); i++) xs[i]=xsec_interpol[i].xsec;
       StopSimDiagnostics::Instance()->TransferSampled(pKinE/MeV, pAngleTheta/degree, xs);
     }
+    // the table may give the recoil's CM angle; the kinematics below need the ejectile's
+    if(fTableAngleRecoil) pAngleTheta = 180*degree - pAngleTheta;
     if(VerboseLevel>1) G4cout << "	      CM projectile polar scattering angle is "<< std::fixed << std::setprecision(3)<<pAngleTheta/degree<<"° (bin #" << idT <<")"<<G4endl;
 
     pAnglePhi = 360*G4UniformRand()*degree; 	//projectile azimuthal angle phi is arbitary (no polarisation involved)
@@ -684,6 +686,8 @@ void G4TransferReaction::ParseXSecFile(const G4String& file)
      << first.begin()->first << " - " << first.rbegin()->first << " deg\n";
   if(!std::is_sorted(fileOrder.begin(), fileOrder.end()))
     os << "  NOTE: energies in the file were not in ascending order; they have been sorted.\n";
+  os << "  Angles are the " << (fTableAngleRecoil ? "RECOIL's (target-like residual)" : "EJECTILE's (beam-like)")
+     << " CM angle (/StopSim/Transfer/tableAngle)" << (fTableAngleRecoil ? ": theta_ejectile = 180 deg - theta_table" : "") << ".\n";
   os << "  Outside the energy range the cross-section of the nearest table energy is used.\n";
   if(fMaxAngle < 180)
     os << "  The last angle is " << fMaxAngle << " deg; above it the cross-section is "

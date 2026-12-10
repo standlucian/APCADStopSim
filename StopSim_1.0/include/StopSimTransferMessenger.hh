@@ -70,6 +70,7 @@ class StopSimTransferMessenger: public G4UImessenger
    G4UIcmdWithAnInteger* BeamACmd;
    G4UIcmdWithADouble* EnhanceCmd;
    G4UIcmdWithAString* AboveMaxCmd;
+   G4UIcmdWithAString* TableAngleCmd;
    G4UIcmdWithAnInteger* VerboseCmd;
 };
 

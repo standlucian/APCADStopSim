@@ -111,6 +111,14 @@ StopSimTransferMessenger::StopSimTransferMessenger(G4TransferReaction* trs)
   AboveMaxCmd->SetCandidates("zero last");
   AboveMaxCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
 
+  TableAngleCmd = new G4UIcmdWithAString("/StopSim/Transfer/tableAngle",this);
+  TableAngleCmd->SetGuidance("Whose CM angle the cross-section table gives:");
+  TableAngleCmd->SetGuidance("  ejectile : the beam-like ejectile's (default)");
+  TableAngleCmd->SetGuidance("  recoil   : the target-like recoil's; theta_ejectile = 180 deg - theta_recoil");
+  TableAngleCmd->SetParameterName("particle",false);
+  TableAngleCmd->SetCandidates("ejectile recoil");
+  TableAngleCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+
   VerboseCmd = new G4UIcmdWithAnInteger("/StopSim/Transfer/verbose", this);
   VerboseCmd->SetGuidance("Set Verbose level");
   VerboseCmd->SetParameterName("verb",false);
@@ -137,6 +145,7 @@ StopSimTransferMessenger::~StopSimTransferMessenger()
   delete BeamACmd;
   delete EnhanceCmd;
   delete AboveMaxCmd;
+  delete TableAngleCmd;
   delete VerboseCmd;
 }
 
@@ -180,6 +189,10 @@ void StopSimTransferMessenger::SetNewValue(G4UIcommand* command,G4String newValu
     else if (command == BeamACmd)
     {
       Transfer->SetBeamA(BeamACmd->GetNewIntValue(newValues));
+    }
+    else if (command == TableAngleCmd)
+    {
+      Transfer->SetTableAngle(newValues == "recoil" ? 1 : 0);
     }
     else if (command == AboveMaxCmd)
     {
