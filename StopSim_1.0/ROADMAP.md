@@ -60,7 +60,13 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
          run with `bin/stopsim-g4-11.5`.
    - [x] external el. tables used on 11.5 (hook ported, steps counted)
    - [x] `/StopSim/run/printBuiltinDEDX`: Geant4's own dE/dx per ion x material
-   - [ ] 10000-trace comparison (`tests/cases/long`) 10.4 vs 11.5
+   - [x] 10000-trace comparison (`tests/cases/long`) 10.4 vs 11.5:
+         stopping time Ni 0.1661 -> 0.1653 ps (-0.5%, 0.7 sigma),
+         Sorin 1.3833 -> 1.3885 ps (+0.4%, 0.7 sigma); stop layers, initial
+         beta/angle, vertex all within 2 sigma. One real change: in Ni the
+         12C ejectile leaves the target more often (43% -> 51%); 12C has no
+         table, so this is the along-step change below. It only matters with
+         ForceBeamLikeExit (not used in the Ni case).
    - Differences found so far (Geant4 itself, not StopSim):
      - Europium: Geant4's built-in electronic dE/dx below ~20 keV is half in
        11.5 (Gold unchanged). Only used below the tables' 10 keV (Gd152:
