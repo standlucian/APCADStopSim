@@ -108,10 +108,11 @@ void StopSimElStopModel::CorrectionsAlongStep(
   const G4Material* material = couple -> GetMaterial();
   G4double kineticEnergy = dynamicParticle -> GetKineticEnergy();
 
-  if(kineticEnergy == eloss) { return; }
-  
   //Check if a Loss Table for this Ion/Material combination was provided by the user
   G4int index = GetLossTableIndex(material, particle);
+  StopSimReport::Instance()->CountStep(StopSimReport::kElectronic, particle, material, index, kineticEnergy, length);
+
+  if(kineticEnergy == eloss) { return; }
 
   
   if(index>=0) {  //external table available
@@ -278,9 +279,9 @@ void StopSimElStopModel::ReadTable(G4String TableFile){
   if(!fi.good()){ //file doesn't exist / cant't be found / can't be opened
     G4cout << "Cannot find / open file with energy loss table '" << TableFile << "'" << G4endl;
     
-    //cause a crash :-)
-    int *ptr = NULL;
-    *ptr = 0;
+    G4ExceptionDescription ed;
+    ed << "Cannot open energy loss table '" << TableFile << "'";
+    G4Exception("ReadTable", "StopSim_ElTable", FatalException, ed);
     
   }
   
@@ -309,6 +310,15 @@ void StopSimElStopModel::ReadTable(G4String TableFile){
   
    
   ///fill loss table vectors
+  if(!oneread || EntryEn.empty()){
+    G4ExceptionDescription ed;
+    ed << "Energy loss table '" << TableFile << "' has no header line or no data points";
+    G4Exception("ReadTable", "StopSim_ElTable", FatalException, ed);
+  }
+  StopSimReport::Instance()->RegisterTable(StopSimReport::kElectronic, pZ, pA, matName, TableFile,
+      *std::min_element(EntryEn.begin(), EntryEn.end()),
+      *std::max_element(EntryEn.begin(), EntryEn.end()), EntryEn.size());
+
   TableZ.push_back(pZ);
   TableA.push_back(pA);
   TableMaterial.push_back(matName);

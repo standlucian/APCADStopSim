@@ -131,6 +131,12 @@ public:
   void SetBeamZ(G4int z){beamZ=z; G4cout << "** Transfer Reaction: Beam ion Z=" << beamZ << G4endl;};
 
   void SetBeamA(G4int a){beamA=a; G4cout << "** Transfer Reaction: Beam ion A=" << beamA << G4endl;};
+  G4int GetTargetZ() const {return targetZ;}
+  G4int GetTargetA() const {return targetA;}
+  G4int GetRecoilZ() const {return recoilZ;}
+  G4int GetRecoilA() const {return recoilA;}
+  G4int GetBeamZ() const {return beamZ;}
+  G4int GetBeamA() const {return beamA;}
   
   void SetEnhance(G4double en){Enhance = en; G4cout << "** Transfer Reaction: Enhancing XSec by a factor of " << Enhance << G4endl;};
 

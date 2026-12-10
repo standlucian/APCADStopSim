@@ -191,7 +191,14 @@ void StopSimNucStopModel::PrintDEDXTable(
   thisLossFlucFlag=oldFlag;
 }
 
-/// #########################################################################
+// #########################################################################
+
+void StopSimNucStopModel::CountStep(const G4Material* mat, const G4ParticleDefinition* p, G4double kinE)
+{
+  StopSimReport::Instance()->CountStep(StopSimReport::kNuclear, p, mat, GetLossTableIndex(mat, p), kinE);
+}
+
+// #########################################################################
 /// #####################        external tables        #####################
 /// #########################################################################
 
@@ -278,9 +285,9 @@ void StopSimNucStopModel::ReadTable(G4String TableFile){
   if(!fi.good()){ //file doesn't exist / cant't be found / can't be opened
     G4cout << "Cannot find / open file with energy loss table '" << TableFile << "'" << G4endl;
     
-    //cause a crash :-)
-    int *ptr = NULL;
-    *ptr = 0;
+    G4ExceptionDescription ed;
+    ed << "Cannot open energy loss table '" << TableFile << "'";
+    G4Exception("ReadTable", "StopSim_NucTable", FatalException, ed);
     
   }
   
@@ -307,6 +314,15 @@ void StopSimNucStopModel::ReadTable(G4String TableFile){
   }
   fi.close();
   
+  if(!oneread || EntryEn.empty()){
+    G4ExceptionDescription ed;
+    ed << "Energy loss table '" << TableFile << "' has no header line or no data points";
+    G4Exception("ReadTable", "StopSim_NucTable", FatalException, ed);
+  }
+  StopSimReport::Instance()->RegisterTable(StopSimReport::kNuclear, pZ, pA, matName, TableFile,
+      *std::min_element(EntryEn.begin(), EntryEn.end()),
+      *std::max_element(EntryEn.begin(), EntryEn.end()), EntryEn.size());
+
   TableZ.push_back(pZ);
   TableA.push_back(pA);
   TableMaterial.push_back(matName); 

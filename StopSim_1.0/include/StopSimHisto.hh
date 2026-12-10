@@ -162,6 +162,7 @@ public:
 
   // Getter
    G4bool getTrackBeamlike(){return TrackBeamLike;};
+   const std::vector<G4Material*>& GetLayerMaterials() const {return LayerMatVec;};
   
   inline G4bool WasExcitedByCoulex(){return ExcitedByCoulex;};
   inline G4bool WasExcitedByTransfer(){return ExcitedByTransfer;};

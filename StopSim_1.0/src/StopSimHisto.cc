@@ -25,6 +25,8 @@
 //
 
 #include "StopSimHisto.hh"
+#include "StopSimReport.hh"
+#include "TObjString.h"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
@@ -356,6 +358,9 @@ void StopSimHisto::save(G4double BeamE, G4ParticleDefinition* primary, StopSimPh
   WriteHistos();
   
   G4cout << "ROOT: files writing..." << G4endl;
+  // stopping-power provenance, readable with  ((TObjString*)f->Get("StopSimReport"))->GetString()
+  hfileROOT->cd();
+  TObjString(StopSimReport::Instance()->FullReport().c_str()).Write("StopSimReport");
   hfileROOT->Write();
   G4cout << "ROOT: files closing..." << G4endl;
   hfileROOT->Close();

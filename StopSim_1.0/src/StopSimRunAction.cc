@@ -37,6 +37,9 @@
 #include "StopSimElStopModel.hh"
 #include "StopSimNucStopModel.hh"
 #include "G4GeneralParticleSource.hh"
+#include "G4TransferReaction.hh"
+#include "G4IonTable.hh"
+#include "StopSimReport.hh"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
@@ -72,6 +75,20 @@ void StopSimRunAction::BeginOfRunAction(const G4Run* aRun)
     analysis->book();    
   }
 
+  // which stopping powers will be used: external tables or Geant4 built-in
+  std::vector<const G4ParticleDefinition*> ions;
+  ions.push_back(primary->GetParticleGun()->GetParticleDefinition());
+  if(PhysList->IsTransfer()){
+    G4TransferReaction* tr = PhysList->GetTransferClass();
+    G4IonTable* it = G4IonTable::GetIonTable();
+    ions.push_back(it->GetIon(tr->GetRecoilZ(), tr->GetRecoilA(), 0.));
+    ions.push_back(it->GetIon(tr->GetBeamZ()+tr->GetTargetZ()-tr->GetRecoilZ(),
+                              tr->GetBeamA()+tr->GetTargetA()-tr->GetRecoilA(), 0.));
+  }
+  std::vector<const G4Material*> mats(analysis->GetLayerMaterials().begin(), analysis->GetLayerMaterials().end());
+  StopSimReport::Instance()->ResetCounters();
+  G4cout << StopSimReport::Instance()->StartupReport(ions, mats) << G4endl;
+
 #ifdef G4VIS_USE
   if (G4VVisManager::GetConcreteInstance())
     {
@@ -103,6 +120,8 @@ void StopSimRunAction::EndOfRunAction(const G4Run* )
    }
    else BeamIon = primary->GetParticleGun()->GetParticleDefinition();
    
+   G4cout << StopSimReport::Instance()->EndOfRunReport() << G4endl;
+
    // Save the histrogramms and trees
    analysis->save(BeamE, BeamIon, PhysList);
    

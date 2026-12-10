@@ -55,6 +55,7 @@
 #include "G4IonTable.hh"
 
 #include "StopSimScaleElDEDXMessenger.hh"
+#include "StopSimReport.hh"
 
 #include <algorithm>
 #include <iostream>

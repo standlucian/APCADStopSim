@@ -59,6 +59,7 @@
 #include <algorithm>
 
 #include "StopSimScaleNucDEDXMessenger.hh"
+#include "StopSimReport.hh"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
@@ -67,6 +68,9 @@ class StopSimNucStopModel : public G4ICRU49NuclearStoppingModel
 {
 
 public:
+  // record one tracking step in the run report (no effect on the result)
+  void CountStep(const G4Material* mat, const G4ParticleDefinition* p, G4double kinE);
+
 
   StopSimNucStopModel(const G4String& nam = "StopSimNucStopping");
 
@@ -157,6 +161,7 @@ public:
                                         G4double kinE, G4double cut = DBL_MAX) override
   {
     // straggling on, as Geant4's built-in ICRU49 nuclear stopping has it by default
+    model->CountStep(mat, p, kinE);
     model->SetFluctuationFlag(true);
     return model->ComputeMyDEDXPerVolume(mat, p, kinE, cut);
   }
