@@ -826,6 +826,19 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 				pTransferEnhanceNumber->Resize(UIS(40),pTransferEnhanceNumber->GetDefaultHeight());
 				pTransferEnhanceHFrame->AddFrame(pTransferEnhanceNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
+			// cross-section above the table's last angle (/StopSim/Transfer/aboveMaxAngle)
+			TGHorizontalFrame *pTransferAboveMaxHFrame = new TGHorizontalFrame(pTransferVFrame,UIS(142),UIS(26),kHorizontalFrame);
+			pTransferVFrame->AddFrame(pTransferAboveMaxHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(4),UIS(2)));
+				TGLabel *pTransferAboveMaxLabel = new TGLabel(pTransferAboveMaxHFrame,"Above the table's last angle:");
+				pTransferAboveMaxHFrame->AddFrame(pTransferAboveMaxLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+				pTransferAboveMaxCombo = new TGComboBox(pTransferAboveMaxHFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
+				pTransferAboveMaxCombo->AddEntry("not set",0);
+				pTransferAboveMaxCombo->AddEntry("cross-section 0",1);
+				pTransferAboveMaxCombo->AddEntry("last value",2);
+				pTransferAboveMaxCombo->Resize(UIS(130),UIS(22));
+				pTransferAboveMaxCombo->Select(0);
+				pTransferAboveMaxHFrame->AddFrame(pTransferAboveMaxCombo, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+			
 /// Stopping Powers: External and Scaling
 	TGCompositeFrame *sSetupFrame;
 	sSetupFrame = TabFrame->AddTab("Stopping-Powers");
@@ -2008,8 +2021,23 @@ void StopSim::SetTransferXSecFile(){
 
 void StopSim::TransferXSecInfo(){
   
- new ShowMessage(0, this, (char*) "Provide a file with a table containing the cross section values for the desired reaction. Syntax:\n\n Beam Energy [MeV] <TAB> COM scattering angle [deg] <TAB> Cross-section [mbarn]\n\n Make sure that in every angular bin in the cross section table the diffrential cross section is\n INTEGRATED over the angular bin");
+ new ShowMessage(0, this, (char*) "Provide a file with a table containing the cross section values for the desired reaction. Syntax:\n\n Beam Energy [MeV] <TAB> COM scattering angle [deg] <TAB> Cross-section [mbarn]\n\n The angle is the centre-of-mass angle of the beam-like (ejectile) nucleus.\n Make sure that in every angular bin in the cross section table the diffrential cross section is\n INTEGRATED over the angular bin.\n\n Lines starting with # and blank lines are ignored. Every energy needs the same angles.\n If the angles end below 180 deg, choose what the cross-section is above the last angle.");
 
+}
+
+// largest angle in a transfer cross-section table (2nd column), -1 if unreadable
+double StopSim::TransferTableMaxAngle(const char* file){
+  ifstream fi(file);
+  if(!fi.good()) return -1;
+  string line;
+  double maxAngle = -1;
+  while(getline(fi, line)){
+    line = line.substr(0, line.find('#'));
+    istringstream is(line);
+    double en, th, xs;
+    if(is >> en >> th >> xs) maxAngle = std::max(maxAngle, th);
+  }
+  return maxAngle;
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -2350,6 +2378,25 @@ bool StopSim::SetupMacro(){
 	
 	sprintf(tmp, "/StopSim/Transfer/setTableFile %s\n", TransferXSecFileName->GetText());
 	macro.append(tmp);
+	
+	// a table whose angles end below 180 deg needs an explicit choice for the angles above
+	{
+	  double maxAngle = TransferTableMaxAngle(TransferXSecFileName->GetText());
+	  int above = pTransferAboveMaxCombo->GetSelected();
+	  if(maxAngle >= 0 && maxAngle < 180 && above != 1 && above != 2){
+	    char msg[700];
+	    sprintf(msg, "The transfer cross-section table ends at theta_cm = %g deg,\n"
+	                 "but theta_cm is sampled over 0-180 deg.\n\n"
+	                 "Choose what the cross-section is above %g deg\n"
+	                 "(Physics tab, transfer section, 'Above the table's last angle'):\n\n"
+	                 "  cross-section 0 : no reactions above %g deg\n"
+	                 "  last value : the %g deg value continues up to 180 deg", maxAngle, maxAngle, maxAngle, maxAngle);
+	    new ShowMessage(gClient->GetRoot(), MainWin, msg);
+	    return false;
+	  }
+	  if(above == 1) macro.append("/StopSim/Transfer/aboveMaxAngle zero\n");
+	  else if(above == 2) macro.append("/StopSim/Transfer/aboveMaxAngle last\n");
+	}
   }
   
   macro.append("\n\n");
@@ -2615,6 +2662,7 @@ void StopSim::LoadMacro(){
       ToggleBSize();
       BreacCheck->SetState(kButtonUp);
       ToggleReactionTarget();
+      pTransferAboveMaxCombo->Select(0);
       
       while(ExtElStopPowerText.size()){
 	extElCombo->Select(ExtElStopPowerText.size()-1);
@@ -2946,6 +2994,8 @@ void StopSim::ProcessCommand(string cmd, char* arg1, char* arg2, char* arg3, cha
    //do nothing - taken from beam definition
  }else if(cmd == "/StopSim/Transfer/setEnhance"){ 
    pTransferEnhanceNumber->SetNumber(atof(arg1));
+ }else if(cmd == "/StopSim/Transfer/aboveMaxAngle"){
+   pTransferAboveMaxCombo->Select(string(arg1)=="zero" ? 1 : (string(arg1)=="last" ? 2 : 0));
  }else if(cmd == "/StopSim/Transfer/setTableFile"){
    TransferXSecFileName->SetText(arg1);
  }else 

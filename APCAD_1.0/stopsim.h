@@ -127,6 +127,8 @@ public:
   
   void TransferXSecInfo();
   
+  double TransferTableMaxAngle(const char* file);
+  
   void PlotDEDXscale();
   
   void AddErrPt(int ElNuc);
@@ -203,6 +205,7 @@ private:
   TGTextEntry *SRIMFileNameText, *SRIMtargetText;
   TGNumberEntry *BZnumberSRIM, *BAnumberSRIM;
   TGComboBox *TmatComboSRIM;
+  TGComboBox *pTransferAboveMaxCombo;   // cross-section above the table's last angle: 0 not set, 1 zero, 2 last value
   TGNumberEntryField *scaleNumberSRIM;
   
   vector<vector<Double_t> > ErrPtElVec, ErrPtNucVec;

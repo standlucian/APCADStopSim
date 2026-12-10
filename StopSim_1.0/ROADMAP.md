@@ -26,9 +26,9 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
    - [x] strict cross-section reader (305d19e): comments/blank lines, fatal
          errors with line numbers, energies sorted, clamp outside the range,
          report. Changed Ni (descending table now read right): 0.748 -> 1.004 ps.
-   - [ ] decide: transfer tables whose angles end below 180 deg (Ni: 20 deg).
-         Now the last value extends to 180; restricting to the table range
-         changes Ni from 1.00 to 0.16 ps. Waiting for the user.
+   - [x] transfer tables whose angles end below 180 deg: the user must choose
+         `/StopSim/Transfer/aboveMaxAngle zero|last` (fatal error otherwise;
+         APCAD form asks too). Ni test uses `zero`: 1.004 -> 0.162 ps.
    - [x] startup report per ion x material: electronic and nuclear stopping
          source (external table or Geant4 built-in), table energy ranges
    - [x] run-time counters: steps outside table ranges, Geant4 fallbacks;
