@@ -81,6 +81,7 @@ StopSim_1.0/tests/compare.py StopSim_1.0/tests/reference /tmp/somewhere --exact
 
 | Commit | Change |
 |---|---|
+| 7104cd1, 305d19e | **Strict transfer cross-section reader** (`ParseXSecFile`, `EnergyBracket` in G4TransferReaction.cc): `#` comments, blank lines, fatal G4Exception with file/line for malformed lines, negatives, duplicates, mismatched angle grids; energies sorted; nearest-edge clamp outside the energy range; table summary + per-run reaction counts in the report. Sorin/example bit-identical. **Ni changed**: its table is descending (28, 26, 24 MeV; 24 MeV row = 0 mb) and was effectively read as 1000 mb everywhere. Now reactions only happen at the target front: Ni stopping time 0.748 -> 1.004 +- 0.022 ps (the original author's 0.966 +- 0.027, previously unexplained). Ni reference regenerated. |
 | 2bdceb0, 25128d5 | **Below a table's lowest energy, Geant4's built-in stopping is used** (electronic: G4IonParametrisedLossModel, also inside the range-table integration; nuclear: ICRU49). Decided by the user. Stopping times: Sorin 1.519 -> 1.379 ps, Ni 0.834 -> 0.748 ps; almost all from the nuclear part. The report prints table/Geant4 at each hand-over point: nuclear 0.62-0.74; electronic 0.13-0.49 (Geant4's low-energy electronic stopping for heavy ions is far above SRIM, but adds only ~1% to the Sorin time). References regenerated. |
 | bacd8f0, 68a6795 | APCAD GUI zoom. `APCAD_1.0/uiscale.h`: `UIS(px)` scales every pixel size, `UIFont()` scales font names, ROOT `Gui.*Font` resources scaled before TApplication. Factor `APCAD_SCALE` env var, **default 1.5** (the user found 2 too big). **All new GUI code must wrap pixel sizes in `UIS()`** and fonts in `UIFont()`. |
 | f82928a | APCAD StopSim form: big **Run StopSim** button + progress bar + status line. Writes `<output>_run.mac` (adds `/StopSim/run/progressInterval 1 s`), forks `bin/stopsim`, logs to `<output>_run.log`, polls the log with a TTimer. Stop button: 1st click SIGINT (graceful), 2nd kills. StopSim: SIGINT/SIGTERM soft-aborts the run and still writes output. |
@@ -116,20 +117,16 @@ StopSim_1.0/tests/compare.py StopSim_1.0/tests/reference /tmp/somewhere --exact
    `G4EmProcessOptions` was removed (use `G4EmParameters`). This is ROADMAP
    step 3; validate statistically against the 10.4 references.
 3. **Ni case**: the user said "We'll handle Ni another day". **Don't modify Ni
-   tables, Ni cross-section files or the Ni reference unprompted.** An
-   unexplained gap remains: the original author's Ni result was 0.966 ps vs
-   0.834 ps now. The Ni cross-section table has descending energies; the
-   reader assumes ascending.
+   data files unprompted.** The descending-table problem is fixed (see 305d19e).
+   OPEN, waiting for the user: the transfer table's angle is the **ejectile's**
+   CM angle; theta_cm is sampled over 0-180 deg and a table ending below 180
+   (Ni: 20 deg) has its last value extended to 180. Restricting sampling to the
+   table range changes Ni from 1.00 to 0.16 ps (recoil beta 0.0144 -> 0.0020).
+   Don't change this without the user's decision.
 
 ## Next tasks (ROADMAP step 2 remainder, then 3 and 4)
 
-1. **Strict cross-section reader** (`StopSim_1.0/src/G4TransferReaction.cc`,
-   `ReadXSecTable`): skip `#` and blank lines, fatal G4Exception on malformed
-   lines, require identical angle grids per energy, sort energies ascending
-   with a warning, clamp outside the energy range (no linear extrapolation)
-   and count out-of-range uses in the report. This changes the Ni test
-   (descending table), so it needs its own commit plus a reference-regeneration
-   commit. Check with the user first because of the Ni rule above.
+1. (done: strict cross-section reader)
 2. **End-of-run diagnostics**: recoil summary (stop layers, escapes), energy
    coverage, histogram of sampled reaction angles, and an optional diagnostics
    PDF/macro.
