@@ -137,5 +137,36 @@ private:
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
+
+// NUCFIX: G4NuclearStopping calls ComputeDEDXPerVolume(), which is 'final' in
+// G4ICRU49NuclearStoppingModel (Geant4 10.x), so StopSimNucStopModel's external
+// tables (ComputeMyDEDXPerVolume) were never used during tracking. This thin
+// wrapper is what G4NuclearStopping calls; it delegates to the table lookup.
+class StopSimNucStopWrapper : public G4VEmModel
+{
+public:
+  explicit StopSimNucStopWrapper(StopSimNucStopModel* m)
+    : G4VEmModel("StopSimNucStopWrapper"), model(m) {}
+  virtual ~StopSimNucStopWrapper() {}
+
+  virtual void Initialise(const G4ParticleDefinition* p, const G4DataVector& cuts)
+  { model->Initialise(p, cuts); }   // sets up ICRU49 data used as fallback
+
+  virtual G4double ComputeDEDXPerVolume(const G4Material* mat,
+                                        const G4ParticleDefinition* p,
+                                        G4double kinE, G4double cut = DBL_MAX)
+  {
+    // straggling on, as Geant4's built-in ICRU49 nuclear stopping has it by default
+    model->SetFluctuationFlag(true);
+    return model->ComputeMyDEDXPerVolume(mat, p, kinE, cut);
+  }
+
+  virtual void SampleSecondaries(std::vector<G4DynamicParticle*>*,
+                                 const G4MaterialCutsCouple*,
+                                 const G4DynamicParticle*, G4double, G4double) {}
+private:
+  StopSimNucStopModel* model;
+};
+
 #endif
 

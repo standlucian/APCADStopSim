@@ -152,7 +152,7 @@ void StopSimPhysicsList::ConstructProcess()
   //nuclear stopping
   G4NuclearStopping* ionNucStop = new G4NuclearStopping();
   ionNucStopModel=new StopSimNucStopModel();
-  ionNucStop->SetEmModel(ionNucStopModel);
+  ionNucStop->SetEmModel(new StopSimNucStopWrapper(ionNucStopModel));  // NUCFIX
   //step-limiter
   StopSimStepMax* StepLimiter = new StopSimStepMax();
   
