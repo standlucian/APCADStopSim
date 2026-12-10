@@ -1,6 +1,6 @@
 # StopSim rewrite roadmap
 
-Branch: `stopsim-rewrite`. Goal: port StopSim to current Geant4 (11.5), fix
+Branch: `main` (the untouched original is on `legacy`). Goal: port StopSim to current Geant4 (11.5), fix
 silent physics bugs, add clarity and functionality, without breaking APCAD.
 
 ## Fixed contracts (must not break)
