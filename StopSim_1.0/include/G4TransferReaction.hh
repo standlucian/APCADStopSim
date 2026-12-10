@@ -135,6 +135,9 @@ public:
   void ResetCounters(){ nReactions=nBelow=nAbove=0; reacEmin=DBL_MAX; reacEmax=0; }
   G4String TableSummary() const { return fTableSummary; }
   G4String ReactionSummary() const;
+  // cross-section above the table's last angle (only matters if it is < 180 deg):
+  // 0 = zero (theta_cm sampled only up to the last angle), 1 = last value up to 180 deg
+  void SetAboveMaxAngle(G4int mode){ fAboveMax = mode; G4cout << "** Transfer Reaction: cross-section above the table's last angle = " << (mode==0 ? "0" : "last value") << G4endl; }
   void SetBeamA(G4int a){beamA=a; G4cout << "** Transfer Reaction: Beam ion A=" << beamA << G4endl;};
   G4int GetTargetZ() const {return targetZ;}
   G4int GetTargetA() const {return targetA;}
@@ -194,6 +197,8 @@ private:
   // table range (clamped to that edge) or the table has a single energy
   void EnergyBracket(G4double E, G4int& i0, G4int& i1) const;
   G4String fTableSummary;
+  G4int fAboveMax = -1;      // -1 = not set by the user
+  G4double fMaxAngle = 180;  // last angle of the table [deg]
   long nReactions = 0, nBelow = 0, nAbove = 0;
   G4double reacEmin = DBL_MAX, reacEmax = 0;
   G4ParticleDefinition* theEjectileDefinition;

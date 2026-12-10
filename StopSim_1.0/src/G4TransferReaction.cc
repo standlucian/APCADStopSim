@@ -414,7 +414,8 @@ G4VParticleChange* G4TransferReaction::PostStepDoIt(const G4Track& track, const 
 
     do{
 	rnd2=max_xsec*G4UniformRand();	//random double between 0 and the maximum cross section per angle for this energy
-	rnd1=180*G4UniformRand();	//random angle between 0 and 180
+	//random angle between 0 and 180, or up to the table's last angle if the cross-section is 0 above it
+	rnd1=(fAboveMax==0 ? fMaxAngle : 180)*G4UniformRand();
 	idT=0;	//store index of first angle bin with angle higher than rnd1
 	if(xsec_interpol.size() > 1){
 		while(rnd1>xsec_interpol[idT].angle/degree && idT < G4int(xsec_interpol.size())-1){
@@ -650,6 +651,19 @@ void G4TransferReaction::ParseXSecFile(const G4String& file)
     xsecTable.push_back(entry);
   }
 
+  // above the last angle: the user has to say what the cross-section is
+  fMaxAngle = first.rbegin()->first;
+  if(fMaxAngle < 180 && fAboveMax < 0){
+    G4ExceptionDescription ed;
+    ed << file << ": the table's angles end at theta_cm = " << fMaxAngle << " deg, but theta_cm is sampled over 0-180 deg.\n"
+       << "Say what the cross-section is above " << fMaxAngle << " deg, in the macro before /run/beamOn:\n"
+       << "  /StopSim/Transfer/aboveMaxAngle zero   # no reactions above " << fMaxAngle << " deg\n"
+       << "  /StopSim/Transfer/aboveMaxAngle last   # the " << fMaxAngle << " deg value continues up to 180 deg\n"
+       << "(APCAD StopSim form: Physics tab, transfer section.)";
+    G4Exception("G4TransferReaction::ParseXSecFile", "StopSim_XSec07", FatalException, ed);
+    return;
+  }
+
   // summary (printed now, stored in the output file's report)
   std::ostringstream os;
   os << "\n================ StopSim: transfer cross-section table ================\n"
@@ -660,9 +674,10 @@ void G4TransferReaction::ParseXSecFile(const G4String& file)
   if(!std::is_sorted(fileOrder.begin(), fileOrder.end()))
     os << "  NOTE: energies in the file were not in ascending order; they have been sorted.\n";
   os << "  Outside the energy range the cross-section of the nearest table energy is used.\n";
-  if(first.rbegin()->first < 180)
-    os << "  WARNING: the last angle is " << first.rbegin()->first << " deg. theta_cm is sampled over"
-          " 0-180 deg and angles above it use the cross-section of that last angle.\n";
+  if(fMaxAngle < 180)
+    os << "  The last angle is " << fMaxAngle << " deg; above it the cross-section is "
+       << (fAboveMax==0 ? "0 (theta_cm sampled only up to that angle)" : "the last value, up to 180 deg")
+       << " (/StopSim/Transfer/aboveMaxAngle).\n";
   os << "=======================================================================\n";
   fTableSummary = os.str();
   G4cout << fTableSummary << G4endl;

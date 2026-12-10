@@ -103,6 +103,14 @@ StopSimTransferMessenger::StopSimTransferMessenger(G4TransferReaction* trs)
   EnhanceCmd->SetRange("Enhance>0.0");
   EnhanceCmd->AvailableForStates(G4State_Idle);
 
+  AboveMaxCmd = new G4UIcmdWithAString("/StopSim/Transfer/aboveMaxAngle",this);
+  AboveMaxCmd->SetGuidance("Cross-section above the table's last angle (needed if it is below 180 deg):");
+  AboveMaxCmd->SetGuidance("  zero : no reactions there (theta_cm sampled only up to the last angle)");
+  AboveMaxCmd->SetGuidance("  last : the last angle's cross-section is used up to 180 deg");
+  AboveMaxCmd->SetParameterName("mode",false);
+  AboveMaxCmd->SetCandidates("zero last");
+  AboveMaxCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+
   VerboseCmd = new G4UIcmdWithAnInteger("/StopSim/Transfer/verbose", this);
   VerboseCmd->SetGuidance("Set Verbose level");
   VerboseCmd->SetParameterName("verb",false);
@@ -128,6 +136,7 @@ StopSimTransferMessenger::~StopSimTransferMessenger()
   delete BeamZCmd; 
   delete BeamACmd;
   delete EnhanceCmd;
+  delete AboveMaxCmd;
   delete VerboseCmd;
 }
 
@@ -171,6 +180,10 @@ void StopSimTransferMessenger::SetNewValue(G4UIcommand* command,G4String newValu
     else if (command == BeamACmd)
     {
       Transfer->SetBeamA(BeamACmd->GetNewIntValue(newValues));
+    }
+    else if (command == AboveMaxCmd)
+    {
+      Transfer->SetAboveMaxAngle(newValues == "zero" ? 0 : 1);
     }
     else if (command == EnhanceCmd)
     {
