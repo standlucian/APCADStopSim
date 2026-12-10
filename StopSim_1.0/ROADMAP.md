@@ -61,6 +61,13 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
    - [x] external el. tables used on 11.5 (hook ported, steps counted)
    - [x] `/StopSim/run/printBuiltinDEDX`: Geant4's own dE/dx per ion x material
    - [x] 10000-trace comparison (`tests/cases/long`) 10.4 vs 11.5:
+         Ni with `tableAngle recoil` (the right reading, see below):
+         1.3749 -> 1.3768 ps (+0.14%; 6.8 sigma, because all recoils stop
+         after nearly the same time: error 0.0002 ps). Cause: multiple
+         scattering. With msc off both give 1.3768/1.3771 ps (0.7 sigma);
+         10.4's ion msc widens the time spread (rms 0.029 vs 0.015 ps) and
+         shortens the mean by ~1.5 fs. Fluctuations off: gap unchanged.
+         Earlier comparison (Ni table read as ejectile angle, obsolete):
          stopping time Ni 0.1661 -> 0.1653 ps (-0.5%, 0.7 sigma),
          Sorin 1.3833 -> 1.3885 ps (+0.4%, 0.7 sigma); stop layers, initial
          beta/angle, vertex all within 2 sigma. One real change: in Ni the
