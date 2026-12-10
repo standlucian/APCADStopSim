@@ -1,0 +1,89 @@
+# Reference test case for StopSim (see ../README.md). Paths come from $STOPSIM_TESTDATA.
+/control/getEnv STOPSIM_TESTDATA
+##################################
+####       Target Setup	###
+##################################
+
+### User-defined Materials:
+/geometry/material/add Nickel Ni 8.900000
+
+/StopSim/target/setTargetSize 10. mm
+/StopSim/target/setLayerNumber 1
+/StopSim/target/setMat1 Nickel
+/StopSim/target/setThickness1 10 micrometer
+/StopSim/target/setTargetRotY 0.000000 deg
+
+
+##################################
+####       Physics Setup       ###
+##################################
+/StopSim/phys/SelectPhysics transfer
+/run/initialize
+
+
+##################################
+####       Transfer Setup      ###
+##################################
+/StopSim/Transfer/setExEn 1800.000000 keV
+/StopSim/Transfer/setGsEn 0 MeV
+/StopSim/Transfer/targetZ 28
+/StopSim/Transfer/targetA 62
+/StopSim/Transfer/recoilZ 28
+/StopSim/Transfer/recoilA 63
+/StopSim/Transfer/beamZ 6
+/StopSim/Transfer/beamA 13
+/StopSim/Transfer/setEnhance 500.000000
+/StopSim/Transfer/setTableFile {STOPSIM_TESTDATA}/CrossSection_62Ni_13C_Ni.txt
+
+
+##################################
+####     File Output Setup     ###
+##################################
+/StopSim/histo/fileName Stopmat.root
+/StopSim/histo/setTRes 0.005000 picosecond
+/StopSim/histo/TrackBeamLike false
+/StopSim/histo/ForceExcitation true
+/StopSim/histo/KillInLayer2 false
+/StopSim/histo/KillInLayer3 false
+/StopSim/histo/ForceTargetLikeExit false
+/StopSim/histo/ForceBeamLikeExit false
+
+
+##################################
+####    external El. dE/dx     ###
+##################################
+# 13C in Nickel
+/StopSim/ScaleElDEDX/ReadTable {STOPSIM_TESTDATA}/ElDEDX_63Ni_in_Nickel.dat
+
+
+##################################
+####   external Nucl. dE/dx    ###
+##################################
+# 13C in Nickel
+/StopSim/ScaleNucDEDX/ReadTable {STOPSIM_TESTDATA}/NucDEDX_63Ni_in_Nickel.dat
+
+
+##################################
+####    Screen Output Setup    ###
+##################################
+/run/verbose 0
+/event/verbose 0
+/tracking/verbose 0
+/control/verbose 0
+/process/verbose 0
+/StopSim/coulex/verbose 0
+/StopSim/stepping/verbose 1
+
+
+##################################
+####	 Beam Setup	###
+##################################
+/gps/position 0. 0. 0. mm
+/gps/direction 0. 0. 1.
+/gps/energy 28.000000 MeV
+/gps/particle ion
+/gps/ion 6 13 3 0
+
+/random/setSeeds 11 12
+/run/beamOn 20000
+

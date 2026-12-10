@@ -1,0 +1,42 @@
+# StopSim reference tests
+
+Regression tests for the StopSim rewrite. Every change to StopSim is checked
+against `reference/`, which was produced by the Geant4 10.4.3 build of the
+commit that added these tests (original StopSim 1.0 plus the nuclear-table fix).
+
+## Cases (`cases/`)
+
+| Case | What it exercises | Events |
+|---|---|---|
+| `ni10um` | 62Ni(13C,12C)63Ni transfer, 1 layer Ni, external el. + nucl. dE/dx tables, target-like recoil, `ForceExcitation` | 20k |
+| `sorin` | 151Eu(11B,10Be)152Gd transfer, Au/Eu/Au, 8 external tables, placeholder cross-section | 100k |
+| `example` | APCAD's bundled example: 120Sn beam on C/Cu, beam-like tracking, `KillInLayer2/3`, `ForceTargetLikeExit`, no external tables | 200k |
+
+Each macro fixes the random seed with `/random/setSeeds`, so a given build
+reproduces its output exactly. Input files live in `data/` and are found via
+the `STOPSIM_TESTDATA` environment variable, which `run_tests.sh` sets.
+
+## Running
+
+```bash
+# StopSim needs its Geant4 environment, e.g. for the 10.4 build:
+source /home/lucian/geant4-v10-install/bin/geant4.sh
+./run_tests.sh /path/to/StopSim /some/output/dir          # all cases
+./run_tests.sh /path/to/StopSim /some/output/dir sorin    # one case
+./compare.py reference /some/output/dir --exact           # bit-identical?
+./compare.py reference /some/output/dir                   # within 3 sigma?
+```
+
+`summarise.C` turns a `Stopmat.root` into `name value error` lines: physics
+quantities with a statistical error (mean stopping time, initial beta and
+angle, vertex depth, stop-layer and escape fractions) plus exact checksums of
+all trace data.
+
+## Which comparison to use
+
+- `--exact`: refactoring that must not change any number (same seed, same
+  physics). Any difference is a bug.
+- statistical (default): changes that legitimately alter the random sequence
+  (multithreading, Geant4 version, reordered processes). Everything must agree
+  within 3 sigma; a genuine physics change must be explained, then the
+  reference regenerated in its own commit.
