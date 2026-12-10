@@ -1,0 +1,5 @@
+#!/bin/bash
+# Run StopSim (current build from git main) with the Geant4 10.4 environment.
+# The original, unfixed build is still available as "stopsim-legacy".
+source /home/lucian/geant4-v10-install/bin/geant4.sh
+exec /home/lucian/APCADStopSim/StopSim_build_main/StopSim "$@"

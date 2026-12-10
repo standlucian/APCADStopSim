@@ -8,6 +8,14 @@
 /// *****************************************************************
 
 #include "stopsim.h"
+#include "TColor.h"
+#include "TGFont.h"
+#include "TSystem.h"
+#include <fcntl.h>
+#include <signal.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#include <iterator>
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
@@ -30,8 +38,9 @@ const string StopSim::ELU[111] =
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
-StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,main,450,557, kFixedSize)
+StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,main,450,670, kFixedSize)
 {  
+  RunTimer=0; RunPid=0; RunStopClicks=0; RunLogPos=0;
   nLayers=0;
   DefinedMaterial aMat;
   
@@ -1261,6 +1270,29 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 	SaveButton = new TGTextButton(ActionHFrame, "Export Macro");
 	ActionHFrame->AddFrame(SaveButton, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,3,3,5,0));
 	SaveButton->Connect("Clicked()","StopSim",this,"SaveMacro()");
+	
+	// big Run button + progress
+	RunButton = new TGTextButton(MainVFrame, "Run StopSim");
+	{
+	  const TGFont *bigFont = gClient->GetFontPool()->GetFont("helvetica", -22, kFontWeightBold, kFontSlantRoman);
+	  if(bigFont) RunButton->SetFont(bigFont->GetFontStruct());
+	}
+	RunButton->SetToolTipText("Write the macro next to the output file (<name>_run.mac) and run stopsim in the background.\nLog: <name>_run.log. Click again to stop early (output is still written).");
+	RunButton->Connect("Clicked()","StopSim",this,"RunStopSim()");
+	MainVFrame->AddFrame(RunButton, new TGLayoutHints(kLHintsExpandX|kLHintsTop,20,20,0,4));
+	RunButton->Resize(RunButton->GetDefaultWidth(), 52);
+	RunButton->ChangeOptions(RunButton->GetOptions() | kFixedHeight);
+	
+	RunProgress = new TGHProgressBar(MainVFrame, TGProgressBar::kFancy, 300);
+	RunProgress->SetRange(0, 100);
+	RunProgress->ShowPosition(kTRUE, kFALSE, "%.0f%%");
+	RunProgress->SetBarColor("green");
+	MainVFrame->AddFrame(RunProgress, new TGLayoutHints(kLHintsExpandX|kLHintsTop,20,20,2,2));
+	
+	RunStatus = new TGLabel(MainVFrame, "Not running.");
+	RunStatus->SetTextJustify(kTextLeft);
+	MainVFrame->AddFrame(RunStatus, new TGLayoutHints(kLHintsExpandX|kLHintsTop,20,20,2,8));
+	SetRunButtonIdle(true);
 
    MainVFrame->MapSubwindows();
 
@@ -1281,7 +1313,178 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
 StopSim::~StopSim(){
+  // a running StopSim keeps going (its log and output are still written)
+  if(RunTimer){ RunTimer->TurnOff(); delete RunTimer; RunTimer=0; }
   DeleteWindow();
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+// Run StopSim from the form
+
+void StopSim::SetRunButtonIdle(bool idle){
+  if(idle){
+    RunButton->SetText("Run StopSim");
+    RunButton->ChangeBackground(TColor::RGB2Pixel(60,170,60));
+  }else{
+    RunButton->SetText(RunStopClicks==0 ? "Stop (keep results so far)" : "Kill StopSim");
+    RunButton->ChangeBackground(TColor::RGB2Pixel(210,60,50));
+  }
+  RunButton->SetTextColor(TColor::RGB2Pixel(255,255,255));
+  gClient->NeedRedraw(RunButton);
+}
+
+void StopSim::RunStopSim(){
+  // running: first click = graceful stop (SIGINT), second click = kill
+  if(RunPid>0){
+    kill(RunPid, SIGINT);
+    RunStopClicks++;
+    RunStatus->SetText(RunStopClicks==1 ? "Stopping after the current event, writing output..." : "Killing StopSim...");
+    SetRunButtonIdle(false);
+    return;
+  }
+  
+  if(!SetupMacro()) return;
+  
+  // output file, absolute
+  string out = oFileName->GetText();
+  if(out.empty()){ new ShowMessage(gClient->GetRoot(), MainWin, (char*) "Set an output file first (Output tab)."); return; }
+  string cwd = gSystem->WorkingDirectory();
+  string absOut = (out[0]=='/') ? out : cwd + "/" + out;
+  if(!gSystem->AccessPathName(absOut.c_str())){
+    bool dec=false;
+    string q = "The output file\n" + absOut + "\nexists. Overwrite it?";
+    new ShowYesNo(gClient->GetRoot(), MainWin, const_cast<char*>(q.c_str()), dec);
+    if(!dec) return;
+  }
+  string base = absOut;
+  if(base.size()>5 && base.substr(base.size()-5)==".root") base.erase(base.size()-5);
+  string macroFile = base + "_run.mac";
+  RunLogFile = base + "_run.log";
+  RunOutFile = absOut;
+  
+  // the macro as exported, plus frequent progress lines for the GUI
+  string runMacro = macro;
+  size_t pos = runMacro.rfind("/run/beamOn");
+  if(pos!=string::npos) runMacro.insert(pos, "/StopSim/run/progressInterval 1 s\n");
+  ofstream mf(macroFile.c_str());
+  if(!mf.good()){
+    string m = "Cannot write the macro file\n" + macroFile;
+    new ShowMessage(gClient->GetRoot(), MainWin, const_cast<char*>(m.c_str()));
+    return;
+  }
+  mf << runMacro << endl;
+  mf.close();
+  
+  // find the stopsim command: <apcad dir>/../bin/stopsim, else PATH
+  string exe;
+  char self[4096]; ssize_t n = readlink("/proc/self/exe", self, sizeof(self)-1);
+  if(n>0){
+    self[n]=0;
+    string cand = string(gSystem->GetDirName(self).Data()) + "/../bin/stopsim";
+    if(access(cand.c_str(), X_OK)==0) exe = cand;
+  }
+  if(exe.empty()){
+    char *w = gSystem->Which(gSystem->Getenv("PATH"), "stopsim", kExecutePermission);
+    if(w){ exe = w; delete[] w; }
+  }
+  if(exe.empty()){
+    new ShowMessage(gClient->GetRoot(), MainWin, (char*) "Cannot find the 'stopsim' command\n(neither ../bin/stopsim next to apcad, nor on PATH).");
+    return;
+  }
+  
+  // start it in the background; working directory = APCAD's, as for relative paths in the macro
+  pid_t pid = fork();
+  if(pid<0){ new ShowMessage(gClient->GetRoot(), MainWin, (char*) "fork() failed, cannot start StopSim."); return; }
+  if(pid==0){
+    int fd = open(RunLogFile.c_str(), O_WRONLY|O_CREAT|O_TRUNC, 0644);
+    if(fd>=0){ dup2(fd,1); dup2(fd,2); close(fd); }
+    int nul = open("/dev/null", O_RDONLY);
+    if(nul>=0){ dup2(nul,0); close(nul); }
+    execl(exe.c_str(), exe.c_str(), macroFile.c_str(), (char*)0);
+    const char msg[] = "APCAD: could not execute stopsim\n";
+    if(write(2, msg, sizeof(msg)-1)<0){}
+    _exit(127);
+  }
+  RunPid = pid;
+  RunStopClicks = 0;
+  RunLogPos = 0;
+  RunPartialLine.clear();
+  RunLogTail.clear();
+  RunProgress->Reset();
+  RunStatus->SetText(("Starting... log: " + RunLogFile).c_str());
+  SetRunButtonIdle(false);
+  
+  if(!RunTimer){
+    RunTimer = new TTimer(500);
+    RunTimer->Connect("Timeout()","StopSim",this,"CheckRun()");
+  }
+  RunTimer->TurnOn();
+}
+
+void StopSim::CheckRun(){
+  if(RunPid<=0) return;
+  
+  // new complete lines of the log
+  ifstream lf(RunLogFile.c_str());
+  if(lf.good()){
+    lf.seekg(RunLogPos);
+    string chunk((std::istreambuf_iterator<char>(lf)), std::istreambuf_iterator<char>());
+    RunLogPos += chunk.size();
+    chunk = RunPartialLine + chunk;
+    size_t start=0, nl;
+    while((nl = chunk.find('\n', start)) != string::npos){
+      string line = chunk.substr(start, nl-start);
+      start = nl+1;
+      RunLogTail.push_back(line);
+      if(RunLogTail.size()>25) RunLogTail.pop_front();
+      size_t tag = line.find("[StopSim] ");
+      if(tag==string::npos) continue;
+      string text = line.substr(tag+10);
+      size_t b = text.find("beam ions ");
+      if(b!=string::npos){
+        double done=0, req=0, rec=0, tgt=0;
+        sscanf(text.c_str()+b, "beam ions %lf/%lf", &done, &req);
+        double frac = req>0 ? done/req : 0;
+        size_t r = text.find("recorded ");
+        if(r!=string::npos && sscanf(text.c_str()+r, "recorded %lf/%lf", &rec, &tgt)==2 && tgt>0)
+          frac = std::max(frac, rec/tgt);
+        RunProgress->SetPosition(100.*std::min(frac,1.));
+      }
+      RunStatus->SetText(text.c_str());
+    }
+    RunPartialLine = chunk.substr(start);
+  }
+  
+  // finished?
+  int st=0;
+  if(waitpid(RunPid, &st, WNOHANG) != RunPid) return;
+  RunPid = 0;
+  RunTimer->TurnOff();
+  bool ok = WIFEXITED(st) && WEXITSTATUS(st)==0;
+  bool stopped = RunStopClicks>0;
+  SetRunButtonIdle(true);
+  
+  string msg;
+  if(ok){
+    RunProgress->SetPosition(100);
+    RunStatus->SetText(stopped ? "Stopped early - output written." : "Finished.");
+    msg = string(stopped ? "StopSim was stopped early; the traces so far were written to\n"
+                         : "StopSim finished. Output:\n") + RunOutFile + "\n\n";
+    string last;
+    for(auto &l : RunLogTail) if(l.find("[StopSim] ")!=string::npos && l.find("beam ions")!=string::npos) last = l.substr(l.find("[StopSim] ")+10);
+    msg += last + "\n";
+    msg += "\nLog: " + RunLogFile;
+  }else{
+    char tmp[200];
+    if(WIFSIGNALED(st)) sprintf(tmp, "StopSim was terminated (signal %d).", WTERMSIG(st));
+    else sprintf(tmp, "StopSim FAILED (exit status %d).", WEXITSTATUS(st));
+    RunStatus->SetText(tmp);
+    msg = string(tmp) + "\n\nLast lines of the log:\n";
+    size_t from = RunLogTail.size()>15 ? RunLogTail.size()-15 : 0;
+    for(size_t i=from; i<RunLogTail.size(); i++) msg += RunLogTail[i].substr(0,110) + "\n";
+    msg += "\nFull log: " + RunLogFile;
+  }
+  new ShowMessage(gClient->GetRoot(), MainWin, const_cast<char*>(msg.c_str()));
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....

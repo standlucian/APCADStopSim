@@ -81,6 +81,7 @@ int main(int argc,char** argv)
   runManager->SetUserAction(StopSimSteppingAction::getInstance()); 
   runManager->SetUserAction(new StopSimEventAction);
   StopSimRunControl::Instance();   // registers /StopSim/run/ commands
+  StopSimRunControl::InstallSignalHandlers();
   
   // Creation of the analysis manager
   StopSimHisto* analysis = StopSimHisto::getInstance();

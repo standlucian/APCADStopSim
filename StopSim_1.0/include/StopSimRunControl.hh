@@ -49,6 +49,11 @@ public:
   long GetEventsRequested() const { return fRequested; }
   G4bool StoppedOnTarget() const { return fStoppedOnTarget; }
 
+  // Ctrl-C / SIGINT / SIGTERM: end the run after the current event and write
+  // the output as usual. A second signal terminates immediately.
+  static void InstallSignalHandlers();
+  G4bool StoppedByUser() const { return fStoppedByUser; }
+
   // short text for the end-of-run report / output file
   G4String Summary() const;
 
@@ -60,7 +65,7 @@ private:
   long fTarget = 0;
   G4double fInterval = 10.;   // s
   long fRequested = 0, fEvents = 0, fReactions = 0, fRecorded = 0;
-  G4bool fStoppedOnTarget = false, fWarnedNoReactions = false;
+  G4bool fStoppedOnTarget = false, fWarnedNoReactions = false, fStoppedByUser = false;
   std::chrono::steady_clock::time_point fStart, fLastPrint;
 };
 

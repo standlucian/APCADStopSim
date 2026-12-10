@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <csignal>
 #include <cstdio>
 
 namespace {
@@ -20,6 +21,12 @@ G4String Duration(double s)
   if (t >= 3600) std::snprintf(buf, sizeof buf, "%ld:%02ld:%02ld", t / 3600, (t / 60) % 60, t % 60);
   else std::snprintf(buf, sizeof buf, "%ld:%02ld", t / 60, t % 60);
   return buf;
+}
+volatile std::sig_atomic_t gStopRequested = 0;
+extern "C" void StopSimSignalHandler(int sig)
+{
+  gStopRequested = 1;
+  std::signal(sig, SIG_DFL);   // a second signal terminates
 }
 // warn if no reaction was seen after this many events
 const long kNoReactionWarnEvents = 100000;
@@ -36,6 +43,12 @@ StopSimRunControl::StopSimRunControl()
   new StopSimRunControlMessenger(this);  // lives as long as the program
 }
 
+void StopSimRunControl::InstallSignalHandlers()
+{
+  std::signal(SIGINT, StopSimSignalHandler);
+  std::signal(SIGTERM, StopSimSignalHandler);
+}
+
 G4double StopSimRunControl::Elapsed() const
 {
   return std::chrono::duration<double>(std::chrono::steady_clock::now() - fStart).count();
@@ -45,7 +58,7 @@ void StopSimRunControl::BeginRun(long eventsRequested)
 {
   fRequested = eventsRequested;
   fEvents = fReactions = fRecorded = 0;
-  fStoppedOnTarget = fWarnedNoReactions = false;
+  fStoppedOnTarget = fWarnedNoReactions = fStoppedByUser = false;
   fStart = fLastPrint = std::chrono::steady_clock::now();
   G4cout << "\n[StopSim] Run started: up to " << fRequested << " beam ions";
   if (fTarget > 0) G4cout << ", stopping after " << fTarget << " recorded reactions";
@@ -65,6 +78,12 @@ void StopSimRunControl::ReactionRecorded()
 void StopSimRunControl::EndEvent()
 {
   fEvents++;
+  if (gStopRequested && !fStoppedByUser) {
+    fStoppedByUser = true;
+    G4cout << "[StopSim] Stop requested: ending the run after " << fEvents
+           << " beam ions; the output is written as usual. (Signal again to kill.)" << G4endl;
+    G4RunManager::GetRunManager()->AbortRun(true);
+  }
   if (fTarget > 0 && fReactions == 0 && !fWarnedNoReactions && fEvents >= kNoReactionWarnEvents) {
     fWarnedNoReactions = true;
     G4cout << "[StopSim] WARNING: no reaction in the first " << fEvents
@@ -106,7 +125,9 @@ void StopSimRunControl::EndRun()
 {
   G4cout << "\n[StopSim] Run finished." << G4endl;
   PrintProgress(true);
-  if (fStoppedOnTarget)
+  if (fStoppedByUser)
+    G4cout << "[StopSim] Run stopped early on request." << G4endl;
+  else if (fStoppedOnTarget)
     G4cout << "[StopSim] Stopped after reaching " << fTarget << " recorded reactions." << G4endl;
   else if (fTarget > 0)
     G4cout << "[StopSim] WARNING: only " << fRecorded << " of the requested " << fTarget
@@ -125,7 +146,8 @@ G4String StopSimRunControl::Summary() const
                 "  wall-clock time       %s\n"
                 "======================================================\n",
                 fEvents, fRequested, fReactions, fRecorded,
-                fTarget > 0 ? (fStoppedOnTarget ? "  (target reached)" : "  (TARGET NOT REACHED)") : "",
+                fStoppedByUser ? "  (STOPPED EARLY BY USER)"
+                : fTarget > 0 ? (fStoppedOnTarget ? "  (target reached)" : "  (TARGET NOT REACHED)") : "",
                 Duration(Elapsed()).c_str());
   G4String s = buf;
   if (fTarget > 0) {

@@ -22,6 +22,9 @@
 #include "TGComboBox.h"
 #include "TGButton.h"
 #include "TGTab.h"
+#include "TGProgressBar.h"
+#include "TTimer.h"
+#include <deque>
 #include "TG3DLine.h"
 #include "TGTextEntry.h"
 #include "TGButtonGroup.h"
@@ -110,6 +113,10 @@ public:
   
   void ToggleReactionTarget();
   
+  void RunStopSim();   // Run button: start StopSim in the background, or stop it
+  
+  void CheckRun();     // timer: follow the log, update progress, detect the end
+  
   void ToggleForceTExit();
   
   void ToggleForceBExit();
@@ -170,6 +177,16 @@ private:
   TGNumberEntryField *oTResNumber, *oTMaxNumber, *BWidthXNumber, *BWidthYNumber, *BSigmaXNumber, *BSigmaYNumber, *TrotLabelNumber;
   TGNumberEntry *BAnumber, *BZnumber, *BinitChargeNumber, *pCLXexJNumber, *pCLXgsJNumber, *pCLXtransLNumber;
   TGLabel *BprimLabel;
+  // running StopSim from the form
+  TGHProgressBar *RunProgress;
+  TGLabel *RunStatus;
+  TTimer *RunTimer;
+  int RunPid;                 // 0 = not running
+  int RunStopClicks;
+  long RunLogPos;
+  string RunLogFile, RunOutFile, RunPartialLine;
+  std::deque<string> RunLogTail;
+  void SetRunButtonIdle(bool idle);
   TGCheckButton *BreacCheck;
   TGNumberEntry *BreacNumber;
   TGNumberEntry *Bprimnumber, *betaNucNumber, *dDEDXNucnumber, *betaElNumber, *dDEDXElnumber, *uStatNumber;

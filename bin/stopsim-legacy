@@ -1,0 +1,4 @@
+#!/bin/bash
+# Original (legacy) StopSim build: external nuclear tables NOT applied. Kept for comparison.
+source /home/lucian/geant4-v10-install/bin/geant4.sh
+exec /home/lucian/APCADStopSim/StopSim_build_g4-10.4/StopSim "$@"
