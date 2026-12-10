@@ -1,0 +1,141 @@
+//
+// ********************************************************************
+// * License and Disclaimer                                           *
+// *                                                                  *
+// * The  Geant4 software  is  copyright of the Copyright Holders  of *
+// * the Geant4 Collaboration.  It is provided  under  the terms  and *
+// * conditions of the Geant4 Software License,  included in the file *
+// * LICENSE and available at  http://cern.ch/geant4/license .  These *
+// * include a list of copyright holders.                             *
+// *                                                                  *
+// * Neither the authors of this software system, nor their employing *
+// * institutes,nor the agencies providing financial support for this *
+// * work  make  any representation or  warranty, express or implied, *
+// * regarding  this  software system or assume any liability for its *
+// * use.  Please see the license in the file  LICENSE  and URL above *
+// * for the full disclaimer and the limitation of liability.         *
+// *                                                                  *
+// * This  code  implementation is the result of  the  scientific and *
+// * technical work of the GEANT4 collaboration.                      *
+// * By using,  copying,  modifying or  distributing the software (or *
+// * any work based  on the software)  you  agree  to acknowledge its *
+// * use  in  resulting  scientific  publications,  and indicate your *
+// * acceptance of all terms of the Geant4 Software license.          *
+// ********************************************************************
+//
+// $Id: StopSimNucStopping.hh,v 0.1 2015-11-25 Christian Stahl
+//
+// ===========================================================================
+// GEANT4 class header file
+//
+// Class:                StopSimElStopping
+//
+// Base class:           G4IonParametrisedLossModel
+// 
+// Author:               Christian Stahl
+//
+// First implementation: 30. 11. 2015
+//
+// Class description:
+//    provides nuclear stopping powers for ions, either from external files
+//    or from standard Geant4-class G4ICRU49NuclearStoppingModel for ions heavier than He
+//
+// =========================================================================== 
+
+
+// -------------------------------------------------------------------
+//
+
+#ifndef STOPSIMNUCSTOPMODEL_h
+#define STOPSIMNUCSTOPMODEL_h 1
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+#include "G4ICRU49NuclearStoppingModel.hh"
+#include "G4LPhysicsFreeVector.hh"
+#include "G4Pow.hh"
+#include "G4SystemOfUnits.hh"
+
+#include <algorithm>
+
+#include "StopSimScaleNucDEDXMessenger.hh"
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+
+class StopSimNucStopModel : public G4ICRU49NuclearStoppingModel
+{
+
+public:
+
+  StopSimNucStopModel(const G4String& nam = "StopSimNucStopping");
+
+  virtual ~StopSimNucStopModel();
+
+  // main method to compute dEdx
+  virtual G4double ComputeMyDEDXPerVolume(const G4Material*,
+                                        const G4ParticleDefinition*,
+                                        G4double kineticEnergy,
+                                        G4double cutEnergy = DBL_MAX);
+                                 
+   // Function printing a dE/dx table for a given ion-material combination
+   // and a specified energy grid 
+   void PrintDEDXTable(
+                      const G4ParticleDefinition*,  // Projectile (ion) 
+                      const G4Material*, // Absorber material
+                      G4double,          // Minimum energy per nucleon
+                      G4double,          // Maximum energy per nucleon
+                      G4int,             // Number of bins
+                      G4bool);           // Logarithmic scaling of energy
+   
+   // Switch stopping power fluctuations (straggling) on/off
+   void SetFluctuationFlag(G4bool flag){thisLossFlucFlag=flag; G4ICRU49NuclearStoppingModel::SetFluctuationFlag(flag);};
+   
+   //Read stopping power table for one ion-material couple
+   void ReadTable(G4String TableFile);
+   
+   // Add a point to the curve for scaling the stopping power
+   void AddScalePoint(G4ThreeVector Value);
+   
+   //Prepare Scaling by checking the ScalePtVec and recalculating the stopping power tables
+   void PrepareScaling();
+   
+   //retrieve (velocity-dependent) Scaling Factor
+   G4double GetScaleFactor(G4double b);
+   
+   //toggle apply scaling
+   void Scaling(G4bool b){DoScale=b; G4cout <<"Switching nuclear dE/dx scaling " << b << G4endl;};
+
+private:
+  
+  // the scaling messenger
+  StopSimScaleNucDEDXMessenger* sMessenger;
+  
+  //scaling
+  std::vector<std::vector<G4double> > ScalePtVec;
+  G4bool ScaleFktComputed;
+  G4bool DoScale;
+  
+  //external tables
+  G4int GetLossTableIndex(const G4Material* material, const G4ParticleDefinition* particle);    
+  G4double GetDEDXfromTable(G4int index, G4double kineticEnergy);
+  
+  std::vector<G4int> TableZ;
+  std::vector<G4int> TableA;
+  std::vector<G4String> TableMaterial;
+//   std::vector<G4LPhysicsFreeVector> ExternalLossTable;
+  std::vector<std::vector<G4double> > TableEn;
+  std::vector<std::vector<G4double> > TableLoss;
+  
+  G4int LastIndex, LastZ, LastA;
+  const G4Material* LastMaterial;
+  
+  G4Pow* thisG4pow;
+  G4bool thisLossFlucFlag;
+  
+};
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+#endif
+

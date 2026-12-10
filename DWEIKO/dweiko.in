@@ -1,0 +1,117 @@
+# Input of program 'DWEIKO'
+#
+# charges and masses (AP,ZP,AT,ZT), bombarding energy per nucleon (Einc) in MeV. 
+#
+# Ap      Zp     At      Zt      Einc[MeV/u]  
+ 106      50    197      79      200.
+#
+# IW=0(1) for projectile (target) excitation. 
+# IOPM=1(0) for output (none) of optical model potentials. 
+# IOELAS=(0)[1]{2} for (no) [center of mass] {laboratory} elastic scattering 
+#        cross section.
+# IOINEL=(0)[1]{2} for (no) [center of mass] {laboratory} inelastic scattering 
+#        cross section.
+# IOGAM=(0)[1]{2} for (no) output [output of statistical tensors] {output of 
+# gamma-ray angular distributions}
+#
+# IW=0(1)   IOPM=0(1)    IOELAS=0(1)[2]    IOINEL=0(1)[2]   IOGAM=0(1)[2]
+  0         0            0                 1                0        
+#
+# NB=number of impact parameter points (NB <= NBMAX). currently 200
+# ACCUR=accuracy required for time integration at each impact parameter.
+# BMIN=minimum impact parameter (enter 0 for default)
+# IOB=1(0) prints (does not print) out impact parameter probabilities.  
+# 
+#  NB         ACCUR        BMIN[fm]     IOB=1(0)       
+   200        0.001        0           0 
+#
+# OMP switch: 
+# IOPW=0 (no OMP)          IOPNUC=0 (no nuclear)    
+#      1 (Woods-Saxon)            1 (vibrational excitations)
+#      2 (read)                   
+#      3 (t-rho-rho folding potential)
+#      4 (M3Y folding potential)
+# If optical potential is provided (IOPW=2), it should  be stored in 
+# 'optw.in' in rows of R x Real[U(R)] x Imag[U(R)]. 
+# The first line in 'optw.in' is the number of rows (maximum=NGRID). 
+#
+#      IOPW                       IOPNUC
+       1                          0
+#
+# If IOPW=1, enter V0_ws [VI_ws] = real part [imaginary] (>0, both) of Woods-Saxon.
+#                  r0_ws [r0I_ws] = radius parameter (R_ws = r0 * (ap^1/3 + at^1/3).
+#                  d_ws [dI_ws]  = diffuseness.
+# If IOPW is not equal to 1, place a '#' sign at the beginning of this line, or delete it.
+#
+#   V0 [MeV]     r0[fm]      d[fm]      VI [MeV]     r0_I [fm]     dI [fm]
+    50.          1.067       0.8        58.          1.067         0.8
+#
+# If IOPW=1 and Ap, or At, equal to one (proton), enter here spin-orbit part. 
+# If not, place a '#' sign at the beginning of this line, or delete it.
+#      VS0 = depth parameter of the spin-orbit potential (>0).
+#      r0_S = radius parameter.
+#      dS = difuseness.
+#      V_surf = depth parameter of the surface potentail (>0).   
+#      a_surf = difuseness.
+#
+#   VS0 [MeV]    r0_S [fm]   dS [fm]   V_surf [fm]  d_surf [fm]
+#    15.          1.02        0.6       50.          0.6
+#
+# If IOPW=4, enter Wrat = ratio of imaginary to real part of M3Y interaction
+# If IOPW is not equal to 4, place a '#' sign at the beginning of this line, or
+# delete it. 
+#
+#   Wrat
+#    1.
+#   
+# If IOELAS=1,2 or IOINEL=1,2 enter here THMAX, maximum angle (in degrees and in the
+# center of mass), and NTHETA (<= NGRID), the number of points in scatering angle.
+# If IOELAST or IOINEL are not 1, or 2, place a '#' sign at the beginning of this line,
+# or delet it.
+#    
+#     THMAX       NTHETA
+      20.          200
+#
+# If IOINEL=1 enter the state (JINEL) for the inelastic angular distribution. 
+# If IOINEL is not 1, or 2, place a '#' sign at the beginning of this line, or delete it.
+# 
+#   JINEL
+    2
+#
+#  NST: number of nuclear levels (<= NSTMAX).
+   2
+#
+# state label (I), energy (EX), and  spin (SPIN). 
+# I ranges from 1 to NST.
+#
+#  I     Ex[MeV]    SPIN
+    1        0.000      0.0
+    2        1.2077     2.0
+#
+# Reduced matrix elements for E1, E2, E3, M1 and M2 excitations:
+#    <I_j||O(E/M;L)||I_i>,      j > i ,
+# for the electromagnetic transitions.
+# To stop, add a row of zeros at the end of this list. If no electromagnetic
+# excitation is wanted, enter a row of zeros.
+#                 
+#  i -> j   E1[e fm]  E2[e fm^2]  E3[e fm^3]   M1[e fm]   M2[e fm^2]
+   1    2   0         35.35      0            0          0       
+   0    0   0         0           0            0          0
+#
+# If IOPNUC=1 enter sum rule fraction of nuclear  deformation parameters for 
+# monopole, dipole, quadrupole nuclear excitations (DELTE0,DELTE1,DELTE2,DELTE3) 
+# for each excited state J: DELTE_i = f_i * (sum rule).
+# If IOPNUC=0 insert a comment card ('#') in front of each entry row, or 
+# delete them.
+#  
+#  j      f0           f1           f2           f3              
+#   2      0            0            0.6          0
+#
+# If IOGAM=2, enter 
+# IFF,IGG = initial and final states (iff > igg) for the gamma transition.
+# THMIN, THMAX = minimum and maximum values of gamma-ray angles (in degrees).
+# NTHETA = number of angle points (<= NGRID). 
+#
+#   IFF     IGG     THMIN      THMAX        NTHETA  
+#    2       1       0.         3.           150
+

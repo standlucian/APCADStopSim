@@ -1,0 +1,26 @@
+# --- build products ---
+StopSim_build*/
+*.o
+*.so
+*.d
+*.pcm
+APCAD_1.0/apcad
+APCAD_1.0/apcadDict.cxx
+APCAD_1.0/apcadDict.h
+DWEIKO/dweiko
+CLX/clx
+
+# --- generated / large data ---
+*.root
+*.proj
+*.zip
+autosave.dsam
+
+# --- scratch, logs, backups ---
+*.log
+*.bak
+tmp*.spc
+3Dtmp.spc
+
+# --- working copy superseded by git history (kept on disk for its build dir) ---
+StopSim_1.0_nucfix/

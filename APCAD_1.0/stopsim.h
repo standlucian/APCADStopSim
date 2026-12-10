@@ -1,0 +1,204 @@
+/// ****************************************************************
+/// ** FILE: stopsim.h
+/// ** GUI for creating macros for MC simulation of ion excitation
+/// ** and stopping in StopSim
+/// **
+/// ** author: Christian Stahl
+/// **	 stahl@ikp.tu-darmstadt.de
+/// *****************************************************************
+
+#ifndef stopsim_h
+#define stopsim_h 1
+
+#include "TGFrame.h"
+#include <string>
+#include "TGCanvas.h"
+#include "RQ_OBJECT.h"
+#include "TGWindow.h"
+#include "TGLabel.h"
+#include "TGWindow.h"
+#include "TGTableLayout.h"
+#include "TFrame.h"
+#include "TGComboBox.h"
+#include "TGButton.h"
+#include "TGTab.h"
+#include "TG3DLine.h"
+#include "TGTextEntry.h"
+#include "TGButtonGroup.h"
+#include "TGFileDialog.h"
+#include "TRootEmbeddedCanvas.h"
+#include "TCanvas.h"
+#include "TGraph.h"
+#include "TH1.h"
+
+#include <iostream>
+#include <cstdlib>
+#include <fstream>
+
+
+
+#include <algorithm>
+
+#include "rootapp.h"
+
+using std::ios;
+using namespace std;
+
+class TGListBox;
+class TGComboBox;
+class TGLabel;
+class TGTransientFrame;
+class TGGroupFrame;
+class TGHorizontalFrame;
+class TMutexImp;
+class TGTextButton;
+class TGCompositeFrame;
+class TGNumberEntry;
+class TGNumberEntryField;
+class TGCheckButton;
+class TGVButtonGroup;
+class TGRadioButton;
+class TGTextEntry;
+class TGCheckButton;
+class RootApp;
+class TCanvas;
+class TGraph;
+
+struct DefinedMaterial{
+  string name;
+  Double_t dens;
+  Double_t temp;
+  Double_t pres;
+  string form;
+  bool IsGas;
+};
+
+struct DEDXdata{
+    double energy;
+    double elec;
+    double nucl;
+};
+
+class StopSim : public TGTransientFrame {
+  RQ_OBJECT("StopSim")
+
+public:
+  
+  StopSim(const TGWindow *p, const TGWindow *main);
+  ~StopSim();
+  
+  bool SetupMacro();
+  
+  void LoadMacro();
+  void ProcessCommand(string cmd, char* arg1, char* arg2, char* arg3, char* arg4, char* arg5, char* arg6);
+  
+  void SaveMacro();
+  
+  void SetLayerNum(Int_t num);
+  
+  void DefineMaterial();
+  
+  void ToggleGasState();
+  
+  void ToggleGauss();
+  
+  void ToggleCLX();
+  
+  void ToggleTransfer();
+  
+  void ToggleBSize();
+  
+  void ToggleForceTExit();
+  
+  void ToggleForceBExit();
+  
+  void SetOutFile();
+  
+  void SetTransferXSecFile();
+  
+  void TransferXSecInfo();
+  
+  void PlotDEDXscale();
+  
+  void AddErrPt(int ElNuc);
+  
+  void RemErrPt(int ElNuc);
+  
+  void ShowHelpExtStopping();
+  
+  void ExtStopPower(int i, string fName="");
+  
+  void ParseSRIM();
+  
+  double GetUnitSRIM(string UnitString);
+  
+  void SetSRIMfile();
+  
+  void SelectSRIMtarget(int i);
+  
+  void ProcessSRIMFile();
+  
+  void ShowHelpParseSRIM();
+  
+  ClassDef(StopSim,0)
+
+private:
+
+  RootApp* rApp;
+  TGWindow* MainWin;
+  
+  Int_t nLayers;
+  
+  string macro;
+  string SRIMFileName;
+  
+  TGVerticalFrame *MainVFrame, *TListFrame, *pCLXVFrame, *pTransferVFrame, *PhysOptVFrame;
+  TGCompositeFrame *pSetupFrame, *oSetupFrame;
+  TGGroupFrame *TdefineGFrame, *oEffGFrame;
+  TGHorizontalFrame **THFrame;
+  TGHorizontalFrame *ActionHFrame, *DefMatGasHFrame, *BEnGaussHFrame, *BEnHFrame, *BWidthXFrame, *BWidthYFrame, *BSigmaXFrame, *BSigmaYFrame;
+  TGCompositeFrame *bSetupFrame, *tSetupFrame;
+  TGTextButton *LoadButton, *SaveButton, *RunButton, *DefMatButton;
+  TGComboBox **TmatCombo, *BEnUnit, *BEnSigmaUnit, *TnumCombo, *pCLXexPNumber, *pCLXgsPNumber, *oKillTrackCombo, *ClxEnUnit, *DweikoEnUnit;
+  TGComboBox *uPtElCombo, *uPtNucCombo, *BWidthXUnit, *BWidthYUnit, *BSigmaXUnit, *BSigmaYUnit, *extElCombo, *extNucCombo;
+  TGLabel **TthickLabel, *BEnSigmaLabel, *BWidthYLabel, *BWidthXLabel, *BSigmaYLabel, *BSigmaXLabel;
+  TGNumberEntryField **TthickNumber, *DefMatDensEntry, *DefMatTempEntry, *DefMatPresEntry, *BEnNumber, *BEnSigmaNumber, *pCLXBinningNumber;
+  TGNumberEntryField *pCLXexENumber, *pCLXmaxThetaCOMNumber, *pCLXmaxEnergyClxNumber, *pCLXminEnergyDweikoNumber, *pCLXangleBinningNumber;
+  TGNumberEntryField *pCLXenhanceNumber, *pCLXtransM12Number, *pCLXtransM22Number,*pTransferexENumber, *pTransferEnhanceNumber, *oTExitAngleMaxNumber, *oTExitAngleMinNumber, *oBExitAngleMaxNumber, *oBExitAngleMinNumber;
+  TGNumberEntryField *oTResNumber, *oTMaxNumber, *BWidthXNumber, *BWidthYNumber, *BSigmaXNumber, *BSigmaYNumber, *TrotLabelNumber;
+  TGNumberEntry *BAnumber, *BZnumber, *BinitChargeNumber, *pCLXexJNumber, *pCLXgsJNumber, *pCLXtransLNumber;
+  TGNumberEntry *Bprimnumber, *betaNucNumber, *dDEDXNucnumber, *betaElNumber, *dDEDXElnumber, *uStatNumber;
+  TGNumberEntry *pTransferTrecoil_A_number, *pTransferTrecoil_Z_number, *pTransferT_A_number, *pTransferT_Z_number;
+  TGLabel **TthickUnitLabel, **TmatLabel, *DefMatPresLabel, *DefMatPresUnitLabel, *DefMatTempLabel, *pCLXLabel, *pTransferLabel;
+  TGTextEntry *DefMatNameEntry, *DefMatFormEntry, *oFileName, *TransferXSecFileName;
+  TGRadioButton *DefMatSolidRadio, *DefMatGasRadio, *oUseTarget, *oUseProjectile;
+  TGCheckButton *BEnGaussCheck, *BSizeCheck, *pUseCLX, *pUseTransfer, *oSafeCoulexDweiko, *oSafeCoulexClx, *oForceExc, *oForceTargetLikeExit, *oForceBeamLikeExit, *oTExitAngle, *oBExitAngle;
+  TCanvas *stoppingCanvas;
+  TGCanvas *PhysOpt_Can;
+  TGraph *ErrorGraphEl, *ErrorGraphNuc;
+  
+  TGTransientFrame* ParseWindow;  
+  TGTextEntry *SRIMFileNameText, *SRIMtargetText;
+  TGNumberEntry *BZnumberSRIM, *BAnumberSRIM;
+  TGComboBox *TmatComboSRIM;
+  TGNumberEntryField *scaleNumberSRIM;
+  
+  vector<vector<Double_t> > ErrPtElVec, ErrPtNucVec;
+  
+  vector<DefinedMaterial> Materials;
+  
+  vector<string> ExtElStopPowerFiles;
+  vector<string> ExtElStopPowerText;
+  vector<string> ExtNucStopPowerFiles;
+  vector<string> ExtNucStopPowerText;
+  
+  unsigned int NoPreDefMat; // Number of pre-defined materials
+  
+  static const string ELU[111];
+  
+  int tMat1num, tMat2num, tMat3num, tMat4num, tMat5num;
+  bool killIn2, killIn3, tExitLimit, bExitLimit;
+
+};
+
+#endif

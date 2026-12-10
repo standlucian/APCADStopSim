@@ -1,0 +1,64 @@
+  
+ ****       Output of progam DWEIKO       ****
+  
+ Input parameters:
+ -----------------
+   Nuclear mass and charge numbers                        :   17   8  208  82
+   Laboratory energy/per nucleon [MeV]                    :    84.0
+   Option for the excited nucleus [0(1) for proj (targ)]  :  1
+   Integration parameters (NGRID,NB,BMIN,ACCUR)           :  210   200    0.0     0.0010
+   Output of optical potential 0(no) 1(yes)               :  1
+   Output of elastic cross section 0(no) 1(cm)  2(lab.)   :  1
+   Output of inelastic cross section 0(no) 1(cm)  2(lab)  :  1
+   Statistical tensors(1)  gamma-rays distrib(2)  none(0) :  2
+   Nuclear excitation [0: none   1: vibrational]          :  1
+   Optical Pot. [0:no  1:WS   2:read  3:t-rho-rho  4:M3Y] :  1
+   V0_real[MeV],R[fm],d[fm],V0_imag[MeV],R_I[fm],d_I[fm]  :   50.00    9.06    0.80   58.00    9.06    0.80
+   Number of nuclear states =  3
+
+  State     E [MeV]     Spin 
+    1        0.000      0.0
+    2       10.900      2.0
+    3       13.500      1.0
+
+ Reduced matrix elements - units: [M/E;L = e * fm^L]
+ ---------------------------------------------------
+                E1        E2         E3         M1         M2
+ 1 -->  2     0.0000    76.8000     0.0000     0.0000     0.0000
+ 1 -->  3     9.3000     0.0000     0.0000     0.0000     0.0000
+
+ B(E/M;L)-values - units: [e^2 * b^L]
+ ------------------------------------
+                E1        E2         E3         M1         M2
+ 1 -->  2     0.0000     0.5898     0.0000     0.0000     0.0000
+ 1 -->  3     0.8649     0.0000     0.0000     0.0000     0.0000
+
+  Deform. Par. DELTE0, DELTE1 [fm], DELTE2 [fm] and DELTE2 [fm]
+  -------------------------------------------------------------------
+  Transit.           ALPHA0      DELTE1      DELTE2      DELTE3
+ 1  -->  2           0.000       0.000       0.481       0.000
+ 1  -->  3           0.000       0.328       0.000       0.000
+    
+ Parameters of the excited nucleus
+ ---------------------------------
+  at,zt,nt       :   208   82  126
+ <r^2>     [fm^2]:      31.955
+ sqrt[<r^2>] [fm]:       5.653
+   
+  Useful quantities
+  -----------------
+    beta   (v/c)                        :     0.398
+    gamma  (Lorentz factor)             :     1.090
+    eta (Sommerfeld parameter)          :    13.023
+    k (wavenumber)                [1/fm]:    32.007
+    Minimum impact parameter        [fm]:     0.000
+    Maximum Coulomb scatter. angle [deg]:     4.193
+    Number of coupled channels          :  9
+
+    Total nuclear reaction cross section (mb) =  4262.74
+
+ Excitation cross sections in mb
+ -------------------------------
+ State   2  =    0.151E+02
+ State   3  =    0.250E+02
+ Total      =    0.400E+02

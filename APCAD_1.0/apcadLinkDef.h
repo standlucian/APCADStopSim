@@ -1,0 +1,61 @@
+#ifdef __CINT__
+
+#pragma link off all globals;
+#pragma link off all classes;
+#pragma link off all functions;
+
+#pragma link C++ class RootApp;
+#pragma link C++ class sessionInfo;
+#pragma link C++ class SessionWindow;
+#pragma link C++ class StopSim;
+#pragma link C++ class AddContFrame;
+#pragma link C++ class BGfitFrame;
+#pragma link C++ class ChooseSessionWindow;
+#pragma link C++ class GammaDetFrame;
+#pragma link C++ class ExcludeAnglesFrame;
+#pragma link C++ class FitFrame;
+#pragma link C++ class FitFrameContent;
+#pragma link C++ class FitSetupFrame;
+#pragma link C++ class FitRegionsFrame;
+#pragma link C++ class GeometryFrame;
+#pragma link C++ class LimitPar;
+#pragma link C++ class ShowMessage;
+#pragma link C++ class ShowYesNo;
+#pragma link C++ class ShowStatement;
+#pragma link C++ class ProgressWindow;
+#pragma link C++ class FitTracker;
+#pragma link C++ class FitStatus;
+#pragma link C++ class PlotSingleFrame;
+#pragma link C++ class Plot3DFrame;
+#pragma link C++ class PlotAngDistFrame;
+#pragma link C++ class PlotWindow;
+#pragma link C++ class PlotStopmatFrame;
+#pragma link C++ class PlotTargetLayerFrame;
+#pragma link C++ class PlotShiftDistFrame;
+#pragma link C++ class PlotProjFrame;
+#pragma link C++ class PlotDFuncFrame;
+#pragma link C++ class PlotP2P4Frame;
+#pragma link C++ class PlotHitPatFrame;
+#pragma link C++ class PlotDEDXFrame;
+#pragma link C++ class PlotXSecFrame;
+#pragma link C++ class ProjectOptionsFrame;
+#pragma link C++ class RecoilDetFrame;
+#pragma link C++ class RemoveContFrame;
+#pragma link C++ class ManageRecoilDetFrame;
+#pragma link C++ class HitPatDefWindow;
+#pragma link C++ class ResponseFuncFrame;
+#pragma link C++ class SetFeedingFrame;
+#pragma link C++ class SimplePlotWindow;
+#pragma link C++ class AlignSpecFrame;
+#pragma link C++ class LoadDataFrame;
+#pragma link C++ class LoadDataWindow;
+#pragma link C++ class DefineEmptyWindow;
+#pragma link C++ class ASCIIdefWindow;
+#pragma link C++ class TVdefWindow;
+#pragma link C++ class ROOTdefWindow;
+#pragma link C++ class ROOTselectWindow;
+#pragma link C++ class vector<vector<Double_t> >+;
+#pragma link C++ class vector<vector<vector<Double_t> > >+;
+#pragma link C++ class vector<vector<Int_t> >+;
+
+#endif

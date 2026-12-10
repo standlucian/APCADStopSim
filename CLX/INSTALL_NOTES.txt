@@ -1,0 +1,7 @@
+CLX is written in Fortran 77. An appropriate compiler is given by the 
+linux package "fort77" (which actually uses the f2c package to convert
+the Fortran77 code to C and then compiles it).
+After installing the fort77 package, change into the CLX directory and 
+compile the code by the command
+
+make

@@ -1,0 +1,120 @@
+//
+// ********************************************************************
+// * License and Disclaimer                                           *
+// *                                                                  *
+// * The  Geant4 software  is  copyright of the Copyright Holders  of *
+// * the Geant4 Collaboration.  It is provided  under  the terms  and *
+// * conditions of the Geant4 Software License,  included in the file *
+// * LICENSE and available at  http://cern.ch/geant4/license .  These *
+// * include a list of copyright holders.                             *
+// *                                                                  *
+// * Neither the authors of this software system, nor their employing *
+// * institutes,nor the agencies providing financial support for this *
+// * work  make  any representation or  warranty, express or implied, *
+// * regarding  this  software system or assume any liability for its *
+// * use.  Please see the license in the file  LICENSE  and URL above *
+// * for the full disclaimer and the limitation of liability.         *
+// *                                                                  *
+// * This  code  implementation is the result of  the  scientific and *
+// * technical work of the GEANT4 collaboration.                      *
+// * By using,  copying,  modifying or  distributing the software (or *
+// * any work based  on the software)  you  agree  to acknowledge its *
+// * use  in  resulting  scientific  publications,  and indicate your *
+// * acceptance of all terms of the Geant4 Software license.          *
+// ********************************************************************
+//
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+#include "StopSimRunAction.hh"
+#include "StopSimHisto.hh"
+#include "StopSimSteppingAction.hh"
+#include "StopSimPhysicsList.hh"
+
+#include "G4Run.hh"
+#include "G4UImanager.hh"
+#include "G4VVisManager.hh"
+#include "G4ios.hh"
+#include "StopSimElStopModel.hh"
+#include "StopSimNucStopModel.hh"
+#include "G4GeneralParticleSource.hh"
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+StopSimRunAction::StopSimRunAction(StopSimPhysicsList* pList, StopSimPrimaryGeneratorAction* pga, StopSimDetectorConstruction* det)
+:PhysList(pList), primary(pga), detector(det)
+{
+ 
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+StopSimRunAction::~StopSimRunAction()
+{
+  
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+void StopSimRunAction::BeginOfRunAction(const G4Run* aRun)
+{
+  // Creation of the analysis
+  StopSimHisto* analysis = StopSimHisto::getInstance();
+  
+  //print DAQ Info
+  analysis->PrintInfo();
+ 
+  G4int RunN = aRun->GetRunID();
+  
+  ElStopModel=PhysList->GetElStopModel();
+  NucStopModel=PhysList->GetNucStopModel();
+ 
+   if(RunN==0){
+    analysis->book();    
+  }
+
+#ifdef G4VIS_USE
+  if (G4VVisManager::GetConcreteInstance())
+    {
+      G4UImanager* UI = G4UImanager::GetUIpointer(); 
+      UI->ApplyCommand("/vis/clear/view");
+      UI->ApplyCommand("/vis/draw/current");
+    } 
+#endif
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+void StopSimRunAction::EndOfRunAction(const G4Run* )
+{
+   
+   //pointer to histogram/analysis class 
+   StopSimHisto* analysis = StopSimHisto::getInstance();
+
+   G4double BeamE=primary->GetParticleGun()->GetParticleEnergy();
+   G4ParticleDefinition* BeamIon;
+   if(PhysList->IsTransfer()){
+	if(analysis->getTrackBeamlike()){
+		BeamIon = PhysList->GetTransferEjectileDefinition();
+		G4cout << "Tracking Beam-like ion, writing information for ion " << BeamIon->GetParticleName() << G4endl;
+	}else{
+		BeamIon = PhysList->GetTransferRecoilDefinition();
+		G4cout << "Tracking Target-like ion, writing information for ion " << BeamIon->GetParticleName() << G4endl;
+	}
+   }
+   else BeamIon = primary->GetParticleGun()->GetParticleDefinition();
+   
+   // Save the histrogramms and trees
+   analysis->save(BeamE, BeamIon, PhysList);
+   
+  
+#ifdef G4VIS_USE
+  if (G4VVisManager::GetConcreteInstance())
+    G4UImanager::GetUIpointer()->ApplyCommand("/vis/show/view");
+#endif
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+
+
+

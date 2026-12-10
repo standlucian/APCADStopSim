@@ -1,0 +1,185 @@
+//
+// ********************************************************************
+// * License and Disclaimer                                           *
+// *                                                                  *
+// * The  Geant4 software  is  copyright of the Copyright Holders  of *
+// * the Geant4 Collaboration.  It is provided  under  the terms  and *
+// * conditions of the Geant4 Software License,  included in the file *
+// * LICENSE and available at  http://cern.ch/geant4/license .  These *
+// * include a list of copyright holders.                             *
+// *                                                                  *
+// * Neither the authors of this software system, nor their employing *
+// * institutes,nor the agencies providing financial support for this *
+// * work  make  any representation or  warranty, express or implied, *
+// * regarding  this  software system or assume any liability for its *
+// * use.  Please see the license in the file  LICENSE  and URL above *
+// * for the full disclaimer and the limitation of liability.         *
+// *                                                                  *
+// * This  code  implementation is the result of  the  scientific and *
+// * technical work of the GEANT4 collaboration.                      *
+// * By using,  copying,  modifying or  distributing the software (or *
+// * any work based  on the software)  you  agree  to acknowledge its *
+// * use  in  resulting  scientific  publications,  and indicate your *
+// * acceptance of all terms of the Geant4 Software license.          *
+// ********************************************************************
+//
+//
+//      ---------------- G4TransferReaction header ----------------
+//                 by Christian Stahl, Sep/Oct 2010
+// -------------------------------------------------------------------------------
+// Short description: a simple process for inelastic coulomb scattering, that is
+// a Coulomb excitation reaction without handling the reaction in Geant4.
+// Cross section are computed with external programm CLX and read in, the reaction 
+// kinematics is calculated relativistically.
+// -----------------------------------------------------------------------
+
+#ifndef G4TransferReaction_hh
+#define G4TransferReaction_hh
+
+// GEANT4 Headers
+#include "globals.hh"
+#include "G4ios.hh"
+#include "Randomize.hh" 
+#include "G4VDiscreteProcess.hh"
+#include "G4Track.hh"
+#include "G4Step.hh"
+#include "G4ParticleTypes.hh"
+#include "G4VParticleChange.hh"
+#include "G4ParticleDefinition.hh"
+#include "G4DynamicParticle.hh"
+#include "G4ThreeVector.hh"
+#include "G4LorentzVector.hh"
+#include "G4DataInterpolation.hh"
+#include "G4NucleiProperties.hh"
+#include "G4SystemOfUnits.hh"
+#include "G4NistManager.hh"
+#include "G4ParticleTable.hh"
+#include "G4IonTable.hh"
+#include "G4String.hh"
+
+#include <vector>
+#include <iostream>
+#include <fstream>
+#include <cstdlib>
+#include <stdio.h>
+#include <iomanip>
+#include <math.h>
+#include <cmath>
+#include <sstream>
+#include <cstdlib>
+#include <typeinfo>
+#include <stdexcept>
+
+#include "StopSimTransferMessenger.hh"
+#include "StopSimHisto.hh"
+
+struct isotope;
+struct xsecentryTransfer;
+struct xsecdataTransfers;
+
+class G4TransferReaction : public G4VDiscreteProcess
+{
+public:
+
+  // Constructor
+  G4TransferReaction(const G4String& processName ="Transfer");
+
+  // Destructor
+  ~G4TransferReaction();
+
+  G4bool IsApplicable(const G4ParticleDefinition& particle);
+  
+  void AddMaterial(G4Material* newMat);
+  // Adds density of the isotope for the transfer reaction in material "newMat" to vector TargetIsoDens. Needed for the calculation of inverse mean free paths from cross sections.
+
+  G4double GetMeanFreePath(const G4Track& aTrack, G4double previousStepSize,
+                           G4ForceCondition* condition);
+  // It returns the MeanFreePath of the process for the current track :
+  // (energy, material)
+  // The previousStepSize and G4ForceCondition* are not used.
+  // This function overloads a virtual function of the base class.        
+  // It is invoked by the ProcessManager of the Particle.
+ 
+  G4VParticleChange* PostStepDoIt(const G4Track& aTrack, const G4Step& aStep); 
+  // It computes the final state of the process (at end of step),
+  // returned as a ParticleChange object.       
+  // This function overloads a virtual function of the base class.
+  // It is invoked by the ProcessManager of the Particle.
+
+  G4LorentzVector GetEnegryMomentumConservation(){return EnMomConservation;}
+
+  G4int GetNumberOfNeutronsInTarget(){return nOfNeutrons;}
+
+  void ReadXSecTable();
+
+  void SetVerboseLevel(G4int ver){VerboseLevel=ver;}
+
+  void SetgsE(G4double en){gsE=en; G4cout << "** Transfer Reaction: Ground state energy set to " << gsE/MeV << "MeV" << G4endl;}
+  
+  void SetExE(G4double en){ExE=en; G4cout << "** Transfer Reaction: Excitation energy set to " << ExE/MeV << "MeV" << G4endl;}
+
+  void SetXSecFile(G4String file){XSecFile=file; G4cout << "** Transfer Reaction: XSec in file " << XSecFile << G4endl;};
+
+  void SetTargetZ(G4int z){targetZ=z; G4cout << "** Transfer Reaction: Target nucleus Z=" << targetZ << G4endl;};
+
+  void SetTargetA(G4int a){targetA=a; G4cout << "** Transfer Reaction: Target nucleus A=" << targetA << G4endl;};
+
+  void SetRecoilZ(G4int z){recoilZ=z; G4cout << "** Transfer Reaction: Target-like recoil Z=" << recoilZ << G4endl;};
+
+  void SetRecoilA(G4int a){recoilA=a; G4cout << "** Transfer Reaction: Target-like recoil A=" << recoilA << G4endl;};
+
+  void SetBeamZ(G4int z){beamZ=z; G4cout << "** Transfer Reaction: Beam ion Z=" << beamZ << G4endl;};
+
+  void SetBeamA(G4int a){beamA=a; G4cout << "** Transfer Reaction: Beam ion A=" << beamA << G4endl;};
+  
+  void SetEnhance(G4double en){Enhance = en; G4cout << "** Transfer Reaction: Enhancing XSec by a factor of " << Enhance << G4endl;};
+
+
+  G4ParticleDefinition* GetEjectileDefinition(){return theEjectileDefinition;};
+  G4ParticleDefinition* GetRecoilDefinition(){return theRecoilDefinition;};
+
+private:
+
+  //messenger
+  StopSimTransferMessenger* messenger;
+
+  // Hide assignment operator as private 
+  G4TransferReaction& operator=(const G4TransferReaction &right);
+
+  // Copy constructor
+  G4TransferReaction(const G4TransferReaction&);
+  
+  //instance of the Nuclear properties class
+  G4NucleiProperties NucProp;
+
+  // Working parameters
+  G4LorentzVector EnMomConservation;                  // Residual of Energy/Momentum Cons.
+  G4int nOfNeutrons;                                  // #of neutrons in the target nucleus
+  
+  // Variables for the reaction
+  static std::vector<std::vector<isotope> > Isotopes;        // Vector with registered Isotopes
+  static std::vector<G4Material*> KnownMaterials;  // Vector with registered Materials
+  static std::vector<G4double> TargetIsoDens;  // Vector with density of reaction partner isotopes in the different materials
+  
+  G4Material* prevMat;
+  G4int id;   //id of the Material we're in
+  
+  G4int VerboseLevel;
+  G4String XSecFile;
+  G4int targetZ, targetA, recoilZ, recoilA, beamZ, beamA;
+  G4bool WriteOutKinematics;
+  G4double TwoPi;
+  G4double deg2rad;
+  G4double Emax;
+  G4double Enhance;
+  G4double gsE;
+  G4double ExE;
+  G4double BinWidth;
+  G4int nEbins;
+  std::vector<xsecentryTransfer> xsecTable;
+  G4ParticleDefinition* theEjectileDefinition;
+  G4ParticleDefinition* theRecoilDefinition;
+
+};
+#endif
+

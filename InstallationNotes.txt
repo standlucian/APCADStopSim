@@ -1,0 +1,66 @@
+This installation procedure was verified on a fresh Debian 8 installation with
+- gcc 4.9.2
+- cmake 3.0.2
+- GNU make 4.0
+- linux kernel 3.16.0-4-amd64
+
+Geant4 and root need to be installed:
+
+- root version >= 5.34 recommended. Follow website instruction for "building root" under
+  https://root.cern.ch/building-root
+  The prerequisites are listed under https://root.cern.ch/build-prerequisites
+
+- geant4 version >= 9.6 tested.
+  install manual: Chapter 2 & 3 of http://geant4.web.cern.ch/geant4/UserDocumentation/UsersGuides/InstallationGuide/html/index.html
+  There are no additional prerequisites to those of root
+
+========================
+    COMPILING APCAD
+========================
+
+To compile apcad, just execute the command
+
+make -j N
+
+where N is the number of threads used for compiling.
+
+========================
+   COMPILING STOPSIM
+========================
+
+StopSim is compiled by cmake. To compile, create a folder for the build. In this folder, 
+execute the command
+
+cmake <source>
+
+where <source is the directory containing the StopSim source files. If you want to compile 
+the code with a Geant4 version prior to 10.0 you have to change line Line 155 of the file 
+src/StopSimPhysicsList.cc from
+
+ionNucStop->SetEmModel(ionNucStopModel); 
+
+to 
+
+ionNucStop->SetModel(ionNucStopModel);
+
+Then, compile by the command
+
+make -j N
+
+where N is the number of threads used for compiling.
+
+In order to calculate cross-sections for Coulomb excitation, the codes CLX and DWEIKO
+have to be installed. These codes require two different FORTAN compilers:
+- Fortran77 for CLX, compiler fort77 from package fort77
+- Fortan 95 for DWEIKO, compiler gfortran from package gfortran
+After installing the "fort77" and "gfortran" packages, run the command "make" in the
+folders with the source files for CLX and DWEIKO, respectively. The executables of both
+programs have to be linked in the user path dir. For creating this links, change to the 
+directory /usr/bin and execute the commands
+
+ln -s <clx_dir>/clx .
+
+ln -s <dweiko_dir>/dweiko .
+
+where <clx_dir> and <dweiko_dir> are the directories containing the CLX and DWEIKO codes, respectively. Creating these symbolic links required root privilegdes.
+

@@ -1,0 +1,48 @@
+  
+ ****       Output of progam DWEIKO       ****
+  
+ Input parameters:
+ -----------------
+   Nuclear mass and charge numbers                        :  106  50  197  79
+   Laboratory energy/per nucleon [MeV]                    :   200.0
+   Option for the excited nucleus [0(1) for proj (targ)]  :  0
+   Integration parameters (NGRID,NB,BMIN,ACCUR)           :  210   200    0.0     0.0010
+   Output of optical potential 0(no) 1(yes)               :  0
+   Output of elastic cross section 0(no) 1(cm)  2(lab.)   :  0
+   Output of inelastic cross section 0(no) 1(cm)  2(lab)  :  1
+   Statistical tensors(1)  gamma-rays distrib(2)  none(0) :  0
+   Nuclear excitation [0: none   1: vibrational]          :  0
+   Optical Pot. [0:no  1:WS   2:read  3:t-rho-rho  4:M3Y] :  1
+   V0_real[MeV],R[fm],d[fm],V0_imag[MeV],R_I[fm],d_I[fm]  :   50.00   11.26    0.80   58.00   11.26    0.80
+   Number of nuclear states =  2
+
+  State     E [MeV]     Spin 
+    1        0.000      0.0
+    2        1.208      2.0
+
+ Reduced matrix elements - units: [M/E;L = e * fm^L]
+ ---------------------------------------------------
+                E1        E2         E3         M1         M2
+ 1 -->  2     0.0000    35.3500     0.0000     0.0000     0.0000
+
+ B(E/M;L)-values - units: [e^2 * b^L]
+ ------------------------------------
+                E1        E2         E3         M1         M2
+ 1 -->  2     0.0000     0.1250     0.0000     0.0000     0.0000
+   
+  Useful quantities
+  -----------------
+    beta   (v/c)                        :     0.568
+    gamma  (Lorentz factor)             :     1.215
+    eta (Sommerfeld parameter)          :    58.871
+    k (wavenumber)                [1/fm]:   214.126
+    Minimum impact parameter        [fm]:     0.000
+    Maximum Coulomb scatter. angle [deg]:     2.048
+    Number of coupled channels          :  6
+
+    Total nuclear reaction cross section (mb) =  5797.70
+
+ Excitation cross sections in mb
+ -------------------------------
+ State   2  =    0.140E+03
+ Total      =    0.140E+03
