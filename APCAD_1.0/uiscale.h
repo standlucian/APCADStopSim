@@ -5,7 +5,7 @@
 // layout paddings, font sizes) goes through UIS(), and the ROOT GUI fonts
 // are scaled by ApplyUIScaleToRootFonts() before the GUI starts.
 //
-// Factor: environment variable APCAD_SCALE (e.g. APCAD_SCALE=1.5), default 2.
+// Factor: environment variable APCAD_SCALE (e.g. APCAD_SCALE=2), default 1.5.
 
 #ifndef APCAD_UISCALE_H
 #define APCAD_UISCALE_H
@@ -21,8 +21,8 @@ inline double UIScale()
 {
   static double s = [] {
     const char* e = std::getenv("APCAD_SCALE");
-    double v = e ? std::atof(e) : 2.0;
-    return (v > 0.25 && v < 8) ? v : 2.0;
+    double v = e ? std::atof(e) : 1.5;
+    return (v > 0.25 && v < 8) ? v : 1.5;
   }();
   return s;
 }
