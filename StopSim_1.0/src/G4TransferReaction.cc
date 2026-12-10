@@ -29,6 +29,12 @@
 
 
 #include "G4TransferReaction.hh"
+#include "StopSimReport.hh"
+
+#include <algorithm>
+#include <cstdio>
+#include <map>
+#include <sstream>
 
 
 using std::istringstream;
@@ -115,46 +121,7 @@ G4cout << "     --> resulting Q-Value: " << (NucProp.GetNuclearMass(beamA, beamZ
   
   
 G4cout << "TRANSFER::ReadXSecTable XSEC from file " << XSecFile << G4endl;
-	/// read cross section table from file
-	std::ifstream fi; 
-	fi.open(XSecFile); // open xsec file
-		
-	G4String OneLine;
-	G4double angle, en, xsec;
-	G4bool oneread=false;
-
-	istringstream isst;
-
-	xsecentryTransfer anEntry;
-
-	while(!fi.eof()){
-	  xsecdataTransfer aDatum;
-	  getline(fi, OneLine);
-	  //read scattering angle
-	  isst.str(OneLine);
-	  
-	    isst >> en >> angle >> xsec;
-	    aDatum.angle=angle*degree;
-	    aDatum.xsec=xsec*millibarn;
-	    // first entry
-	    if(!oneread){
-                xsecTable.clear();
-		anEntry.en=en*MeV;
-		anEntry.xsec.clear();
-                oneread=true;
-	    }
-
-	    if(en !=anEntry.en){
-		xsecTable.push_back(anEntry);
-		anEntry.en=en*MeV;
-		anEntry.xsec.clear();
-	    }
-		
-  	   (anEntry.xsec).push_back(aDatum);
-	   isst.clear();
-	}
-	fi.close();
-	if(anEntry.xsec.size()>0) xsecTable.push_back(anEntry);
+	ParseXSecFile(XSecFile);
 
 	for(unsigned int i=0; i<xsecTable.size(); i++){
 		xsecTable[i].xsec_sum = 0.;
@@ -273,7 +240,6 @@ G4double G4TransferReaction::GetMeanFreePath(const G4Track& aTrack, G4double,
  if(aTrack.GetParentID()!=0) return DBL_MAX;
 
   // static const G4double mProt = G4Proton::Proton()->GetPDGMass()/MeV;// proton Mass in MeV
- G4int idE;		//index of first Energy bin with Energy higher than the projectile kinetic energy
  G4double inv_MFP = 0; 	//inverse mean free path -> will contain sums of partial inverse mfp's for the present isotopes
  G4double mfp=0;	// mean free path
 
@@ -344,27 +310,22 @@ G4double G4TransferReaction::GetMeanFreePath(const G4Track& aTrack, G4double,
 /// Calculate mean free path for current energy by interpolation ///
 /// //////////////////////////////////////////////////////////// ///
 
-	idE=0;
-	if(xsecTable.size() > 1){
-		while(pKinE>xsecTable[idE].en && idE < G4int(xsecTable.size())-1){
-			 idE++;	//store index of first Energy bin with Energy higher than pKinE
-		}
-	}
-	if(idE<1) idE=1;
-	if(idE>=G4int(xsecTable.size())) idE = xsecTable.size()-1;
+	G4int iE0, iE1;
+	EnergyBracket(pKinE, iE0, iE1);	//outside the table: clamped to the edge value
 
 	//linear interpolation of inverse mean free path for each isotope in this material
 	//with f(E)->inverse MFP at Energy E, E0 energy of the sample with first energy smaller than pKinE (index idE-1), E1 energy of the sample with first energy bigger than pKinE (index idE):
 	//f(E)=f(E0)+(f(E1)-f(E0))/(E1-E0)*(E-E0)
 
-	if(VerboseLevel>3){G4cout <<"TRANSFER::GMFP: Interpolating for pKinE="<< std::fixed << std::setprecision(3)<<pKinE/MeV<<"MeV: idE="<<idE<<", E[idE-1]="<<  xsecTable[idE-1].en/MeV; if(G4int(xsecTable.size()) > idE) G4cout <<"MeV, E[idE]="<< xsecTable[idE].en/MeV;
+	if(VerboseLevel>3){G4cout <<"TRANSFER::GMFP: Interpolating for pKinE="<< std::fixed << std::setprecision(3)<<pKinE/MeV<<"MeV: bracket "<<iE0<<"-"<<iE1<<", E[idE-1]="<<  xsecTable[iE0].en/MeV; if(iE1!=iE0) G4cout <<"MeV, E[idE]="<< xsecTable[iE1].en/MeV;
 	  G4cout<<G4endl;
-	  G4cout <<"           xsec[idE-1]="<<  (1/xsecTable[idE-1].xsec_sum)/millibarn; 
-	  if(G4int(xsecTable.size()) > idE) G4cout <<std::scientific << std::setprecision(1)<<"mbarn, xsec[idE]="<< (1/xsecTable[idE].xsec_sum)/millibarn;
+	  G4cout <<"           xsec[idE-1]="<<  (1/xsecTable[iE0].xsec_sum)/millibarn; 
+	  if(iE1!=iE0) G4cout <<std::scientific << std::setprecision(1)<<"mbarn, xsec[idE]="<< (1/xsecTable[iE1].xsec_sum)/millibarn;
 	  G4cout<<G4endl;
 	}
 	
-	inv_MFP=TargetIsoDens[id]*(xsecTable[idE-1].xsec_sum + ((xsecTable[idE].xsec_sum-xsecTable[idE-1].xsec_sum)/(xsecTable[idE].en-xsecTable[idE-1].en))*(pKinE-xsecTable[idE-1].en));
+	if(iE0==iE1) inv_MFP=TargetIsoDens[id]*xsecTable[iE0].xsec_sum;
+	else inv_MFP=TargetIsoDens[id]*(xsecTable[iE0].xsec_sum + ((xsecTable[iE1].xsec_sum-xsecTable[iE0].xsec_sum)/(xsecTable[iE1].en-xsecTable[iE0].en))*(pKinE-xsecTable[iE0].en));
                 
 	if(VerboseLevel>3) G4cout << " interpolated mfp="<<std::scientific << std::setprecision(1)<<(1/inv_MFP)/micrometer<<"µm"<<G4endl; 
 	inv_MFP*=Enhance;		//Apply Enhancement factor set via the macro
@@ -387,7 +348,6 @@ G4double G4TransferReaction::GetMeanFreePath(const G4Track& aTrack, G4double,
 G4VParticleChange* G4TransferReaction::PostStepDoIt(const G4Track& track, const G4Step& step)
 {
 //variables needed here
-    G4int idE=0;		//index of first Energy bin with Energy higher than pKinE
     std::vector<G4double> inv_mfp_vec;	//in entry #i: sum of interpolated inverse MFP's up to isotopes #i in this material
     G4double max_xsec=0;	//maximum differential cross section of an angle bin at this projectile energy
     G4double rnd2;
@@ -416,14 +376,13 @@ G4VParticleChange* G4TransferReaction::PostStepDoIt(const G4Track& track, const 
     // -> we are in the material prevMat with index 'id' in the KnownMaterials and Isotope vector
     // Sample on what Isotope in this Material to scatter off weighted by the MFP's for the distinct isotopes
 
-    idE=0;	//store index of first Energy bin with Energy higher than pKinE
-	if(xsecTable.size() > 1){
-		while(pKinE>xsecTable[idE].en && idE < G4int(xsecTable.size())-1){
-			 idE++;	//store index of first Energy bin with Energy higher than pKinE
-		}
-	}
-	if(idE<1) idE=1;
-	if(idE>=G4int(xsecTable.size())) idE = xsecTable.size()-1;
+	G4int iE0, iE1;
+	EnergyBracket(pKinE, iE0, iE1);	//outside the table: clamped to the edge value
+    nReactions++;
+    if(pKinE < xsecTable.front().en) nBelow++;
+    else if(pKinE > xsecTable.back().en) nAbove++;
+    reacEmin = std::min(reacEmin, pKinE);
+    reacEmax = std::max(reacEmax, pKinE);
 
     //linear interpolation of inverse mean free path for each isotope in this material
     //with f(E)->inverse MFP at Energy E, E0 energy of the sample with first energy smaller than pKinE (index idE-1), E1 energy of the sample with first energy bigger than pKinE (index idE):
@@ -434,14 +393,15 @@ G4VParticleChange* G4TransferReaction::PostStepDoIt(const G4Track& track, const 
     std::vector<xsecdataTransfer> xsec_interpol (xsecTable[0].xsec.size(), aDatum);
 
     for(unsigned int i=0; i<xsecTable[0].xsec.size(); i++){
-	xsec_interpol[i].angle=xsecTable[idE].xsec[i].angle;
+	xsec_interpol[i].angle=xsecTable[iE1].xsec[i].angle;
 	//interpolate cross section:
-	xsec_interpol[i].xsec=xsecTable[idE-1].xsec[i].xsec + (xsecTable[idE].xsec[i].xsec-xsecTable[idE-1].xsec[i].xsec)*(pKinE-xsecTable[idE-1].en)/(xsecTable[idE].en - xsecTable[idE-1].en);
+	if(iE0==iE1) xsec_interpol[i].xsec=xsecTable[iE0].xsec[i].xsec;
+	else xsec_interpol[i].xsec=xsecTable[iE0].xsec[i].xsec + (xsecTable[iE1].xsec[i].xsec-xsecTable[iE0].xsec[i].xsec)*(pKinE-xsecTable[iE0].en)/(xsecTable[iE1].en - xsecTable[iE0].en);
 
 	//find maximum differential cross section among all angles theta
 	if(xsec_interpol[i].xsec>max_xsec)max_xsec=xsec_interpol[i].xsec;
 
-	if(VerboseLevel>1)G4cout << "TRANSFER::PSDI: angle: " << std::fixed << std::setprecision(3)<< xsec_interpol[i].angle/degree << "°, interpolated: " << std::fixed << std::setprecision(3)<< xsecTable[idE-1].xsec[i].xsec/millibarn<<"mb + ("<< std::fixed << std::setprecision(3)<<xsecTable[idE].xsec[i].xsec/millibarn<<"mb - "<<xsecTable[idE-1].xsec[i].xsec/millibarn<<"mb) * "<< std::fixed << std::setprecision(3)<<(pKinE-xsecTable[idE-1].en)/(xsecTable[idE].en - xsecTable[idE-1].en)<<"="<< std::fixed << std::setprecision(3)<<xsec_interpol[i].xsec/millibarn<<"mb"<<G4endl;
+	if(VerboseLevel>1)G4cout << "TRANSFER::PSDI: angle: " << std::fixed << std::setprecision(3)<< xsec_interpol[i].angle/degree << "°, interpolated: " << std::fixed << std::setprecision(3)<< xsecTable[iE0].xsec[i].xsec/millibarn<<"mb + ("<< std::fixed << std::setprecision(3)<<xsecTable[iE1].xsec[i].xsec/millibarn<<"mb - "<<xsecTable[iE0].xsec[i].xsec/millibarn<<"mb) * "<< std::fixed << std::setprecision(3)<<(iE0==iE1 ? 0. : (pKinE-xsecTable[iE0].en)/(xsecTable[iE1].en - xsecTable[iE0].en))<<"="<< std::fixed << std::setprecision(3)<<xsec_interpol[i].xsec/millibarn<<"mb"<<G4endl;
     }
 
 /// pick projectile scattering angle (CMS)
@@ -603,4 +563,150 @@ G4VParticleChange* G4TransferReaction::PostStepDoIt(const G4Track& track, const 
     if(VerboseLevel>0)G4cout <<"TRANSFER::PSDI: ---------------------------------------------------"<<G4endl<< G4endl;
     
     return G4VDiscreteProcess::PostStepDoIt(track,step);
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+// Strict cross-section table reader.
+// Format: one "E[MeV] theta_cm[deg] xsec[mb]" triple per line; '#' starts a
+// comment; blank lines are ignored. Every energy must have the same angle grid.
+// Energies are sorted ascending (with a warning if the file was not).
+
+void G4TransferReaction::ParseXSecFile(const G4String& file)
+{
+  std::ifstream fi(file);
+  if(!fi.good()){
+    G4ExceptionDescription ed;
+    ed << "Cannot open the transfer cross-section table '" << file << "'";
+    G4Exception("G4TransferReaction::ParseXSecFile", "StopSim_XSec01", FatalException, ed);
+    return;
+  }
+
+  std::map<G4double, std::map<G4double, G4double> > table;   // E -> (theta -> xsec), file units
+  std::vector<G4double> fileOrder;                            // energies in order of appearance
+  std::string line;
+  G4int lineNo = 0;
+  while(std::getline(fi, line)){
+    lineNo++;
+    std::string body = line.substr(0, line.find('#'));
+    if(body.find_first_not_of(" \t\r") == std::string::npos) continue;   // blank or comment
+    std::istringstream is(body);
+    G4double en, th, xs;
+    std::string extra;
+    if(!(is >> en >> th >> xs) || (is >> extra)){
+      G4ExceptionDescription ed;
+      ed << file << ", line " << lineNo << ": expected exactly three numbers "
+         << "(E[MeV] theta_cm[deg] xsec[mb]), got: '" << line << "'";
+      G4Exception("G4TransferReaction::ParseXSecFile", "StopSim_XSec02", FatalException, ed);
+      return;
+    }
+    if(en <= 0 || th < 0 || th > 180 || xs < 0){
+      G4ExceptionDescription ed;
+      ed << file << ", line " << lineNo << ": out of range (need E>0, 0<=theta<=180, xsec>=0): '" << line << "'";
+      G4Exception("G4TransferReaction::ParseXSecFile", "StopSim_XSec03", FatalException, ed);
+      return;
+    }
+    if(!table.count(en)) fileOrder.push_back(en);
+    if(table[en].count(th)){
+      G4ExceptionDescription ed;
+      ed << file << ", line " << lineNo << ": duplicate entry for E=" << en << " MeV, theta=" << th << " deg";
+      G4Exception("G4TransferReaction::ParseXSecFile", "StopSim_XSec04", FatalException, ed);
+      return;
+    }
+    table[en][th] = xs;
+  }
+  if(table.empty()){
+    G4ExceptionDescription ed;
+    ed << "The transfer cross-section table '" << file << "' contains no data";
+    G4Exception("G4TransferReaction::ParseXSecFile", "StopSim_XSec05", FatalException, ed);
+    return;
+  }
+
+  // identical angle grids
+  const std::map<G4double, G4double>& first = table.begin()->second;
+  for(const auto& e : table){
+    G4bool same = e.second.size() == first.size();
+    for(auto a = e.second.begin(), b = first.begin(); same && a != e.second.end(); ++a, ++b)
+      same = (a->first == b->first);
+    if(!same){
+      G4ExceptionDescription ed;
+      ed << file << ": the angle grid at E=" << e.first << " MeV (" << e.second.size()
+         << " angles) differs from the one at E=" << table.begin()->first << " MeV ("
+         << first.size() << " angles). Every energy needs the same angles.";
+      G4Exception("G4TransferReaction::ParseXSecFile", "StopSim_XSec06", FatalException, ed);
+      return;
+    }
+  }
+
+  xsecTable.clear();
+  for(const auto& e : table){
+    xsecentryTransfer entry;
+    entry.en = e.first*MeV;
+    for(const auto& t : e.second){
+      xsecdataTransfer d;
+      d.angle = t.first*degree;
+      d.xsec = t.second*millibarn;
+      entry.xsec.push_back(d);
+    }
+    xsecTable.push_back(entry);
+  }
+
+  // summary (printed now, stored in the output file's report)
+  std::ostringstream os;
+  os << "\n================ StopSim: transfer cross-section table ================\n"
+     << "  file: " << file << "\n"
+     << "  " << xsecTable.size() << " energies, " << first.size() << " angles each\n"
+     << "  energies " << table.begin()->first << " - " << table.rbegin()->first << " MeV, theta_cm "
+     << first.begin()->first << " - " << first.rbegin()->first << " deg\n";
+  if(!std::is_sorted(fileOrder.begin(), fileOrder.end()))
+    os << "  NOTE: energies in the file were not in ascending order; they have been sorted.\n";
+  os << "  Outside the energy range the cross-section of the nearest table energy is used.\n";
+  if(first.rbegin()->first < 180)
+    os << "  WARNING: the last angle is " << first.rbegin()->first << " deg. theta_cm is sampled over"
+          " 0-180 deg and angles above it use the cross-section of that last angle.\n";
+  os << "=======================================================================\n";
+  fTableSummary = os.str();
+  G4cout << fTableSummary << G4endl;
+  StopSimReport::Instance()->SetSection("1 transfer cross-section table", fTableSummary);
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+void G4TransferReaction::EnergyBracket(G4double E, G4int& i0, G4int& i1) const
+{
+  const G4int n = G4int(xsecTable.size());
+  if(n <= 1 || E <= xsecTable.front().en){
+    // at or below the first energy (E equal to it: same value either way)
+    if(n > 1 && E == xsecTable.front().en){ i0 = 0; i1 = 1; return; }
+    i0 = i1 = 0; return;
+  }
+  if(E > xsecTable.back().en){ i0 = i1 = n-1; return; }
+  // first energy >= E
+  G4int k = 1;
+  while(k < n-1 && E > xsecTable[k].en) k++;
+  i0 = k-1; i1 = k;
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+G4String G4TransferReaction::ReactionSummary() const
+{
+  std::ostringstream os;
+  os << "\n================ StopSim: transfer reactions vs. cross-section table ================\n";
+  if(nReactions == 0 || xsecTable.empty()){
+    os << "  no transfer reactions sampled\n";
+  }else{
+    os << "  reactions sampled: " << nReactions << ", beam energy at the reaction "
+       << reacEmin/MeV << " - " << reacEmax/MeV << " MeV (table " << xsecTable.front().en/MeV
+       << " - " << xsecTable.back().en/MeV << " MeV)\n";
+    if(nBelow || nAbove){
+      char buf[200];
+      std::snprintf(buf, sizeof buf, "  outside the table (cross-section clamped to the edge): below %ld (%.2f%%), above %ld (%.2f%%)\n",
+                    nBelow, 100.*nBelow/nReactions, nAbove, 100.*nAbove/nReactions);
+      os << buf;
+      if(double(nBelow+nAbove)/nReactions > 0.01)
+        os << "  WARNING: more than 1% of the reactions fall outside the table's energy range.\n";
+    }
+  }
+  os << "=====================================================================================\n";
+  return os.str();
 }

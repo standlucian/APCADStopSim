@@ -130,6 +130,11 @@ public:
 
   void SetBeamZ(G4int z){beamZ=z; G4cout << "** Transfer Reaction: Beam ion Z=" << beamZ << G4endl;};
 
+  // reactions sampled outside the table's energy range (cross-section clamped
+  // to the edge value) and the energy range of the sampled reactions
+  void ResetCounters(){ nReactions=nBelow=nAbove=0; reacEmin=DBL_MAX; reacEmax=0; }
+  G4String TableSummary() const { return fTableSummary; }
+  G4String ReactionSummary() const;
   void SetBeamA(G4int a){beamA=a; G4cout << "** Transfer Reaction: Beam ion A=" << beamA << G4endl;};
   G4int GetTargetZ() const {return targetZ;}
   G4int GetTargetA() const {return targetA;}
@@ -183,6 +188,14 @@ private:
   G4double BinWidth;
   G4int nEbins;
   std::vector<xsecentryTransfer> xsecTable;
+  // strict reader; fills xsecTable (ascending energies, identical angle grids)
+  void ParseXSecFile(const G4String& file);
+  // xsecTable bracket for energy E: i0 <= i1; i0 == i1 means E is outside the
+  // table range (clamped to that edge) or the table has a single energy
+  void EnergyBracket(G4double E, G4int& i0, G4int& i1) const;
+  G4String fTableSummary;
+  long nReactions = 0, nBelow = 0, nAbove = 0;
+  G4double reacEmin = DBL_MAX, reacEmax = 0;
   G4ParticleDefinition* theEjectileDefinition;
   G4ParticleDefinition* theRecoilDefinition;
 

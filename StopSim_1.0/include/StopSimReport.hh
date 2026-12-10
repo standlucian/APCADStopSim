@@ -49,8 +49,16 @@ public:
   // extra startup text (e.g. the models' hand-over table), printed and stored
   void AppendStartup(const G4String& s) { fLastStartup += s; }
 
+  // further named sections (e.g. the cross-section table); stored in name order
+  void SetSection(const G4String& name, const G4String& text) { fSections[name] = text; }
+
   // startup + end-of-run text, as stored in the output file
-  G4String FullReport() const { return fLastStartup + EndOfRunReport(); }
+  G4String FullReport() const
+  {
+    G4String s = fLastStartup;
+    for (const auto& kv : fSections) s += kv.second;
+    return s + EndOfRunReport();
+  }
 
   void ResetCounters() { fUsage.clear(); fLastKey = Key(); fLastUsage = nullptr; }
 
@@ -76,6 +84,7 @@ private:
   Key fLastKey{};
   Usage* fLastUsage = nullptr;
   mutable G4String fLastStartup;
+  std::map<std::string, G4String> fSections;
 };
 
 #endif

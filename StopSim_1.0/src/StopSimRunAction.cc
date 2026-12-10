@@ -89,6 +89,7 @@ void StopSimRunAction::BeginOfRunAction(const G4Run* aRun)
   std::vector<const G4Material*> mats(analysis->GetLayerMaterials().begin(), analysis->GetLayerMaterials().end());
   StopSimReport::Instance()->ResetCounters();
   StopSimRunControl::Instance()->BeginRun(aRun->GetNumberOfEventToBeProcessed());
+  if(PhysList->IsTransfer()) PhysList->GetTransferClass()->ResetCounters();
   StopSimReport* rep = StopSimReport::Instance();
   G4String startup = rep->StartupReport(ions, mats);
   G4String handOver = "\n  Hand-over at each table's lowest energy (table vs Geant4 built-in):\n";
@@ -129,6 +130,11 @@ void StopSimRunAction::EndOfRunAction(const G4Run* )
    else BeamIon = primary->GetParticleGun()->GetParticleDefinition();
    
    StopSimRunControl::Instance()->EndRun();
+   if(PhysList->IsTransfer()){
+     G4String rs = PhysList->GetTransferClass()->ReactionSummary();
+     StopSimReport::Instance()->SetSection("2 transfer reactions", rs);
+     G4cout << rs << G4endl;
+   }
    G4cout << StopSimReport::Instance()->EndOfRunReport() << G4endl;
 
    // Save the histrogramms and trees
