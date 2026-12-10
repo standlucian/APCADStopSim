@@ -826,6 +826,18 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 				pTransferEnhanceNumber->Resize(UIS(40),pTransferEnhanceNumber->GetDefaultHeight());
 				pTransferEnhanceHFrame->AddFrame(pTransferEnhanceNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
+			// whose CM angle the table gives (/StopSim/Transfer/tableAngle)
+			TGHorizontalFrame *pTransferTableAngleHFrame = new TGHorizontalFrame(pTransferVFrame,UIS(142),UIS(26),kHorizontalFrame);
+			pTransferVFrame->AddFrame(pTransferTableAngleHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(4),UIS(2)));
+				TGLabel *pTransferTableAngleLabel = new TGLabel(pTransferTableAngleHFrame,"Table angle is the CM angle of the:");
+				pTransferTableAngleHFrame->AddFrame(pTransferTableAngleLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+				pTransferTableAngleCombo = new TGComboBox(pTransferTableAngleHFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
+				pTransferTableAngleCombo->AddEntry("ejectile (beam-like)",0);
+				pTransferTableAngleCombo->AddEntry("recoil (target-like)",1);
+				pTransferTableAngleCombo->Resize(UIS(170),UIS(22));
+				pTransferTableAngleCombo->Select(0);
+				pTransferTableAngleHFrame->AddFrame(pTransferTableAngleCombo, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+
 			// cross-section above the table's last angle (/StopSim/Transfer/aboveMaxAngle)
 			TGHorizontalFrame *pTransferAboveMaxHFrame = new TGHorizontalFrame(pTransferVFrame,UIS(142),UIS(26),kHorizontalFrame);
 			pTransferVFrame->AddFrame(pTransferAboveMaxHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(4),UIS(2)));
@@ -2021,7 +2033,7 @@ void StopSim::SetTransferXSecFile(){
 
 void StopSim::TransferXSecInfo(){
   
- new ShowMessage(0, this, (char*) "Provide a file with a table containing the cross section values for the desired reaction. Syntax:\n\n Beam Energy [MeV] <TAB> COM scattering angle [deg] <TAB> Cross-section [mbarn]\n\n The angle is the centre-of-mass angle of the beam-like (ejectile) nucleus.\n Make sure that in every angular bin in the cross section table the diffrential cross section is\n INTEGRATED over the angular bin.\n\n Lines starting with # and blank lines are ignored. Every energy needs the same angles.\n If the angles end below 180 deg, choose what the cross-section is above the last angle.");
+ new ShowMessage(0, this, (char*) "Provide a file with a table containing the cross section values for the desired reaction. Syntax:\n\n Beam Energy [MeV] <TAB> COM scattering angle [deg] <TAB> Cross-section [mbarn]\n\n The angle is the centre-of-mass angle of the beam-like ejectile, or of the target-like\n recoil if 'Table angle is the CM angle of the: recoil' is chosen (theta_ejectile = 180 - theta_recoil).\n Make sure that in every angular bin in the cross section table the diffrential cross section is\n INTEGRATED over the angular bin.\n\n Lines starting with # and blank lines are ignored. Every energy needs the same angles.\n If the angles end below 180 deg, choose what the cross-section is above the last angle.");
 
 }
 
@@ -2378,6 +2390,8 @@ bool StopSim::SetupMacro(){
 	
 	sprintf(tmp, "/StopSim/Transfer/setTableFile %s\n", TransferXSecFileName->GetText());
 	macro.append(tmp);
+	macro.append(pTransferTableAngleCombo->GetSelected() == 1 ? "/StopSim/Transfer/tableAngle recoil\n"
+	                                                         : "/StopSim/Transfer/tableAngle ejectile\n");
 	
 	// a table whose angles end below 180 deg needs an explicit choice for the angles above
 	{
@@ -2663,6 +2677,7 @@ void StopSim::LoadMacro(){
       BreacCheck->SetState(kButtonUp);
       ToggleReactionTarget();
       pTransferAboveMaxCombo->Select(0);
+      pTransferTableAngleCombo->Select(0);
       
       while(ExtElStopPowerText.size()){
 	extElCombo->Select(ExtElStopPowerText.size()-1);
@@ -2994,6 +3009,8 @@ void StopSim::ProcessCommand(string cmd, char* arg1, char* arg2, char* arg3, cha
    //do nothing - taken from beam definition
  }else if(cmd == "/StopSim/Transfer/setEnhance"){ 
    pTransferEnhanceNumber->SetNumber(atof(arg1));
+ }else if(cmd == "/StopSim/Transfer/tableAngle"){
+   pTransferTableAngleCombo->Select(string(arg1)=="recoil" ? 1 : 0);
  }else if(cmd == "/StopSim/Transfer/aboveMaxAngle"){
    pTransferAboveMaxCombo->Select(string(arg1)=="zero" ? 1 : (string(arg1)=="last" ? 2 : 0));
  }else if(cmd == "/StopSim/Transfer/setTableFile"){

@@ -205,6 +205,7 @@ private:
   TGTextEntry *SRIMFileNameText, *SRIMtargetText;
   TGNumberEntry *BZnumberSRIM, *BAnumberSRIM;
   TGComboBox *TmatComboSRIM;
+  TGComboBox *pTransferTableAngleCombo;  // whose CM angle the table gives: 0 ejectile, 1 recoil
   TGComboBox *pTransferAboveMaxCombo;   // cross-section above the table's last angle: 0 not set, 1 zero, 2 last value
   TGNumberEntryField *scaleNumberSRIM;
   
