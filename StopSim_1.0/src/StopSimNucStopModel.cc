@@ -45,6 +45,7 @@
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
 #include "StopSimNucStopModel.hh"
+#include <algorithm>
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
@@ -240,25 +241,20 @@ G4int StopSimNucStopModel::GetLossTableIndex(const G4Material* material, const G
 
    //Return stopping power from user-provided table
 G4double StopSimNucStopModel::GetDEDXfromTable(G4int index, G4double kineticEnergy){
-  
-//   return ExternalLossTable[index].Value(kineticEnergy);
-  
-  G4int idE=0;
-  
-  if(TableEn[index].size() > 1){
-          while(kineticEnergy>TableEn[index][idE] && idE < G4int(TableEn[index].size())-1){
-                   idE++; //store index of Energy data point with Energy higher than pKinE
-          }
-  }
-  if(idE<1) idE=0;
-  if(idE>=G4int(TableEn[index].size())) idE = TableEn[index].size()-1;
+  // Same convention as the electronic tables (StopSimElStopModel): linear from
+  // zero at E=0 up to the first table point, linear interpolation inside the
+  // table, last value held constant above it.
+  // (Previously: below the first point the code read TableLoss[index][-1], out of
+  // bounds; above the last point it extrapolated linearly, possibly below zero.)
+  const std::vector<G4double>& E = TableEn[index];
+  const std::vector<G4double>& L = TableLoss[index];
+  if(E.empty()) return 0.;
+  if(kineticEnergy <= E.front()) return L.front()*kineticEnergy/E.front();
+  if(kineticEnergy >= E.back())  return L.back();
 
-  //linear interpolation
-  //f(E)=f(E0)+(f(E1)-f(E0))/(E1-E0)*(E-E0)
-  
-  G4double MYdEdx= TableLoss[index][idE-1] + ((TableLoss[index][idE]-TableLoss[index][idE-1])/(TableEn[index][idE]-TableEn[index][idE-1]))*(kineticEnergy-TableEn[index][idE-1]);
-  
-  return MYdEdx;
+  // first table energy >= kineticEnergy (as before), interpolate from the point below
+  std::size_t i = std::lower_bound(E.begin(), E.end(), kineticEnergy) - E.begin();
+  return L[i-1] + (L[i]-L[i-1])/(E[i]-E[i-1])*(kineticEnergy-E[i-1]);
 }
 
 // #########################################################################
