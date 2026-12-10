@@ -48,7 +48,7 @@ class StopSimHistoMessenger: public G4UImessenger
    StopSimHistoMessenger(StopSimHisto* );
   ~StopSimHistoMessenger();
 
-   void SetNewValue(G4UIcommand* ,G4String );
+   void SetNewValue(G4UIcommand* ,G4String ) override;
 
   private:
 

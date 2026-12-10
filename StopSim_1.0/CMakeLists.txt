@@ -48,6 +48,13 @@ file(GLOB headers ${PROJECT_SOURCE_DIR}/include/*.*)
 add_executable(StopSim StopSim.cc ${sources} ${headers})
 target_link_libraries(StopSim ${Geant4_LIBRARIES} ${ROOT_LIBRARIES} )
 
+# Every function overriding a Geant4 virtual must say so: if Geant4 changes a
+# signature (as CorrectionsAlongStep did in 11.0), the build fails instead of
+# StopSim's version silently never being called.
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(StopSim PRIVATE -Wsuggest-override -Werror=suggest-override)
+endif()
+
 #----------------------------------------------------------------------------
 # Install the executable to 'bin' directory under CMAKE_INSTALL_PREFIX
 #

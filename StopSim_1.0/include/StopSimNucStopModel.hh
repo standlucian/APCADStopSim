@@ -149,12 +149,12 @@ public:
     : G4VEmModel("StopSimNucStopWrapper"), model(m) {}
   virtual ~StopSimNucStopWrapper() {}
 
-  virtual void Initialise(const G4ParticleDefinition* p, const G4DataVector& cuts)
+  virtual void Initialise(const G4ParticleDefinition* p, const G4DataVector& cuts) override
   { model->Initialise(p, cuts); }   // sets up ICRU49 data used as fallback
 
   virtual G4double ComputeDEDXPerVolume(const G4Material* mat,
                                         const G4ParticleDefinition* p,
-                                        G4double kinE, G4double cut = DBL_MAX)
+                                        G4double kinE, G4double cut = DBL_MAX) override
   {
     // straggling on, as Geant4's built-in ICRU49 nuclear stopping has it by default
     model->SetFluctuationFlag(true);
@@ -163,7 +163,7 @@ public:
 
   virtual void SampleSecondaries(std::vector<G4DynamicParticle*>*,
                                  const G4MaterialCutsCouple*,
-                                 const G4DynamicParticle*, G4double, G4double) {}
+                                 const G4DynamicParticle*, G4double, G4double) override {}
 private:
   StopSimNucStopModel* model;
 };

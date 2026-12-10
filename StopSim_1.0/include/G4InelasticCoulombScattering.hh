@@ -105,10 +105,10 @@ public:
   // Destructor
   ~G4InelasticCoulombScattering();
 
-  G4bool IsApplicable(const G4ParticleDefinition& particle);
+  G4bool IsApplicable(const G4ParticleDefinition& particle) override;
 
   G4double GetMeanFreePath(const G4Track& aTrack, G4double previousStepSize,
-                           G4ForceCondition* condition);
+                           G4ForceCondition* condition) override;
   // It returns the MeanFreePath of the process for the current track :
   // (energy, material)
   // The previousStepSize and G4ForceCondition* are not used.
@@ -120,7 +120,7 @@ public:
   // This routine is called for every material penetrated by the primary beam, the GetMeanFreePath - function returns interpolated values
   // from the tables created by this function
  
-  G4VParticleChange* PostStepDoIt(const G4Track& aTrack, const G4Step& aStep); 
+  G4VParticleChange* PostStepDoIt(const G4Track& aTrack, const G4Step& aStep) override; 
   // It computes the final state of the process (at end of step),
   // returned as a ParticleChange object.       
   // This function overloads a virtual function of the base class.

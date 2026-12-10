@@ -21,7 +21,7 @@ class StopSimScaleNucDEDXMessenger: public G4UImessenger
   public:
     StopSimScaleNucDEDXMessenger(StopSimNucStopModel*);
    ~StopSimScaleNucDEDXMessenger();
-    void SetNewValue(G4UIcommand*, G4String);
+    void SetNewValue(G4UIcommand*, G4String) override;
     
   private:
     G4UIdirectory*          ScaleDir;

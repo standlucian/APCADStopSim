@@ -50,12 +50,12 @@ public:
   StopSimPhysicsList();
   virtual ~StopSimPhysicsList();
 
-  void ConstructParticle();
+  void ConstructParticle() override;
 
-  void SetCuts();
+  void SetCuts() override;
 
   void SelectPhysicsList(const G4String& name);
-  void ConstructProcess();
+  void ConstructProcess() override;
   
   bool IsTransfer(){return SelectedList==2;};
   G4ParticleDefinition* GetTransferEjectileDefinition();

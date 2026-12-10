@@ -50,7 +50,7 @@ class StopSimDetectorConstruction : public G4VUserDetectorConstruction
 
   public:
   
-     G4VPhysicalVolume* Construct();
+     G4VPhysicalVolume* Construct() override;
      
      G4double GetTargetFullLength()  {return fTargetFullLength;};
      G4double GetWorldFullLength()   {return fWorldLength;}; 

@@ -45,7 +45,7 @@ class StopSimSteppingMessenger: public G4UImessenger
    StopSimSteppingMessenger(StopSimSteppingAction* );
   ~StopSimSteppingMessenger();
 
-   void SetNewValue(G4UIcommand* ,G4String );
+   void SetNewValue(G4UIcommand* ,G4String ) override;
 
   private:
 

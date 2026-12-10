@@ -51,7 +51,7 @@ class StopSimSteppingAction : public G4UserSteppingAction
 
     virtual ~StopSimSteppingAction();
 
-    virtual void UserSteppingAction(const G4Step*);
+    virtual void UserSteppingAction(const G4Step*) override;
     G4int Verbose, HitCount[16];
         
     G4int SecondaryNumber;

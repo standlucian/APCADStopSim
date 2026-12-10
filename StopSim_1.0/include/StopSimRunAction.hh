@@ -49,8 +49,8 @@ class StopSimRunAction : public G4UserRunAction
    ~StopSimRunAction();
 
   public:
-    void BeginOfRunAction(const G4Run*);
-    void EndOfRunAction(const G4Run*);
+    void BeginOfRunAction(const G4Run*) override;
+    void EndOfRunAction(const G4Run*) override;
   private:
     StopSimPhysicsList *PhysList;
     StopSimPrimaryGeneratorAction *primary;

@@ -46,7 +46,7 @@ class StopSimTargetMessenger: public G4UImessenger
     StopSimTargetMessenger(StopSimDetectorConstruction*);
    ~StopSimTargetMessenger();
     
-    void SetNewValue(G4UIcommand*, G4String);
+    void SetNewValue(G4UIcommand*, G4String) override;
     
   private:
     StopSimDetectorConstruction* myDetector;

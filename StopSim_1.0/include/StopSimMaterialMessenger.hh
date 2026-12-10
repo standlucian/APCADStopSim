@@ -46,7 +46,7 @@ public:
   StopSimMaterialMessenger(StopSimMaterial* );
   ~StopSimMaterialMessenger();
 
-  void SetNewValue (G4UIcommand*, G4String);
+  void SetNewValue (G4UIcommand*, G4String) override;
 
 private:
 

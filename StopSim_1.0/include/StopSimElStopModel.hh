@@ -80,7 +80,7 @@ class StopSimElStopModel : public G4IonParametrisedLossModel {
 				  const G4Material*, 		// Target material
 				  const G4ParticleDefinition*, 	// Projectile
 				  G4double kineticEnergy,  	// Kinetic energy of projectile
-				  G4double cutEnergy); 		// Energy cut for secondary prod.
+				  G4double cutEnergy) override; 		// Energy cut for secondary prod.
     
     //corrections for long steps of length of 'stepLength'.
     //is called if the linear loss limit of G4IonParametrisedLossModel is exceeded
@@ -89,7 +89,7 @@ class StopSimElStopModel : public G4IonParametrisedLossModel {
 			     const G4DynamicParticle* dynamicParticle,
 			     G4double& eloss,
 			     G4double&,
-                             G4double length);
+                             G4double length) override;
    
     // Function, which computes the continuous energy loss (due to electronic
     // stopping) for a given pre-step energy and step length by using

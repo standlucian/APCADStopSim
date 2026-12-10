@@ -20,7 +20,7 @@ class StopSimScaleElDEDXMessenger: public G4UImessenger
   public:
     StopSimScaleElDEDXMessenger(StopSimElStopModel*);
    ~StopSimScaleElDEDXMessenger();
-    void SetNewValue(G4UIcommand*, G4String);
+    void SetNewValue(G4UIcommand*, G4String) override;
     
   private:
     G4UIdirectory*          ScaleDir;

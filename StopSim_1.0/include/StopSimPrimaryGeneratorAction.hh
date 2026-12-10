@@ -43,7 +43,7 @@ public:
   ~StopSimPrimaryGeneratorAction();
 
 public:
-  void GeneratePrimaries(G4Event* anEvent);
+  void GeneratePrimaries(G4Event* anEvent) override;
    G4GeneralParticleSource* GetParticleGun() {return particleGun;}
 
 private:
