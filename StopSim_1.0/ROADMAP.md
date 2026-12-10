@@ -47,8 +47,9 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
    `tests/reference` statistically; explain every difference.
 4. **Functionality**
    - [ ] multithreading (per-thread histogramming with merge at end of run)
-   - [ ] APCAD StopSim form: **Run** button (export macro, launch `stopsim`,
-         show progress) and a **2D drawing of the target layers**
+   - [x] APCAD StopSim form: **Run** button (writes `<out>_run.mac`, launches
+         `bin/stopsim` in the background, progress bar, Stop = graceful SIGINT)
+   - [ ] APCAD StopSim form: **2D drawing of the target layers**
 
 ## Decisions
 
