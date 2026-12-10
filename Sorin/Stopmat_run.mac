@@ -1,0 +1,103 @@
+##################################
+####       Target Setup	###
+##################################
+
+### User-defined Materials:
+/geometry/material/add Europium Eu 5.240000
+
+/StopSim/target/setTargetSize 10. mm
+/StopSim/target/setLayerNumber 3
+/StopSim/target/setMat1 Gold
+/StopSim/target/setThickness1 0.155280  micrometer
+/StopSim/target/setMat2 Europium
+/StopSim/target/setThickness2 3.244275  micrometer
+/StopSim/target/setMat3 Gold
+/StopSim/target/setThickness3 4.503106  micrometer
+/StopSim/target/setTargetRotY 0.000000 deg
+
+
+##################################
+####       Physics Setup       ###
+##################################
+/StopSim/phys/SelectPhysics transfer
+/run/initialize
+
+
+##################################
+####       Transfer Setup      ###
+##################################
+/StopSim/Transfer/setExEn 1232.000000 keV
+/StopSim/Transfer/setGsEn 0 MeV
+/StopSim/Transfer/targetZ 63
+/StopSim/Transfer/targetA 151
+/StopSim/Transfer/recoilZ 64
+/StopSim/Transfer/recoilA 152
+/StopSim/Transfer/beamZ 5
+/StopSim/Transfer/beamA 11
+/StopSim/Transfer/setEnhance 500000.000000
+/StopSim/Transfer/setTableFile /home/lucian/APCADStopSim/Sorin/CrossSection_151Eu_11B_10Be_TEMPLATE.txt
+
+
+##################################
+####     File Output Setup     ###
+##################################
+/StopSim/histo/fileName Stopmat.root
+/StopSim/histo/setTRes 0.005000 picosecond
+/StopSim/histo/TrackBeamLike false
+/StopSim/histo/ForceExcitation false
+/StopSim/histo/KillInLayer2 false
+/StopSim/histo/KillInLayer3 false
+/StopSim/histo/ForceTargetLikeExit false
+/StopSim/histo/ForceBeamLikeExit false
+
+
+##################################
+####    external El. dE/dx     ###
+##################################
+# 11B in Europium
+/StopSim/ScaleElDEDX/ReadTable /home/lucian/APCADStopSim/Sorin/ElDEDX_11B_in_Europium.dat
+# 11B in Gold
+/StopSim/ScaleElDEDX/ReadTable /home/lucian/APCADStopSim/Sorin/ElDEDX_11B_in_Gold.dat
+# 152Gd in Europium
+/StopSim/ScaleElDEDX/ReadTable /home/lucian/APCADStopSim/Sorin/ElDEDX_152Gd_in_Europium.dat
+# 152Gd in Gold
+/StopSim/ScaleElDEDX/ReadTable /home/lucian/APCADStopSim/Sorin/ElDEDX_152Gd_in_Gold.dat
+
+
+##################################
+####   external Nucl. dE/dx    ###
+##################################
+# 11B in Europium
+/StopSim/ScaleNucDEDX/ReadTable /home/lucian/APCADStopSim/Sorin/NucDEDX_11B_in_Europium.dat
+# 11B in Gold
+/StopSim/ScaleNucDEDX/ReadTable /home/lucian/APCADStopSim/Sorin/NucDEDX_11B_in_Gold.dat
+# 152Gd in Europium
+/StopSim/ScaleNucDEDX/ReadTable /home/lucian/APCADStopSim/Sorin/NucDEDX_152Gd_in_Europium.dat
+# 152Gd in Gold
+/StopSim/ScaleNucDEDX/ReadTable /home/lucian/APCADStopSim/Sorin/NucDEDX_152Gd_in_Gold.dat
+
+
+##################################
+####    Screen Output Setup    ###
+##################################
+/run/verbose 0
+/event/verbose 0
+/tracking/verbose 0
+/control/verbose 0
+/process/verbose 0
+/StopSim/coulex/verbose 0
+/StopSim/stepping/verbose 1
+
+
+##################################
+####	 Beam Setup	###
+##################################
+/gps/position 0. 0. 0. mm
+/gps/direction 0. 0. 1.
+/gps/energy 44.000000 MeV
+/gps/particle ion
+/gps/ion 5 11 5 0
+
+/StopSim/run/progressInterval 1 s
+/run/beamOn 100000
+
