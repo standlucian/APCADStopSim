@@ -7,6 +7,7 @@
 /// *****************************************************************
 
 #include "rootapp.h"
+#include "uiscale.h"
 
 using std::ios;
 using namespace std;
@@ -15,7 +16,7 @@ UInt_t RootApp::n_mainwindow_buttons=8;
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
-RootApp::RootApp(const TGWindow *win) : TGMainFrame(win,200,n_mainwindow_buttons*35+210, kFixedSize)
+RootApp::RootApp(const TGWindow *win) : TGMainFrame(win,UIS(200),UIS(n_mainwindow_buttons*35+210), kFixedSize)
 {  
    myRoot = win;
   
@@ -32,18 +33,18 @@ RootApp::RootApp(const TGWindow *win) : TGMainFrame(win,200,n_mainwindow_buttons
    //pointer to SessionHandler's SessionInfo
    sInfo = sHandler->GetSInfoPointer();
 
-   button_frame = new TGVerticalFrame(this, 200, n_mainwindow_buttons*35+210);
+   button_frame = new TGVerticalFrame(this, UIS(200), UIS(n_mainwindow_buttons*35+210));
    
-   TGVerticalFrame *LogoButtonFrame = new TGVerticalFrame(button_frame,192,192,kVerticalFrame| kFixedSize);   
+   TGVerticalFrame *LogoButtonFrame = new TGVerticalFrame(button_frame,UIS(192),UIS(192),kVerticalFrame| kFixedSize);   
       //logo
       LogoButton = new TGTextButton(LogoButtonFrame, "A nalysis\nP rogram for\nC ontinuous\nA ngle\nD SAM");
-      LogoButton->Resize(LogoButton->GetWidth(), LogoButton->GetWidth()+4);
+      LogoButton->Resize(LogoButton->GetWidth(), LogoButton->GetWidth()+UIS(4));
       LogoButton->Connect("Clicked()","RootApp",this, "ShowProgInfo()");   
-      LogoButton->SetFont(fClient->GetFont("-*-courier-bold-r-*-*-22-*-*-*-*-*-*-*")->GetFontStruct());
+      LogoButton->SetFont(fClient->GetFont(UIFont("-*-courier-bold-r-*-*-22-*-*-*-*-*-*-*"))->GetFontStruct());
       LogoButton->SetTextColor(0x700000);
       
-   LogoButtonFrame->AddFrame(LogoButton, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY | kLHintsFillY,2,2,2,2));
-   button_frame->AddFrame(LogoButtonFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+   LogoButtonFrame->AddFrame(LogoButton, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY | kLHintsFillY,UIS(2),UIS(2),UIS(2),UIS(2)));
+   button_frame->AddFrame(LogoButtonFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
    
    // Exit button is always the last...
    const char* button_name[] = {
@@ -52,12 +53,12 @@ RootApp::RootApp(const TGWindow *win) : TGMainFrame(win,200,n_mainwindow_buttons
    for (UInt_t ind = 0; ind < n_mainwindow_buttons; ++ind) {
       buttons.push_back(new TGTextButton(button_frame, button_name[ind], ind));
       button_frame->AddFrame(buttons[ind], new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY |
-                                    kLHintsFillX|kLHintsFillY,3,3,5,0));
+                                    kLHintsFillX|kLHintsFillY,UIS(3),UIS(3),UIS(5),0));
       buttons[ind]->Connect("Clicked()","RootApp",this,"DoButton()");
    }
 
    AddFrame(button_frame, new TGLayoutHints(kLHintsCenterX|kLHintsExpandX|kLHintsExpandY |
-                                    kLHintsFillX|kLHintsFillY,2,2,2,8));
+                                    kLHintsFillX|kLHintsFillY,UIS(2),UIS(2),UIS(2),UIS(8)));
    
    buttons[3]->SetEnabled(kFALSE);
    buttons[4]->SetEnabled(kFALSE);
@@ -243,29 +244,29 @@ string RootApp::SaveFile(const char *ftypes[]){
 
 string RootApp::GetValue(char Mess[]){
   /// no cleanup need - that's done by 'CloseWindow' ????????????
-  GetVal_window = new TGTransientFrame(fClient->GetRoot(), this, 250, 50);
+  GetVal_window = new TGTransientFrame(fClient->GetRoot(), this, UIS(250), UIS(50));
   //GetVal_frame = new TGVerticalFrame(GetVal_window);
   GetVal_TextLabel = new TGLabel(GetVal_window, Mess);
   GetVal_TextLabel->SetTextJustify(kTextCenterY | kTextCenterX);
-  GetVal_window->AddFrame(GetVal_TextLabel, new TGLayoutHints(kLHintsTop|kLHintsCenterX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,10,10,0,0));
+  GetVal_window->AddFrame(GetVal_TextLabel, new TGLayoutHints(kLHintsTop|kLHintsCenterX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,UIS(10),UIS(10),0,0));
 
   GetVal_text_frame = new TGHorizontalFrame(GetVal_window);  
 	  GetVal_Text = new TGTextEntry(GetVal_text_frame, new TGTextBuffer(50),-1,kSunkenFrame);
 	  GetVal_Text->SetMaxLength(50);
 	  GetVal_Text->SetAlignment(kTextLeft);
 	  GetVal_Text->SetText("");
- 	  GetVal_Text->Resize(50,GetVal_Text->GetDefaultHeight());
-	  GetVal_text_frame->AddFrame(GetVal_Text, new TGLayoutHints(kLHintsTop|kLHintsCenterX|kLHintsExpandX,0,0,10,15));  
-  GetVal_window->AddFrame(GetVal_text_frame, new TGLayoutHints(kLHintsCenterX|kLHintsExpandX|kLHintsTop,20,20,0,0));
+ 	  GetVal_Text->Resize(UIS(50),GetVal_Text->GetDefaultHeight());
+	  GetVal_text_frame->AddFrame(GetVal_Text, new TGLayoutHints(kLHintsTop|kLHintsCenterX|kLHintsExpandX,0,0,UIS(10),UIS(15)));  
+  GetVal_window->AddFrame(GetVal_text_frame, new TGLayoutHints(kLHintsCenterX|kLHintsExpandX|kLHintsTop,UIS(20),UIS(20),0,0));
    
   GetVal_button_frame = new TGHorizontalFrame(GetVal_window);
           GetVal_button = new TGTextButton(GetVal_button_frame, "Set");
-          GetVal_button_frame->AddFrame(GetVal_button, new TGLayoutHints(kLHintsTop|kLHintsCenterX|kLHintsExpandX,0,5,0,0));
+          GetVal_button_frame->AddFrame(GetVal_button, new TGLayoutHints(kLHintsTop|kLHintsCenterX|kLHintsExpandX,0,UIS(5),0,0));
           GetVal_button->Connect("Clicked()","RootApp",this,"SetVal()");
-          GetVal_button->Resize(100, GetVal_button->GetDefaultHeight()); 
-  GetVal_window->AddFrame(GetVal_button_frame, new TGLayoutHints(kLHintsCenterX|kLHintsExpandX|kLHintsBottom,20,20,0,10));
+          GetVal_button->Resize(UIS(100), GetVal_button->GetDefaultHeight()); 
+  GetVal_window->AddFrame(GetVal_button_frame, new TGLayoutHints(kLHintsCenterX|kLHintsExpandX|kLHintsBottom,UIS(20),UIS(20),0,UIS(10)));
   
-  GetVal_window->Resize(GetVal_TextLabel->GetWidth()+50, GetVal_TextLabel->GetHeight()+80);    
+  GetVal_window->Resize(GetVal_TextLabel->GetWidth()+UIS(50), GetVal_TextLabel->GetHeight()+UIS(80));    
   
   // position relative to the parent's window
   GetVal_window->CenterOnParent();
@@ -360,7 +361,7 @@ void RootApp::SesWinExternalClose(){
 ///....oooOO0OOooo........      Open Session Window     ........oooOO0OOooo....
 ///....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
-ChooseSessionWindow::ChooseSessionWindow(const TGWindow *p, const TGWindow *main, char filename[]) : TGTransientFrame(p,main,500,350, kFixedSize){    
+ChooseSessionWindow::ChooseSessionWindow(const TGWindow *p, const TGWindow *main, char filename[]) : TGTransientFrame(p,main,UIS(500),UIS(350), kFixedSize){    
     rApp=reinterpret_cast<RootApp*>(const_cast<TGWindow*>(main));
     
     OpenSes_filename=filename;
@@ -384,40 +385,40 @@ ChooseSessionWindow::ChooseSessionWindow(const TGWindow *p, const TGWindow *main
     }
     OpenSes_ListBox->Select(n_sessions-1, kTRUE);
       
-            OpenSes_ListBox->Resize(120,280);
+            OpenSes_ListBox->Resize(UIS(120),UIS(280));
             OpenSes_ListBox->Connect("Selected(Int_t)","ChooseSessionWindow",this,"ShowSesInfo()");
             
-            OpenSes_LBoxGFrame->AddFrame(OpenSes_ListBox,new TGLayoutHints(kLHintsLeft|kLHintsTop|kLHintsExpandY|kLHintsFillY,0,0,10,0));
-            OpenSes_upper_frame->AddFrame(OpenSes_LBoxGFrame,new TGLayoutHints(kLHintsLeft|kLHintsTop|kLHintsExpandY|kLHintsFillY,5,0,10,0));
+            OpenSes_LBoxGFrame->AddFrame(OpenSes_ListBox,new TGLayoutHints(kLHintsLeft|kLHintsTop|kLHintsExpandY|kLHintsFillY,0,0,UIS(10),0));
+            OpenSes_upper_frame->AddFrame(OpenSes_LBoxGFrame,new TGLayoutHints(kLHintsLeft|kLHintsTop|kLHintsExpandY|kLHintsFillY,UIS(5),0,UIS(10),0));
                                          
         // Text field for showing information on the saved session
             OpenSes_TextGFrame = new TGGroupFrame(OpenSes_upper_frame,"Session Description", kVerticalFrame);
             OpenSes_TextLabel = new TGLabel(OpenSes_TextGFrame, "Chosse session and click 'Show Info'\nto get information on the saved session");
             OpenSes_TextLabel->SetTextJustify(kTextTop | kTextLeft);
-            OpenSes_TextGFrame->AddFrame(OpenSes_TextLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop|kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsFillY,0,0,3,0));
-            OpenSes_upper_frame->AddFrame(OpenSes_TextGFrame,new TGLayoutHints(kLHintsRight|kLHintsTop|kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsFillY,5,5,10,0));          
-            AddFrame(OpenSes_upper_frame, new TGLayoutHints(kLHintsRight|kLHintsTop|kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsFillY,0,0,0,3));
+            OpenSes_TextGFrame->AddFrame(OpenSes_TextLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop|kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsFillY,0,0,UIS(3),0));
+            OpenSes_upper_frame->AddFrame(OpenSes_TextGFrame,new TGLayoutHints(kLHintsRight|kLHintsTop|kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsFillY,UIS(5),UIS(5),UIS(10),0));          
+            AddFrame(OpenSes_upper_frame, new TGLayoutHints(kLHintsRight|kLHintsTop|kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsFillY,0,0,0,UIS(3)));
             
         // "Load", "Show Info" and "Cancel" buttons
             loadses_button_frame = new TGHorizontalFrame(this);
             
             OpenSes_button_1 = new TGTextButton(loadses_button_frame, "Load Session");
-            loadses_button_frame->AddFrame(OpenSes_button_1, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,3,3,5,0));
+            loadses_button_frame->AddFrame(OpenSes_button_1, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,UIS(3),UIS(3),UIS(5),0));
             OpenSes_button_1->Connect("Clicked()","ChooseSessionWindow",this,"ChooseSession()");
             
             OpenSes_button_2 = new TGTextButton(loadses_button_frame, "Show Info");
-            loadses_button_frame->AddFrame(OpenSes_button_2, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,3,3,5,0));
+            loadses_button_frame->AddFrame(OpenSes_button_2, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,UIS(3),UIS(3),UIS(5),0));
             OpenSes_button_2->Connect("Clicked()","ChooseSessionWindow",this,"ShowSesInfo()");
             
             OpenSes_button_3 = new TGTextButton(loadses_button_frame, "Cancel");
-            loadses_button_frame->AddFrame(OpenSes_button_3, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,3,3,5,0));
+            loadses_button_frame->AddFrame(OpenSes_button_3, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,UIS(3),UIS(3),UIS(5),0));
             OpenSes_button_3->Connect("Clicked()","ChooseSessionWindow",this,"CloseWindow()");
             
-            OpenSes_button_1->Resize(100, OpenSes_button_1->GetDefaultHeight());
-            OpenSes_button_2->Resize(100, OpenSes_button_2->GetDefaultHeight());
-            OpenSes_button_3->Resize(100, OpenSes_button_3->GetDefaultHeight());
+            OpenSes_button_1->Resize(UIS(100), OpenSes_button_1->GetDefaultHeight());
+            OpenSes_button_2->Resize(UIS(100), OpenSes_button_2->GetDefaultHeight());
+            OpenSes_button_3->Resize(UIS(100), OpenSes_button_3->GetDefaultHeight());
             
-            AddFrame(loadses_button_frame, new TGLayoutHints(kLHintsCenterX|kLHintsExpandX|kLHintsBottom,20,20,0,10));
+            AddFrame(loadses_button_frame, new TGLayoutHints(kLHintsCenterX|kLHintsExpandX|kLHintsBottom,UIS(20),UIS(20),0,UIS(10)));
 
         CenterOnParent(kTRUE, TGTransientFrame::kLeft);
 

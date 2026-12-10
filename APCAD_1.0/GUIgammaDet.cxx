@@ -7,6 +7,7 @@
 /// *****************************************************************
 
 #include "GUIgammaDet.h"
+#include "uiscale.h"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
@@ -28,11 +29,11 @@ GammaDetFrame::GammaDetFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
   cont->AddFrame(this, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillY | kLHintsFillX, 0,0,0,0));
 
        //Choose Detector Shape/Type
-       GammaSolid_chooseType_hf = new TGHorizontalFrame(this,100,26,kHorizontalFrame);
-       AddFrame(GammaSolid_chooseType_hf, new TGLayoutHints(kLHintsFillX | kLHintsExpandX | kLHintsTop,2,2,2,2));
+       GammaSolid_chooseType_hf = new TGHorizontalFrame(this,UIS(100),UIS(26),kHorizontalFrame);
+       AddFrame(GammaSolid_chooseType_hf, new TGLayoutHints(kLHintsFillX | kLHintsExpandX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
        
-	      GammaSolid_CheckBox_vf = new TGVerticalFrame(GammaSolid_chooseType_hf,110,26,kVerticalFrame);
-              GammaSolid_chooseType_hf->AddFrame(GammaSolid_CheckBox_vf, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+	      GammaSolid_CheckBox_vf = new TGVerticalFrame(GammaSolid_chooseType_hf,UIS(110),UIS(26),kVerticalFrame);
+              GammaSolid_chooseType_hf->AddFrame(GammaSolid_CheckBox_vf, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
        
        
 		      GammaSolid_chooseType_Bgroup = new TGVButtonGroup(GammaSolid_CheckBox_vf);
@@ -52,92 +53,92 @@ GammaDetFrame::GammaDetFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
 			    
 		      //weight ang dist by gamma det solid angle?
 		      AngDist_useGammaSolid_check = new TGCheckButton(GammaSolid_CheckBox_vf, "Weight ang. dist. by detector solid angles");
-		      GammaSolid_CheckBox_vf->AddFrame(AngDist_useGammaSolid_check, new TGLayoutHints(kLHintsLeft | kLHintsBottom,15,0,10,0));
+		      GammaSolid_CheckBox_vf->AddFrame(AngDist_useGammaSolid_check, new TGLayoutHints(kLHintsLeft | kLHintsBottom,UIS(15),0,UIS(10),0));
 		      
 		      if((*sInfo).UseSolidAngleForDist) AngDist_useGammaSolid_check->SetState(kButtonDown, kTRUE);      
 		      else AngDist_useGammaSolid_check->SetState(kButtonUp, kTRUE);
 		      
 		      AngDist_useGammaSolid_check->Connect("Clicked()","GammaDetFrame",this,"WeightAngDist()");
                       
-              GammaSolid_chooseType_button_vf = new TGVerticalFrame(GammaSolid_chooseType_hf,120,26,kVerticalFrame | kFixedWidth);
-              GammaSolid_chooseType_hf->AddFrame(GammaSolid_chooseType_button_vf, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+              GammaSolid_chooseType_button_vf = new TGVerticalFrame(GammaSolid_chooseType_hf,UIS(120),UIS(26),kVerticalFrame | kFixedWidth);
+              GammaSolid_chooseType_hf->AddFrame(GammaSolid_chooseType_button_vf, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
               
                      GammaSolid_apply_button = new TGTextButton(GammaSolid_chooseType_button_vf,"Apply");
-                     GammaSolid_apply_button->Resize(95,22);
+                     GammaSolid_apply_button->Resize(UIS(95),UIS(22));
                      GammaSolid_apply_button->Connect("Clicked()","GammaDetFrame",this,"ChooseGammaType(=1)");
-                     GammaSolid_chooseType_button_vf->AddFrame(GammaSolid_apply_button, new TGLayoutHints(kLHintsFillX | kLHintsExpandX | kLHintsCenterY,8,8,2,0));
+                     GammaSolid_chooseType_button_vf->AddFrame(GammaSolid_apply_button, new TGLayoutHints(kLHintsFillX | kLHintsExpandX | kLHintsCenterY,UIS(8),UIS(8),UIS(2),0));
                      
                      GammaSolid_reset_button = new TGTextButton(GammaSolid_chooseType_button_vf,"Reset");
-                     GammaSolid_reset_button->Resize(95,22);
+                     GammaSolid_reset_button->Resize(UIS(95),UIS(22));
                      GammaSolid_reset_button->Connect("Clicked()","GammaDetFrame",this,"ChooseGammaType(=0)");
-                     GammaSolid_chooseType_button_vf->AddFrame(GammaSolid_reset_button, new TGLayoutHints(kLHintsFillX | kLHintsExpandX | kLHintsCenterY,8,8,2,0));
+                     GammaSolid_chooseType_button_vf->AddFrame(GammaSolid_reset_button, new TGLayoutHints(kLHintsFillX | kLHintsExpandX | kLHintsCenterY,UIS(8),UIS(8),UIS(2),0));
 		     
-	     GammaSolid_GridSpace_vf = new TGVerticalFrame(GammaSolid_chooseType_hf,160,26,kVerticalFrame | kFixedWidth);
-             GammaSolid_chooseType_hf->AddFrame(GammaSolid_GridSpace_vf, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+	     GammaSolid_GridSpace_vf = new TGVerticalFrame(GammaSolid_chooseType_hf,UIS(160),UIS(26),kVerticalFrame | kFixedWidth);
+             GammaSolid_chooseType_hf->AddFrame(GammaSolid_GridSpace_vf, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 		  
-		GammaSolid_GridSpace_hf = new TGHorizontalFrame(GammaSolid_GridSpace_vf,160,26,kHorizontalFrame);
-		GammaSolid_GridSpace_vf->AddFrame(GammaSolid_GridSpace_hf, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,2,2,2,2));
+		GammaSolid_GridSpace_hf = new TGHorizontalFrame(GammaSolid_GridSpace_vf,UIS(160),UIS(26),kHorizontalFrame);
+		GammaSolid_GridSpace_vf->AddFrame(GammaSolid_GridSpace_hf, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 		  
 			  GammaSolid_GridSpace_label = new TGLabel(GammaSolid_GridSpace_hf,"Grid spacing\nin x and y [mm]");
 			  if(mReader->GetGammaType()==0) GammaSolid_GridSpace_label->SetText("Grid spacing\nin phi [deg]");
-			  GammaSolid_GridSpace_hf->AddFrame(GammaSolid_GridSpace_label, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+			  GammaSolid_GridSpace_hf->AddFrame(GammaSolid_GridSpace_label, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			  
 			  GammaSolid_GridSpace_number = new TGNumberEntry(GammaSolid_GridSpace_hf, mReader->GetGammaGridSpacing(), 4, -1, TGNumberFormat::kNESReal, TGNumberFormat::kNEAPositive);
-			  GammaSolid_GridSpace_hf->AddFrame(GammaSolid_GridSpace_number, new TGLayoutHints(kLHintsRight | kLHintsCenterY,2,2,2,2));
+			  GammaSolid_GridSpace_hf->AddFrame(GammaSolid_GridSpace_number, new TGLayoutHints(kLHintsRight | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 		
 		GammaSolid_GridSpace_button = new TGTextButton(GammaSolid_GridSpace_vf,"Set Grid Spacing");
-                GammaSolid_GridSpace_button->Resize(160,22);
+                GammaSolid_GridSpace_button->Resize(UIS(160),UIS(22));
                 GammaSolid_GridSpace_button->Connect("Clicked()","GammaDetFrame",this,"SetGridSpacing()");
-                GammaSolid_GridSpace_vf->AddFrame(GammaSolid_GridSpace_button, new TGLayoutHints(kLHintsFillX | kLHintsExpandX | kLHintsCenterY,8,8,2,0));
+                GammaSolid_GridSpace_vf->AddFrame(GammaSolid_GridSpace_button, new TGLayoutHints(kLHintsFillX | kLHintsExpandX | kLHintsCenterY,UIS(8),UIS(8),UIS(2),0));
 			  
       GammaSolid_gf = new TGGroupFrame(this,"Gamma Detector Description", kVerticalFrame);
-      AddFrame(GammaSolid_gf, new TGLayoutHints(kLHintsCenterX |kLHintsExpandX | kLHintsTop,10,10,5,2));
+      AddFrame(GammaSolid_gf, new TGLayoutHints(kLHintsCenterX |kLHintsExpandX | kLHintsTop,UIS(10),UIS(10),UIS(5),UIS(2)));
       
 //            // horizontal frame
-//            GammaSolid_hf1 = new TGHorizontalFrame(GammaSolid_gf,200,64,kHorizontalFrame);  
-//            GammaSolid_gf->AddFrame(GammaSolid_hf1, new TGLayoutHints(kLHintsFillX | kLHintsExpandX | kLHintsTop,5,0,0,0));
+//            GammaSolid_hf1 = new TGHorizontalFrame(GammaSolid_gf,UIS(200),UIS(64),kHorizontalFrame);  
+//            GammaSolid_gf->AddFrame(GammaSolid_hf1, new TGLayoutHints(kLHintsFillX | kLHintsExpandX | kLHintsTop,UIS(5),0,0,0));
 //            
-//            GammaSolid_vf1 = new TGVerticalFrame(GammaSolid_hf1,100,60,kVerticalFrame);
-//            GammaSolid_hf1->AddFrame(GammaSolid_vf1, new TGLayoutHints(kLHintsFillX |kLHintsExpandX | kLHintsTop,2,2,2,2));
+//            GammaSolid_vf1 = new TGVerticalFrame(GammaSolid_hf1,UIS(100),UIS(60),kVerticalFrame);
+//            GammaSolid_hf1->AddFrame(GammaSolid_vf1, new TGLayoutHints(kLHintsFillX |kLHintsExpandX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
     
                // FRAME WITH LABELS AND NUMBER ENTRY FIELDS - TO BE FILLED IN THE CHOOSEGAMMATYPE() FUNCTION
-               GammaSolid_set_hf = new TGHorizontalFrame(GammaSolid_gf,200,26,kHorizontalFrame);
-               GammaSolid_gf->AddFrame(GammaSolid_set_hf, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+               GammaSolid_set_hf = new TGHorizontalFrame(GammaSolid_gf,UIS(200),UIS(26),kHorizontalFrame);
+               GammaSolid_gf->AddFrame(GammaSolid_set_hf, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
                GammaSolid_set_hf->SetCleanup(kDeepCleanup);
                
-               GammaSolid_hf4 = new TGHorizontalFrame(GammaSolid_gf,200,26,kHorizontalFrame);
-               GammaSolid_gf->AddFrame(GammaSolid_hf4, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsTop,0,2,2,2));
+               GammaSolid_hf4 = new TGHorizontalFrame(GammaSolid_gf,UIS(200),UIS(26),kHorizontalFrame);
+               GammaSolid_gf->AddFrame(GammaSolid_hf4, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsTop,0,UIS(2),UIS(2),UIS(2)));
                        
                        // select theta
-                       GammaSolid_hf2 = new TGHorizontalFrame(GammaSolid_hf4,100,26,kHorizontalFrame);
-                       GammaSolid_hf4->AddFrame(GammaSolid_hf2, new TGLayoutHints(kLHintsLeft | kLHintsBottom,0,2,2,2));
+                       GammaSolid_hf2 = new TGHorizontalFrame(GammaSolid_hf4,UIS(100),UIS(26),kHorizontalFrame);
+                       GammaSolid_hf4->AddFrame(GammaSolid_hf2, new TGLayoutHints(kLHintsLeft | kLHintsBottom,0,UIS(2),UIS(2),UIS(2)));
                
                              // one angle back button
                              GammaSolid_GoThetaBack_button = new TGTextButton(GammaSolid_hf2,"<");
                              GammaSolid_GoThetaBack_button->SetTextJustify(36);
                              GammaSolid_GoThetaBack_button->SetMargins(0,0,0,0);
                              GammaSolid_GoThetaBack_button->SetWrapLength(-1);
-                             GammaSolid_GoThetaBack_button->Resize(15,22);
-                             GammaSolid_hf2->AddFrame(GammaSolid_GoThetaBack_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,2,0));
+                             GammaSolid_GoThetaBack_button->Resize(UIS(15),UIS(22));
+                             GammaSolid_hf2->AddFrame(GammaSolid_GoThetaBack_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,UIS(2),0));
                            
                              // combo box
                              GammaSolid_theta_combo = new TGComboBox(GammaSolid_hf2,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-                             GammaSolid_theta_combo->Resize(90,22);
+                             GammaSolid_theta_combo->Resize(UIS(90),UIS(22));
                              for (int i = 0; i < fManager3D->GetThetaBins(); i++) {
                                 char tmp[20];
                                 sprintf(tmp, "%.2f deg", fManager3D->GetTheta(i));
                                 GammaSolid_theta_combo->AddEntry(tmp, i);
                              }         
                              GammaSolid_theta_combo->Select(0);
-                             GammaSolid_hf2->AddFrame(GammaSolid_theta_combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,1,0));
+                             GammaSolid_hf2->AddFrame(GammaSolid_theta_combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(1),0));
                              
                              // one angle forward button
                              GammaSolid_GoThetaForward_button = new TGTextButton(GammaSolid_hf2,">");
                              GammaSolid_GoThetaForward_button->SetTextJustify(36);
                              GammaSolid_GoThetaForward_button->SetMargins(0,0,0,0);
                              GammaSolid_GoThetaForward_button->SetWrapLength(-1);
-                             GammaSolid_GoThetaForward_button->Resize(15,22);
-                             GammaSolid_hf2->AddFrame(GammaSolid_GoThetaForward_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,1,0));
+                             GammaSolid_GoThetaForward_button->Resize(UIS(15),UIS(22));
+                             GammaSolid_hf2->AddFrame(GammaSolid_GoThetaForward_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,UIS(1),0));
                              
                              GammaSolid_GoThetaBack_button->Connect("Clicked()","GammaDetFrame",this,"ChooseGammaAngle(=-1)");
                              GammaSolid_theta_combo->Connect("Selected(Int_t)", "GammaDetFrame", this, "ChooseGammaAngle(Int_t)");
@@ -145,35 +146,35 @@ GammaDetFrame::GammaDetFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                        
                        // Detector Conditions combo box
                        GammaSolid_remove_combo = new TGComboBox(GammaSolid_hf4,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);                       
-                       GammaSolid_remove_combo->Resize(295,22);
+                       GammaSolid_remove_combo->Resize(UIS(295),UIS(22));
                        GammaSolid_remove_combo->Select(-1);
-                       GammaSolid_hf4->AddFrame(GammaSolid_remove_combo, new TGLayoutHints(kLHintsCenterX | kLHintsBottom,10,2,2,2));
+                       GammaSolid_hf4->AddFrame(GammaSolid_remove_combo, new TGLayoutHints(kLHintsCenterX | kLHintsBottom,UIS(10),UIS(2),UIS(2),UIS(2)));
             
-           GammaSolid_hf5 = new TGHorizontalFrame(GammaSolid_gf,70,60,kHorizontalFrame);
-           GammaSolid_gf->AddFrame(GammaSolid_hf5, new TGLayoutHints(kLHintsFillX | kLHintsExpandX,2,2,2,2));  
+           GammaSolid_hf5 = new TGHorizontalFrame(GammaSolid_gf,UIS(70),UIS(60),kHorizontalFrame);
+           GammaSolid_gf->AddFrame(GammaSolid_hf5, new TGLayoutHints(kLHintsFillX | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(2)));  
                
                GammaSolid_set_button = new TGTextButton(GammaSolid_hf5,"Set");
-               GammaSolid_set_button->Resize(70,22);
-               GammaSolid_hf5->AddFrame(GammaSolid_set_button, new TGLayoutHints(kLHintsFillX |kLHintsExpandX| kLHintsCenterX,2,2,2,2));
+               GammaSolid_set_button->Resize(UIS(70),UIS(22));
+               GammaSolid_hf5->AddFrame(GammaSolid_set_button, new TGLayoutHints(kLHintsFillX |kLHintsExpandX| kLHintsCenterX,UIS(2),UIS(2),UIS(2),UIS(2)));
                 
                GammaSolid_remove_button = new TGTextButton(GammaSolid_hf5,"Remove");
-               GammaSolid_remove_button->Resize(70,22);
-               GammaSolid_hf5->AddFrame(GammaSolid_remove_button, new TGLayoutHints(kLHintsFillX|kLHintsExpandX | kLHintsCenterX,2,2,2,2));
+               GammaSolid_remove_button->Resize(UIS(70),UIS(22));
+               GammaSolid_hf5->AddFrame(GammaSolid_remove_button, new TGLayoutHints(kLHintsFillX|kLHintsExpandX | kLHintsCenterX,UIS(2),UIS(2),UIS(2),UIS(2)));
 	       
 	       GammaSolid_export_button = new TGTextButton(GammaSolid_hf5,"Export");
-               GammaSolid_export_button->Resize(70,22);
+               GammaSolid_export_button->Resize(UIS(70),UIS(22));
 	       GammaSolid_export_button->Connect("Clicked()","GammaDetFrame",this,"ExportDets()");
-               GammaSolid_hf5->AddFrame(GammaSolid_export_button, new TGLayoutHints(kLHintsFillX|kLHintsExpandX | kLHintsCenterX,2,2,2,2));
+               GammaSolid_hf5->AddFrame(GammaSolid_export_button, new TGLayoutHints(kLHintsFillX|kLHintsExpandX | kLHintsCenterX,UIS(2),UIS(2),UIS(2),UIS(2)));
 	       
 	       GammaSolid_import_button = new TGTextButton(GammaSolid_hf5,"Import");
-               GammaSolid_import_button->Resize(70,22);
+               GammaSolid_import_button->Resize(UIS(70),UIS(22));
 	       GammaSolid_import_button->Connect("Clicked()","GammaDetFrame",this,"ImportDets()");
-               GammaSolid_hf5->AddFrame(GammaSolid_import_button, new TGLayoutHints(kLHintsFillX|kLHintsExpandX | kLHintsCenterX,2,2,2,2));
+               GammaSolid_hf5->AddFrame(GammaSolid_import_button, new TGLayoutHints(kLHintsFillX|kLHintsExpandX | kLHintsCenterX,UIS(2),UIS(2),UIS(2),UIS(2)));
                
                
        // embedded canvas
-       GammaSolid_embcanvas  = new TRootEmbeddedCanvas("Data-Plot",this, 200,400); 
-       AddFrame(GammaSolid_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,5));
+       GammaSolid_embcanvas  = new TRootEmbeddedCanvas("Data-Plot",this, UIS(200),UIS(400)); 
+       AddFrame(GammaSolid_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,UIS(5)));
             
        GammaSolid_canvas = GammaSolid_embcanvas->GetCanvas();
        GammaSolid_canvas->SetBorderMode(0);
@@ -291,7 +292,7 @@ void GammaDetFrame::ChooseGammaType(Int_t action){
           case 0:{                  
                   if(GammaSolid_val1_label) GammaSolid_val1_label->SetText("phi min");
                   else GammaSolid_val1_label = new TGLabel(GammaSolid_set_hf,"phi min");
-                  GammaSolid_set_hf->AddFrame(GammaSolid_val1_label, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+                  GammaSolid_set_hf->AddFrame(GammaSolid_val1_label, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
                   
                   if(GammaSolid_val1_number){
                      GammaSolid_val1_number->SetFormat(TGNumberFormat::kNESInteger, TGNumberFormat::kNEAAnyNumber);
@@ -299,11 +300,11 @@ void GammaDetFrame::ChooseGammaType(Int_t action){
                      GammaSolid_val1_number->SetNumber(-180);
                   }
                   else GammaSolid_val1_number = new TGNumberEntry(GammaSolid_set_hf, -180, 4, -1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAAnyNumber, TGNumberFormat::kNELLimitMinMax, -180,180);
-                  GammaSolid_set_hf->AddFrame(GammaSolid_val1_number, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+                  GammaSolid_set_hf->AddFrame(GammaSolid_val1_number, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
                   
                   if(GammaSolid_val2_label) GammaSolid_val2_label->SetText("phi max");
                   else GammaSolid_val2_label = new TGLabel(GammaSolid_set_hf,"phi max");
-                  GammaSolid_set_hf->AddFrame(GammaSolid_val2_label, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+                  GammaSolid_set_hf->AddFrame(GammaSolid_val2_label, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
                   
                   if(GammaSolid_val2_number){
                      GammaSolid_val2_number->SetFormat(TGNumberFormat::kNESInteger, TGNumberFormat::kNEAAnyNumber);
@@ -311,18 +312,18 @@ void GammaDetFrame::ChooseGammaType(Int_t action){
                      GammaSolid_val2_number->SetNumber(180);
                   }
                   else GammaSolid_val2_number = new TGNumberEntry(GammaSolid_set_hf, 180, 4, -1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAAnyNumber, TGNumberFormat::kNELLimitMinMax, -180,180);
-                  GammaSolid_set_hf->AddFrame(GammaSolid_val2_number, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+                  GammaSolid_set_hf->AddFrame(GammaSolid_val2_number, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
                   
                   if(GammaSolid_val3_label) GammaSolid_val3_label->SetText("D [mm]");
                   else GammaSolid_val3_label = new TGLabel(GammaSolid_set_hf,"D [mm]");
-                  GammaSolid_set_hf->AddFrame(GammaSolid_val3_label, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+                  GammaSolid_set_hf->AddFrame(GammaSolid_val3_label, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
                   
                   if(GammaSolid_val3_number){
                      GammaSolid_val3_number->SetFormat(TGNumberFormat::kNESReal, TGNumberFormat::kNEAPositive);
                      GammaSolid_val3_number->SetNumber(150);
                   }
                   else GammaSolid_val3_number = new TGNumberEntry(GammaSolid_set_hf, 150, 4, -1,TGNumberFormat::kNESReal, TGNumberFormat::kNEAPositive);
-                  GammaSolid_set_hf->AddFrame(GammaSolid_val3_number, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+                  GammaSolid_set_hf->AddFrame(GammaSolid_val3_number, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 		  
                   GammaSolid_GridSpace_label->SetText("Grid spacing\nin phi [deg]");
                                     		  
@@ -338,18 +339,18 @@ void GammaDetFrame::ChooseGammaType(Int_t action){
                   
                   if(GammaSolid_val1_label) GammaSolid_val1_label->SetText("R [mm]");
                   else GammaSolid_val1_label = new TGLabel(GammaSolid_set_hf,"R [mm]");
-                  GammaSolid_set_hf->AddFrame(GammaSolid_val1_label, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+                  GammaSolid_set_hf->AddFrame(GammaSolid_val1_label, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
                   
                   if(GammaSolid_val1_number){
                      GammaSolid_val1_number->SetFormat(TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
                      GammaSolid_val1_number->SetNumber(40);
                   }
                   else GammaSolid_val1_number = new TGNumberEntry(GammaSolid_set_hf, 40, 4, -1, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-                  GammaSolid_set_hf->AddFrame(GammaSolid_val1_number, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+                  GammaSolid_set_hf->AddFrame(GammaSolid_val1_number, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
                   
                   if(GammaSolid_val2_label) GammaSolid_val2_label->SetText("D [mm]");
                   else GammaSolid_val2_label = new TGLabel(GammaSolid_set_hf,"D [mm]");
-                  GammaSolid_set_hf->AddFrame(GammaSolid_val2_label, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+                  GammaSolid_set_hf->AddFrame(GammaSolid_val2_label, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
                   
                   if(GammaSolid_val2_number){
                      GammaSolid_val2_number->SetFormat(TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
@@ -357,11 +358,11 @@ void GammaDetFrame::ChooseGammaType(Int_t action){
                      GammaSolid_val2_number->SetNumber(150);
                   }
                   else GammaSolid_val2_number = new TGNumberEntry(GammaSolid_set_hf, 150, 4, -1, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-                  GammaSolid_set_hf->AddFrame(GammaSolid_val2_number, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+                  GammaSolid_set_hf->AddFrame(GammaSolid_val2_number, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
                   
                   if(GammaSolid_val3_label) GammaSolid_val3_label->SetText("Phi [deg]");
                   else GammaSolid_val3_label = new TGLabel(GammaSolid_set_hf,"Phi [deg]");
-                  GammaSolid_set_hf->AddFrame(GammaSolid_val3_label, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+                  GammaSolid_set_hf->AddFrame(GammaSolid_val3_label, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
                   
                   if(GammaSolid_val3_number){
                      GammaSolid_val3_number->SetFormat(TGNumberFormat::kNESReal, TGNumberFormat::kNEAAnyNumber);
@@ -369,7 +370,7 @@ void GammaDetFrame::ChooseGammaType(Int_t action){
                      GammaSolid_val3_number->SetNumber(0);
                   }
                   else GammaSolid_val3_number = new TGNumberEntry(GammaSolid_set_hf, 0, 4, -1, TGNumberFormat::kNESReal, TGNumberFormat::kNEAAnyNumber, TGNumberFormat::kNELLimitMinMax, -180,180);
-                  GammaSolid_set_hf->AddFrame(GammaSolid_val3_number, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+                  GammaSolid_set_hf->AddFrame(GammaSolid_val3_number, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
                   
                   
                   GammaSolid_GridSpace_label->SetText("Grid spacing\nin x and y [mm]");

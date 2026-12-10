@@ -7,6 +7,7 @@
 /// *****************************************************************
 
 #include "GUIresponseFunc.h"
+#include "uiscale.h"
 #include "detResponse.h"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -32,12 +33,12 @@ ResponseFuncFrame::ResponseFuncFrame(TGCompositeFrame* cont) : TGVerticalFrame(c
   
   //Fit Function Type
   gf = new TGGroupFrame(this, new TGString("Response Function Type"));
-  AddFrame(gf, new TGLayoutHints(kLHintsExpandX | kLHintsTop, 5,5,5,0));
+  AddFrame(gf, new TGLayoutHints(kLHintsExpandX | kLHintsTop, UIS(5),UIS(5),UIS(5),0));
 
-          hf = new TGHorizontalFrame(gf, 220, (fManager3D->n_RespFuncTypes/4)*20+60, kFixedSize);
+          hf = new TGHorizontalFrame(gf, UIS(220), UIS((fManager3D->n_RespFuncTypes/4)*20+60), kFixedSize);
           gf->AddFrame(hf, new TGLayoutHints(kLHintsLeft | kLHintsCenterY | kLHintsExpandX | kLHintsExpandY, 0,0,0,0));
                   
-		 type_vf = new TGVerticalFrame(hf, 375, 56);
+		 type_vf = new TGVerticalFrame(hf, UIS(375), UIS(56));
                   hf->AddFrame(type_vf, new TGLayoutHints(kLHintsLeft| kLHintsCenterY | kLHintsExpandY, 0,0,0,0));
 	  
                   Bgroup = new TGVButtonGroup(type_vf);
@@ -58,71 +59,71 @@ ResponseFuncFrame::ResponseFuncFrame(TGCompositeFrame* cont) : TGVerticalFrame(c
                           }
 		  
 		  efunc_check = new TGCheckButton(type_vf, "Peak width is function of energy: w=w0+w1*sqrt(E)");
-		  type_vf->AddFrame(efunc_check, new TGLayoutHints(kLHintsLeft | kLHintsBottom,15,0,0,0));
+		  type_vf->AddFrame(efunc_check, new TGLayoutHints(kLHintsLeft | kLHintsBottom,UIS(15),0,0,0));
 		  
 			  if((*sInfo).respFtype >= fManager3D->n_RespFuncTypes/2) efunc_check->SetState(kButtonDown, kTRUE);      
 			  else efunc_check->SetState(kButtonUp, kTRUE);
                   
 		  Step_check = new TGCheckButton(type_vf, "Add step-function");
-		  type_vf->AddFrame(Step_check, new TGLayoutHints(kLHintsLeft | kLHintsBottom,15,0,0,0));
+		  type_vf->AddFrame(Step_check, new TGLayoutHints(kLHintsLeft | kLHintsBottom,UIS(15),0,0,0));
 		  
 			  if((*sInfo).respFtype%(fManager3D->n_RespFuncTypes/2) >= fManager3D->n_RespFuncTypes/4) Step_check->SetState(kButtonDown, kTRUE);      
 			  else Step_check->SetState(kButtonUp, kTRUE);
 			  
-                  button_vf = new TGVerticalFrame(hf, 120, 56, kFixedSize);
+                  button_vf = new TGVerticalFrame(hf, UIS(120), UIS(56), kFixedSize);
                   hf->AddFrame(button_vf, new TGLayoutHints(kLHintsCenterX| kLHintsCenterY, 0,0,0,0));
                                           
                           buttonSetType = new TGTextButton(button_vf, "Set Function Type");
-                          button_vf->AddFrame(buttonSetType, new TGLayoutHints(kLHintsCenterX|kLHintsExpandX|kLHintsFillX|kLHintsCenterY,5,0,3,3));
+                          button_vf->AddFrame(buttonSetType, new TGLayoutHints(kLHintsCenterX|kLHintsExpandX|kLHintsFillX|kLHintsCenterY,UIS(5),0,UIS(3),UIS(3)));
                           buttonSetType->Connect("Clicked()","ResponseFuncFrame",this,"SetRespFuncType()");
-                          buttonSetType->Resize(120, 20);
+                          buttonSetType->Resize(UIS(120), UIS(20));
   
-  LowerHF = new TGHorizontalFrame(this,100,26,kHorizontalFrame);
-  AddFrame(LowerHF, new TGLayoutHints(kLHintsExpandX | kLHintsFillX| kLHintsExpandY,2,2,2,2));
+  LowerHF = new TGHorizontalFrame(this,UIS(100),UIS(26),kHorizontalFrame);
+  AddFrame(LowerHF, new TGLayoutHints(kLHintsExpandX | kLHintsFillX| kLHintsExpandY,UIS(2),UIS(2),UIS(2),UIS(2)));
       
        //Frame for Parameters and Buttons
-       LeftVF = new TGVerticalFrame(LowerHF,10,10,kVerticalFrame);
+       LeftVF = new TGVerticalFrame(LowerHF,UIS(10),UIS(10),kVerticalFrame);
     
            // Top Labels
-           TGHorizontalFrame *LabelHF = new TGHorizontalFrame(LeftVF,100,22,kHorizontalFrame);
+           TGHorizontalFrame *LabelHF = new TGHorizontalFrame(LeftVF,UIS(100),UIS(22),kHorizontalFrame);
             
                TGLabel *VarLabel = new TGLabel(LabelHF,"Variable");
-               VarLabel->SetTextFont(fClient->GetFont("-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*")->GetFontStruct());
-               LabelHF->AddFrame(VarLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop,51,2,2,2));
+               VarLabel->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*"))->GetFontStruct());
+               LabelHF->AddFrame(VarLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(51),UIS(2),UIS(2),UIS(2)));
             
                TGLabel *ValLabel = new TGLabel(LabelHF,"Value");
-               ValLabel->SetTextFont(fClient->GetFont("-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*")->GetFontStruct());
-               LabelHF->AddFrame(ValLabel, new TGLayoutHints(kLHintsRight | kLHintsTop,2,52,2,2));
+               ValLabel->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*"))->GetFontStruct());
+               LabelHF->AddFrame(ValLabel, new TGLayoutHints(kLHintsRight | kLHintsTop,UIS(2),UIS(52),UIS(2),UIS(2)));
             
-           LeftVF->AddFrame(LabelHF, new TGLayoutHints(kLHintsTop | kLHintsExpandX,2,2,2,2));
+           LeftVF->AddFrame(LabelHF, new TGLayoutHints(kLHintsTop | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(2)));
            
-           ParsVF = new TGVerticalFrame(LeftVF,10,10,kVerticalFrame);
+           ParsVF = new TGVerticalFrame(LeftVF,UIS(10),UIS(10),kVerticalFrame);
 	   
 	  int offset=fManager3D->GetNParsAlignment();
   
            // Parameter Names and Values
            for(int i=0; i<fManager3D->GetNParsResp((*sInfo).respFtype); i++){
-             VarHFvec.push_back(new TGHorizontalFrame(ParsVF,100,26,kHorizontalFrame));
+             VarHFvec.push_back(new TGHorizontalFrame(ParsVF,UIS(100),UIS(26),kHorizontalFrame));
                 VarLabelVec.push_back(new TGLabel(VarHFvec.back(),fManager3D->GetRespParDescription((*sInfo).respFtype,i)));
-                VarHFvec.back()->AddFrame(VarLabelVec.back(), new TGLayoutHints(kLHintsLeft | kLHintsTop,27,2,2,2));
+                VarHFvec.back()->AddFrame(VarLabelVec.back(), new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(27),UIS(2),UIS(2),UIS(2)));
              
                 VarNumberVec.push_back(new TGNumberEntryField(VarHFvec.back(), -1,fManager3D->GetStartPar(curAngle*fManager3D->GetNParsResp() + i + offset), TGNumberFormat::kNESReal,TGNumberFormat::kNEANonNegative));
-                VarNumberVec.back()->SetWidth(75);
-                VarHFvec.back()->AddFrame(VarNumberVec.back(), new TGLayoutHints(kLHintsCenterX | kLHintsRight | kLHintsTop,2,25,2,2));
+                VarNumberVec.back()->SetWidth(UIS(75));
+                VarHFvec.back()->AddFrame(VarNumberVec.back(), new TGLayoutHints(kLHintsCenterX | kLHintsRight | kLHintsTop,UIS(2),UIS(25),UIS(2),UIS(2)));
           
-             ParsVF->AddFrame(VarHFvec.back(), new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,2,2,2,2));
+             ParsVF->AddFrame(VarHFvec.back(), new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(2)));
            }
            
            LeftVF->AddFrame(ParsVF, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY,0,0,0,0));
            
            // The Text Buttons
-           TGHorizontalFrame *ButtonHF1 = new TGHorizontalFrame(LeftVF,100,22,kHorizontalFrame);
+           TGHorizontalFrame *ButtonHF1 = new TGHorizontalFrame(LeftVF,UIS(100),UIS(22),kHorizontalFrame);
                
                TGTextButton *ImportButton = new TGTextButton(ButtonHF1,"Import Pars");
                ImportButton->SetTextJustify(36);
                ImportButton->SetMargins(0,0,0,0);
                ImportButton->SetWrapLength(-1);
-               ImportButton->Resize(117,22);
+               ImportButton->Resize(UIS(117),UIS(22));
                ImportButton->Connect("Clicked()","ResponseFuncFrame",this,"ImportPars()");
                ButtonHF1->AddFrame(ImportButton, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,0,0,0,0));
            
@@ -130,52 +131,52 @@ ResponseFuncFrame::ResponseFuncFrame(TGCompositeFrame* cont) : TGVerticalFrame(c
                ExportButton->SetTextJustify(36);
                ExportButton->SetMargins(0,0,0,0);
                ExportButton->SetWrapLength(-1);
-               ExportButton->Resize(118,22);
+               ExportButton->Resize(UIS(118),UIS(22));
                ExportButton->Connect("Clicked()","ResponseFuncFrame",this,"ExportPars()");
                ButtonHF1->AddFrame(ExportButton, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,0,0,0,0));
         
-           LeftVF->AddFrame(ButtonHF1, new TGLayoutHints(kLHintsLeft | kLHintsBottom | kLHintsExpandX,2,2,2,2));
+           LeftVF->AddFrame(ButtonHF1, new TGLayoutHints(kLHintsLeft | kLHintsBottom | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(2)));
            
                TGTextButton *SetAllButton = new TGTextButton(LeftVF, "Set Response for all Angles");
                SetAllButton->SetTextJustify(36);
                SetAllButton->SetMargins(0,0,0,0);
                SetAllButton->SetWrapLength(-1);
-               SetAllButton->Resize(117,22);
+               SetAllButton->Resize(UIS(117),UIS(22));
                SetAllButton->Connect("Clicked()","ResponseFuncFrame",this,"SetResponseAll()");
-               LeftVF->AddFrame(SetAllButton, new TGLayoutHints(kLHintsLeft | kLHintsBottom | kLHintsExpandX,2,2,2,0));
+               LeftVF->AddFrame(SetAllButton, new TGLayoutHints(kLHintsLeft | kLHintsBottom | kLHintsExpandX,UIS(2),UIS(2),UIS(2),0));
            
                TGTextButton *SetButton = new TGTextButton(LeftVF,"Set Response for this Angle");
                SetButton->SetTextJustify(36);
                SetButton->SetMargins(0,0,0,0);
                SetButton->SetWrapLength(-1);
-               SetButton->Resize(118,22);
+               SetButton->Resize(UIS(118),UIS(22));
                SetButton->Connect("Clicked()","ResponseFuncFrame",this,"SetResponse()");
-               LeftVF->AddFrame(SetButton, new TGLayoutHints(kLHintsLeft | kLHintsBottom | kLHintsExpandX,2,2,2,0));
+               LeftVF->AddFrame(SetButton, new TGLayoutHints(kLHintsLeft | kLHintsBottom | kLHintsExpandX,UIS(2),UIS(2),UIS(2),0));
 	       
                TGTextButton *CheckButton = new TGTextButton(LeftVF,"Check Response");
                CheckButton->SetTextJustify(36);
                CheckButton->SetMargins(0,0,0,0);
                CheckButton->SetWrapLength(-1);
-               CheckButton->Resize(117,22);
+               CheckButton->Resize(UIS(117),UIS(22));
                CheckButton->Connect("Clicked()","ResponseFuncFrame",this,"CheckResponse()");
-               LeftVF->AddFrame(CheckButton, new TGLayoutHints(kLHintsLeft | kLHintsBottom | kLHintsExpandX,2,2,2,0));
+               LeftVF->AddFrame(CheckButton, new TGLayoutHints(kLHintsLeft | kLHintsBottom | kLHintsExpandX,UIS(2),UIS(2),UIS(2),0));
 
         
        //angle selector
-       TGHorizontalFrame *angle_hf = new TGHorizontalFrame(LeftVF,100,22,kHorizontalFrame);
+       TGHorizontalFrame *angle_hf = new TGHorizontalFrame(LeftVF,UIS(100),UIS(22),kHorizontalFrame);
            // one angle back button
            
              TGTextButton* GoThetaBack_button = new TGTextButton(angle_hf,"<");
              GoThetaBack_button->SetTextJustify(36);
              GoThetaBack_button->SetMargins(0,0,0,0);
              GoThetaBack_button->SetWrapLength(-1);
-             GoThetaBack_button->Resize(15,22);
+             GoThetaBack_button->Resize(UIS(15),UIS(22));
              GoThetaBack_button->Connect("Clicked()","ResponseFuncFrame",this,"SelectAngle(=-1)");
-             angle_hf->AddFrame(GoThetaBack_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,0));
+             angle_hf->AddFrame(GoThetaBack_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),0));
             
              // combo box
              Combo = new TGComboBox(angle_hf,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-             Combo->Resize(120,22);
+             Combo->Resize(UIS(120),UIS(22));
              for (int i = 0; i < fManager3D->GetThetaBins(); i++) {
                 char tmp[20];
                 sprintf(tmp, "%i) %.2f deg",i+1, fManager3D->GetTheta(i));
@@ -183,27 +184,27 @@ ResponseFuncFrame::ResponseFuncFrame(TGCompositeFrame* cont) : TGVerticalFrame(c
              }         
              Combo->Select(0);
              Combo->Connect("Selected(Int_t)", "ResponseFuncFrame", this, "SelectAngle(Int_t)");
-             angle_hf->AddFrame(Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,4,4,1,0));
+             angle_hf->AddFrame(Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(4),UIS(4),UIS(1),0));
              
              // one angle forward button
              TGTextButton* GoThetaForward_button = new TGTextButton(angle_hf,">");
              GoThetaForward_button->SetTextJustify(36);
              GoThetaForward_button->SetMargins(0,0,0,0);
              GoThetaForward_button->SetWrapLength(-1);
-             GoThetaForward_button->Resize(15,22);
+             GoThetaForward_button->Resize(UIS(15),UIS(22));
              GoThetaForward_button->Connect("Clicked()","ResponseFuncFrame",this,"SelectAngle(=-2)");
-             angle_hf->AddFrame(GoThetaForward_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,1,0,1,0));
+             angle_hf->AddFrame(GoThetaForward_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,UIS(1),0,UIS(1),0));
            
-           LeftVF->AddFrame(angle_hf, new TGLayoutHints(kLHintsLeft | kLHintsBottom | kLHintsExpandX,2,2,2,2));
+           LeftVF->AddFrame(angle_hf, new TGLayoutHints(kLHintsLeft | kLHintsBottom | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(2)));
            
 
 
 
-   LowerHF->AddFrame(LeftVF, new TGLayoutHints(kLHintsLeft | kLHintsExpandY,2,2,2,2));
+   LowerHF->AddFrame(LeftVF, new TGLayoutHints(kLHintsLeft | kLHintsExpandY,UIS(2),UIS(2),UIS(2),UIS(2)));
 
    // embedded canvas
    TRootEmbeddedCanvas *EmbCanvas = new TRootEmbeddedCanvas(0,LowerHF);
-   LowerHF->AddFrame(EmbCanvas, new TGLayoutHints(kLHintsFillX | kLHintsFillY | kLHintsExpandX | kLHintsExpandY,2,2,2,2));
+   LowerHF->AddFrame(EmbCanvas, new TGLayoutHints(kLHintsFillX | kLHintsFillY | kLHintsExpandX | kLHintsExpandY,UIS(2),UIS(2),UIS(2),UIS(2)));
    
    plot_canvas = EmbCanvas->GetCanvas();
    plot_canvas->SetBorderMode(0);
@@ -275,21 +276,21 @@ void ResponseFuncFrame::Update(){
   LeftVF->RemoveFrame(ParsVF);
   delete ParsVF;
   
-  ParsVF = new TGVerticalFrame(LeftVF,10,10,kVerticalFrame);
+  ParsVF = new TGVerticalFrame(LeftVF,UIS(10),UIS(10),kVerticalFrame);
   
 	  int offset=fManager3D->GetNParsAlignment();
   
            // Parameter Names and Values
            for(int i=0; i<fManager3D->GetNParsResp(); i++){
-             VarHFvec.push_back(new TGHorizontalFrame(ParsVF,100,26,kHorizontalFrame));
+             VarHFvec.push_back(new TGHorizontalFrame(ParsVF,UIS(100),UIS(26),kHorizontalFrame));
                 VarLabelVec.push_back(new TGLabel(VarHFvec.back(),fManager3D->GetRespParDescription((*sInfo).respFtype,i)));
-                VarHFvec.back()->AddFrame(VarLabelVec.back(), new TGLayoutHints(kLHintsLeft | kLHintsTop,27,2,2,2));
+                VarHFvec.back()->AddFrame(VarLabelVec.back(), new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(27),UIS(2),UIS(2),UIS(2)));
              
                 VarNumberVec.push_back(new TGNumberEntryField(VarHFvec.back(), -1,fManager3D->GetStartPar(curAngle*fManager3D->GetNParsResp() + i + offset), TGNumberFormat::kNESReal,TGNumberFormat::kNEANonNegative));
-                VarNumberVec.back()->SetWidth(75);
-                VarHFvec.back()->AddFrame(VarNumberVec.back(), new TGLayoutHints(kLHintsCenterX | kLHintsRight | kLHintsTop,2,25,2,2));
+                VarNumberVec.back()->SetWidth(UIS(75));
+                VarHFvec.back()->AddFrame(VarNumberVec.back(), new TGLayoutHints(kLHintsCenterX | kLHintsRight | kLHintsTop,UIS(2),UIS(25),UIS(2),UIS(2)));
           
-             ParsVF->AddFrame(VarHFvec.back(), new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,2,2,2,2));
+             ParsVF->AddFrame(VarHFvec.back(), new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(2)));
            }
            
            LeftVF->AddFrame(ParsVF, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY,0,0,0,0));

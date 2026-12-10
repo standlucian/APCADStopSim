@@ -7,6 +7,7 @@
 /// *****************************************************************
 
 #include "GUIsetFeeding.h"
+#include "uiscale.h"
 #include "shapeCalculator.h"
 
   //ordering of the parameters:
@@ -24,7 +25,7 @@ SetFeedingFrame::SetFeedingFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont)
    
   cont->AddFrame(this, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillY | kLHintsFillX, 0,0,0,0));
   
-      TGHorizontalFrame *HFrame1 = new TGHorizontalFrame(this,398,120,kHorizontalFrame);
+      TGHorizontalFrame *HFrame1 = new TGHorizontalFrame(this,UIS(398),UIS(120),kHorizontalFrame);
 
 	  // list box
 	  LineSelectList = new TGListBox(HFrame1);
@@ -41,71 +42,71 @@ SetFeedingFrame::SetFeedingFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont)
 		    k++;
 	      }
 	      
-	      LineSelectList->Resize(220,76);
+	      LineSelectList->Resize(UIS(220),UIS(76));
 	      LineSelectList->Connect("Selected(Int_t)", "SetFeedingFrame", this, "SelectShape(Int_t)");
 // 	      SelectShape(0);
 
-	  HFrame1->AddFrame(LineSelectList, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+	  HFrame1->AddFrame(LineSelectList, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 
 	  // list box
 	  FeederSelectList = new TGListBox(HFrame1);
-	      FeederSelectList->Resize(152,76);
+	      FeederSelectList->Resize(UIS(152),UIS(76));
 	      FeederSelectList->Connect("Selected(Int_t)", "SetFeedingFrame", this, "SelectFeeder(Int_t)");
-	  HFrame1->AddFrame(FeederSelectList, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+	  HFrame1->AddFrame(FeederSelectList, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 
 	  // vertical frame
-	  TGVerticalFrame *ButtonVFrame1 = new TGVerticalFrame(HFrame1,90,48,kVerticalFrame);
+	  TGVerticalFrame *ButtonVFrame1 = new TGVerticalFrame(HFrame1,UIS(90),UIS(48),kVerticalFrame);
 	      
 	      AddButton = new TGTextButton(ButtonVFrame1,"Add Feeder");
 		  AddButton->SetTextJustify(36);
 		  AddButton->SetMargins(0,0,0,0);
 		  AddButton->SetWrapLength(-1);
-		  AddButton->Resize(68,20);
+		  AddButton->Resize(UIS(68),UIS(20));
 		  AddButton->Connect("Clicked()","SetFeedingFrame", this, "AddFeeder()");
-	      ButtonVFrame1->AddFrame(AddButton, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+	      ButtonVFrame1->AddFrame(AddButton, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 	      
 	      RemoveButton = new TGTextButton(ButtonVFrame1,"Remove Feeder");
 		  RemoveButton->SetTextJustify(36);
 		  RemoveButton->SetMargins(0,0,0,0);
 		  RemoveButton->SetWrapLength(-1);
-		  RemoveButton->Resize(86,20);
+		  RemoveButton->Resize(UIS(86),UIS(20));
 		  RemoveButton->Connect("Clicked()","SetFeedingFrame", this, "DeleteFeeder()");
-	      ButtonVFrame1->AddFrame(RemoveButton, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+	      ButtonVFrame1->AddFrame(RemoveButton, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 
-	  HFrame1->AddFrame(ButtonVFrame1, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+	  HFrame1->AddFrame(ButtonVFrame1, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 
-    this->AddFrame(HFrame1, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+    this->AddFrame(HFrame1, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 
       // "Feeder Properties" group frame
       TGGroupFrame *FeederGFrame = new TGGroupFrame(this,"Feeder Properties");
 
       // horizontal frame
-      TGHorizontalFrame *FeederAttribHFrame1 = new TGHorizontalFrame(FeederGFrame,612,23,kHorizontalFrame);
+      TGHorizontalFrame *FeederAttribHFrame1 = new TGHorizontalFrame(FeederGFrame,UIS(612),UIS(23),kHorizontalFrame);
 	  
-	  TGVerticalFrame *FeederAttribVFrame1 = new TGVerticalFrame(FeederAttribHFrame1,974,418,kVerticalFrame);
+	  TGVerticalFrame *FeederAttribVFrame1 = new TGVerticalFrame(FeederAttribHFrame1,UIS(974),UIS(418),kVerticalFrame);
 	  
 	      IsVisibleCheck = new TGCheckButton(FeederAttribVFrame1,"Feeding transition is visible in spectrum");
 	      IsVisibleCheck->SetTextJustify(36);
 	      IsVisibleCheck->SetMargins(0,0,0,0);
 	      IsVisibleCheck->SetWrapLength(-1);
  	      IsVisibleCheck->Connect("Clicked()","SetFeedingFrame",this,"ToggleCheck(=0)");
-	      FeederAttribVFrame1->AddFrame(IsVisibleCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+	      FeederAttribVFrame1->AddFrame(IsVisibleCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 	      
 	      OwnAngDistCheck = new TGCheckButton(FeederAttribVFrame1,"Feeding transition has own angular distribution");
 	      OwnAngDistCheck->SetTextJustify(36);
 	      OwnAngDistCheck->SetMargins(0,0,0,0);
 	      OwnAngDistCheck->SetWrapLength(-1);
  	      OwnAngDistCheck->Connect("Clicked()","SetFeedingFrame",this,"ToggleCheck(=1)");
-	      FeederAttribVFrame1->AddFrame(OwnAngDistCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+	      FeederAttribVFrame1->AddFrame(OwnAngDistCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 	      
 	      IsLongLivedCheck = new TGCheckButton(FeederAttribVFrame1,"Feeding transition is long lived");
 	      IsLongLivedCheck->SetTextJustify(36);
 	      IsLongLivedCheck->SetMargins(0,0,0,0);
 	      IsLongLivedCheck->SetWrapLength(-1);
  	      IsLongLivedCheck->Connect("Clicked()","SetFeedingFrame",this,"ToggleCheck(=2)");
-	      FeederAttribVFrame1->AddFrame(IsLongLivedCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+	      FeederAttribVFrame1->AddFrame(IsLongLivedCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 	      
-	  FeederAttribHFrame1->AddFrame(FeederAttribVFrame1, new TGLayoutHints(kLHintsTop | kLHintsExpandX | kLHintsExpandY,2,2,2,2));
+	  FeederAttribHFrame1->AddFrame(FeederAttribVFrame1, new TGLayoutHints(kLHintsTop | kLHintsExpandX | kLHintsExpandY,UIS(2),UIS(2),UIS(2),UIS(2)));
 
 	  ApplyButton = new TGTextButton(FeederAttribHFrame1,"Apply",-1);
 	  ApplyButton->SetTextJustify(36);
@@ -117,22 +118,22 @@ SetFeedingFrame::SetFeedingFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont)
 	  ResetButton->Connect("Clicked()","SetFeedingFrame", this, "ResetVals()");
 	  FeederAttribHFrame1->AddFrame(ResetButton, new TGLayoutHints(kLHintsNormal));
 
-      FeederGFrame->AddFrame(FeederAttribHFrame1, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+      FeederGFrame->AddFrame(FeederAttribHFrame1, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 
       // horizontal frame
-      FeederParVFrame1 = new TGVerticalFrame(FeederGFrame,974,418,kHorizontalFrame);
+      FeederParVFrame1 = new TGVerticalFrame(FeederGFrame,UIS(974),UIS(418),kHorizontalFrame);
       
 	  // Fit pars section in scrollable VFrame
-	  Fit_pars_Can = new TGCanvas(FeederParVFrame1, 100, 100, kFixedSize);
+	  Fit_pars_Can = new TGCanvas(FeederParVFrame1, UIS(100), UIS(100), kFixedSize);
 	  FeederParVFrame1->AddFrame(Fit_pars_Can, new TGLayoutHints(kLHintsExpandY | kLHintsExpandX));
 	  Fit_pars_VFrame = new TGVerticalFrame(Fit_pars_Can->GetViewPort(), 0, 0);
 	  Fit_pars_Can->SetContainer(Fit_pars_VFrame);
 
-      FeederGFrame->AddFrame(FeederParVFrame1, new TGLayoutHints(kLHintsTop | kLHintsExpandX | kLHintsExpandY,2,2,2,2));
+      FeederGFrame->AddFrame(FeederParVFrame1, new TGLayoutHints(kLHintsTop | kLHintsExpandX | kLHintsExpandY,UIS(2),UIS(2),UIS(2),UIS(2)));
 
       FeederGFrame->SetLayoutManager(new TGVerticalLayout(FeederGFrame));
       
-   this->AddFrame(FeederGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX | kLHintsExpandY,2,2,2,2));
+   this->AddFrame(FeederGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX | kLHintsExpandY,UIS(2),UIS(2),UIS(2),UIS(2)));
     
   MapSubwindows();    
   Layout();
@@ -181,7 +182,7 @@ void SetFeedingFrame::SelectShape(Int_t shape){
 	Fit_pars_text.clear();
 	
 	// Fit pars section in scrollable VFrame
-	Fit_pars_Can = new TGCanvas(FeederParVFrame1, 100, 100, kFixedSize);
+	Fit_pars_Can = new TGCanvas(FeederParVFrame1, UIS(100), UIS(100), kFixedSize);
 	FeederParVFrame1->AddFrame(Fit_pars_Can, new TGLayoutHints(kLHintsExpandY | kLHintsExpandX));
 	Fit_pars_VFrame = new TGVerticalFrame(Fit_pars_Can->GetViewPort(), 0, 0);
 	Fit_pars_Can->SetContainer(Fit_pars_VFrame);
@@ -224,7 +225,7 @@ void SetFeedingFrame::SelectShape(Int_t shape){
 	  Fit_pars_text.clear();
 	    
 	  // Fit pars section in scrollable VFrame
-	  Fit_pars_Can = new TGCanvas(FeederParVFrame1, 100, 100, kFixedSize);
+	  Fit_pars_Can = new TGCanvas(FeederParVFrame1, UIS(100), UIS(100), kFixedSize);
 	  FeederParVFrame1->AddFrame(Fit_pars_Can, new TGLayoutHints(kLHintsExpandY | kLHintsExpandX));
 	  Fit_pars_VFrame = new TGVerticalFrame(Fit_pars_Can->GetViewPort(), 0, 0);
 	  Fit_pars_Can->SetContainer(Fit_pars_VFrame);
@@ -249,7 +250,7 @@ void SetFeedingFrame::SelectShape(Int_t shape){
 	    Fit_pars_text.clear();
 	    
 	    // Fit pars section in scrollable VFrame
-	    Fit_pars_Can = new TGCanvas(FeederParVFrame1, 100, 100, kFixedSize);
+	    Fit_pars_Can = new TGCanvas(FeederParVFrame1, UIS(100), UIS(100), kFixedSize);
 	    FeederParVFrame1->AddFrame(Fit_pars_Can, new TGLayoutHints(kLHintsExpandY | kLHintsExpandX));
 	    Fit_pars_VFrame = new TGVerticalFrame(Fit_pars_Can->GetViewPort(), 0, 0);
 	    Fit_pars_Can->SetContainer(Fit_pars_VFrame);
@@ -314,20 +315,20 @@ void SetFeedingFrame::SelectFeeder(Int_t feeder){
     Fit_pars_text.clear();
     
     // Fit pars section in scrollable VFrame
-    Fit_pars_Can = new TGCanvas(FeederParVFrame1, 100, 100, kFixedSize);
+    Fit_pars_Can = new TGCanvas(FeederParVFrame1, UIS(100), UIS(100), kFixedSize);
     FeederParVFrame1->AddFrame(Fit_pars_Can, new TGLayoutHints(kLHintsExpandY | kLHintsExpandX));
     Fit_pars_VFrame = new TGVerticalFrame(Fit_pars_Can->GetViewPort(), 0, 0);
     Fit_pars_Can->SetContainer(Fit_pars_VFrame);
       
     for(int i =0; i < fStruct->npars; i++){
       Fit_pars_hf.push_back(new TGHorizontalFrame(Fit_pars_VFrame));
-      Fit_pars_VFrame->AddFrame(Fit_pars_hf[i], new TGLayoutHints(kLHintsFillX|kLHintsExpandX|kLHintsTop,0,5,0,0));
+      Fit_pars_VFrame->AddFrame(Fit_pars_hf[i], new TGLayoutHints(kLHintsFillX|kLHintsExpandX|kLHintsTop,0,UIS(5),0,0));
       Fit_pars_text.push_back(new TGLabel(Fit_pars_hf[i], const_cast<char*>(((fStruct->parDesc)[i]).c_str())));
       Fit_pars_hf[i]->AddFrame(Fit_pars_text[i], new TGLayoutHints(kLHintsLeft|kLHintsCenterY, 0,0,0,0));
                                                             
       Fit_pars_val.push_back(new TGNumberEntryField(Fit_pars_hf[i], -1, fStruct->parlist.start[i] , TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber));
-      Fit_pars_hf[i]->AddFrame(Fit_pars_val[i], new TGLayoutHints(kLHintsRight|kLHintsCenterY,0,0,5,0));
-      Fit_pars_val[i]->Resize(60, 20);
+      Fit_pars_hf[i]->AddFrame(Fit_pars_val[i], new TGLayoutHints(kLHintsRight|kLHintsCenterY,0,0,UIS(5),0));
+      Fit_pars_val[i]->Resize(UIS(60), UIS(20));
       Fit_pars_val[i]->SetAlignment(kTextLeft);
     }  
     
@@ -487,7 +488,7 @@ void SetFeedingFrame::ToggleCheck(Int_t sel){
   Fit_pars_text.clear();
   
   // Fit pars section in scrollable VFrame
-  Fit_pars_Can = new TGCanvas(FeederParVFrame1, 100, 100, kFixedSize);
+  Fit_pars_Can = new TGCanvas(FeederParVFrame1, UIS(100), UIS(100), kFixedSize);
   FeederParVFrame1->AddFrame(Fit_pars_Can, new TGLayoutHints(kLHintsExpandY | kLHintsExpandX));
   Fit_pars_VFrame = new TGVerticalFrame(Fit_pars_Can->GetViewPort(), 0, 0);
   Fit_pars_Can->SetContainer(Fit_pars_VFrame);
@@ -515,14 +516,14 @@ void SetFeedingFrame::ToggleCheck(Int_t sel){
   
   for(unsigned int i=0; i<par_vals.size(); i++){  
       Fit_pars_hf.push_back(new TGHorizontalFrame(Fit_pars_VFrame));
-      Fit_pars_VFrame->AddFrame(Fit_pars_hf[i], new TGLayoutHints(kLHintsFillX|kLHintsExpandX|kLHintsTop,0,5,0,0));
+      Fit_pars_VFrame->AddFrame(Fit_pars_hf[i], new TGLayoutHints(kLHintsFillX|kLHintsExpandX|kLHintsTop,0,UIS(5),0,0));
                                     
         Fit_pars_text.push_back(new TGLabel(Fit_pars_hf[i], par_lbls[i]));
         Fit_pars_hf[i]->AddFrame(Fit_pars_text[i], new TGLayoutHints(kLHintsLeft|kLHintsCenterY, 0,0,0,0));
                                                             
         Fit_pars_val.push_back(new TGNumberEntryField(Fit_pars_hf[i], -1, par_vals[i] , TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive));
-        Fit_pars_hf[i]->AddFrame(Fit_pars_val[i], new TGLayoutHints(kLHintsRight|kLHintsCenterY,0,0,5,0));
-        Fit_pars_val[i]->Resize(60, 20);
+        Fit_pars_hf[i]->AddFrame(Fit_pars_val[i], new TGLayoutHints(kLHintsRight|kLHintsCenterY,0,0,UIS(5),0));
+        Fit_pars_val[i]->Resize(UIS(60), UIS(20));
         Fit_pars_val[i]->SetAlignment(kTextLeft);
    }
     

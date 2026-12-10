@@ -16,6 +16,7 @@
 #include "fitmanager3D.h"
 #include "readmatrix.h"
 #include "sessionhandler.h"
+#include "uiscale.h"
 #include "rootapp.h"
 #include "decayhandler.h"
 #include "TApplication.h"
@@ -98,6 +99,8 @@ void SessionHandler::StartGUISession(int argc, char** argv){
     if(argc > 1) argString = argv[1];
     
     //create TApplication object and my application
+    // zoom the GUI (fonts here, sizes via UIS()); factor from APCAD_SCALE, default 2
+    ApplyUIScaleToRootFonts();
     TApplication theApp("App", &argc, argv);
     rApp = new RootApp(gClient->GetRoot());
 	  

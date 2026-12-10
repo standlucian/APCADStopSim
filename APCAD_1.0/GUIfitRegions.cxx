@@ -7,6 +7,7 @@
 /// *****************************************************************
 
 #include "GUIfitRegions.h"
+#include "uiscale.h"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
@@ -22,8 +23,8 @@ FitRegionsFrame::FitRegionsFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont)
   cont->AddFrame(this, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillY | kLHintsFillX, 0,0,0,0));
   
   
-        FitRegions_embcanvas = new TRootEmbeddedCanvas("Data-Plot",this, 200,400); 
-        AddFrame(FitRegions_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,5));//slider
+        FitRegions_embcanvas = new TRootEmbeddedCanvas("Data-Plot",this, UIS(200),UIS(400)); 
+        AddFrame(FitRegions_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,UIS(5)));//slider
        
         Hslider = new TGDoubleHSlider(this, 190, kDoubleScaleNo, -1,
                                        kHorizontalFrame);
@@ -31,7 +32,7 @@ FitRegionsFrame::FitRegionsFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont)
                 Hslider->SetRange(0,fManager3D->GetEBins());
                 Hslider->SetPosition(0,fManager3D->GetEBins());
           
-        AddFrame(Hslider, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop,5,5,0,0));
+        AddFrame(Hslider, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop,UIS(5),UIS(5),0,0));
         
         FitRegions_canvas = FitRegions_embcanvas->GetCanvas();
         FitRegions_canvas->SetBorderMode(0);
@@ -55,13 +56,13 @@ FitRegionsFrame::FitRegionsFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont)
                  GoThetaBack_button->SetTextJustify(36);
                  GoThetaBack_button->SetMargins(0,0,0,0);
                  GoThetaBack_button->SetWrapLength(-1);
-                 GoThetaBack_button->Resize(15,22);
+                 GoThetaBack_button->Resize(UIS(15),UIS(22));
                  GoThetaBack_button->Connect("Clicked()","FitRegionsFrame",this,"FitRegionsSelectAngle(=-1)");
-                 FitRegions_AngleSelect_hf->AddFrame(GoThetaBack_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,0));
+                 FitRegions_AngleSelect_hf->AddFrame(GoThetaBack_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),0));
               
                  // combo box
                  FitRegions_AngleSelect_Combo = new TGComboBox(FitRegions_AngleSelect_hf,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-                 FitRegions_AngleSelect_Combo->Resize(120,22);
+                 FitRegions_AngleSelect_Combo->Resize(UIS(120),UIS(22));
                  for (int i = 0; i < fManager3D->GetThetaBins(); i++) {
                     char tmp[20];
                     sprintf(tmp, "%i) %.2f deg",i+1, fManager3D->GetTheta(i));
@@ -69,50 +70,50 @@ FitRegionsFrame::FitRegionsFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont)
                  }         
                  FitRegions_AngleSelect_Combo->Select(0);
                  FitRegions_AngleSelect_Combo->Connect("Selected(Int_t)", "FitRegionsFrame", this, "FitRegionsSelectAngle(Int_t)");
-                 FitRegions_AngleSelect_hf->AddFrame(FitRegions_AngleSelect_Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,4,4,1,0));
+                 FitRegions_AngleSelect_hf->AddFrame(FitRegions_AngleSelect_Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(4),UIS(4),UIS(1),0));
                  
                  // one angle forward button
                  GoThetaForward_button = new TGTextButton(FitRegions_AngleSelect_hf,">");
                  GoThetaForward_button->SetTextJustify(36);
                  GoThetaForward_button->SetMargins(0,0,0,0);
                  GoThetaForward_button->SetWrapLength(-1);
-                 GoThetaForward_button->Resize(15,22);
+                 GoThetaForward_button->Resize(UIS(15),UIS(22));
                  GoThetaForward_button->Connect("Clicked()","FitRegionsFrame",this,"FitRegionsSelectAngle(=-2)");
-                 FitRegions_AngleSelect_hf->AddFrame(GoThetaForward_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,1,0,1,0));
+                 FitRegions_AngleSelect_hf->AddFrame(GoThetaForward_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,UIS(1),0,UIS(1),0));
                                 
                  FitRegions_SetForAll_button = new TGTextButton(FitRegions_AngleSelect_hf,"Set for all angles");
                  FitRegions_SetForAll_button->SetTextJustify(36);
                  FitRegions_SetForAll_button->SetMargins(0,0,0,0);
                  FitRegions_SetForAll_button->SetWrapLength(-1);
-                 FitRegions_SetForAll_button->Resize(120,22);
+                 FitRegions_SetForAll_button->Resize(UIS(120),UIS(22));
                  FitRegions_SetForAll_button->Connect("Clicked()","FitRegionsFrame",this,"SetFitRegionsForAll()");
-                 FitRegions_AngleSelect_hf->AddFrame(FitRegions_SetForAll_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,5,2,2,0));
+                 FitRegions_AngleSelect_hf->AddFrame(FitRegions_SetForAll_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,UIS(5),UIS(2),UIS(2),0));
                  
                  FitRegions_AutoSet_button = new TGTextButton(FitRegions_AngleSelect_hf,"Auto");
                  FitRegions_AutoSet_button->SetTextJustify(36);
                  FitRegions_AutoSet_button->SetMargins(0,0,0,0);
                  FitRegions_AutoSet_button->SetWrapLength(-1);
-                 FitRegions_AutoSet_button->Resize(120,22);
+                 FitRegions_AutoSet_button->Resize(UIS(120),UIS(22));
                  FitRegions_AutoSet_button->Connect("Clicked()","FitRegionsFrame",this,"SetFitRegionsAuto()");
-                 FitRegions_AngleSelect_hf->AddFrame(FitRegions_AutoSet_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,5,2,2,0));
+                 FitRegions_AngleSelect_hf->AddFrame(FitRegions_AutoSet_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,UIS(5),UIS(2),UIS(2),0));
                       
                  FitRegions_ClearThis_button = new TGTextButton(FitRegions_AngleSelect_hf,"Clear");
                  FitRegions_ClearThis_button->SetTextJustify(36);
                  FitRegions_ClearThis_button->SetMargins(0,0,0,0);
                  FitRegions_ClearThis_button->SetWrapLength(-1);
-                 FitRegions_ClearThis_button->Resize(120,22);
+                 FitRegions_ClearThis_button->Resize(UIS(120),UIS(22));
                  FitRegions_ClearThis_button->Connect("Clicked()","FitRegionsFrame",this,"FitRegionsClear(=false)");
-                 FitRegions_AngleSelect_hf->AddFrame(FitRegions_ClearThis_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,5,2,2,0));
+                 FitRegions_AngleSelect_hf->AddFrame(FitRegions_ClearThis_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,UIS(5),UIS(2),UIS(2),0));
                       
                  FitRegions_ClearAll_button = new TGTextButton(FitRegions_AngleSelect_hf,"Clear All");
                  FitRegions_ClearAll_button->SetTextJustify(36);
                  FitRegions_ClearAll_button->SetMargins(0,0,0,0);
                  FitRegions_ClearAll_button->SetWrapLength(-1);
-                 FitRegions_ClearAll_button->Resize(120,22);
+                 FitRegions_ClearAll_button->Resize(UIS(120),UIS(22));
                  FitRegions_ClearAll_button->Connect("Clicked()","FitRegionsFrame",this,"FitRegionsClear(=true)");
-                 FitRegions_AngleSelect_hf->AddFrame(FitRegions_ClearAll_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,5,2,2,0));
+                 FitRegions_AngleSelect_hf->AddFrame(FitRegions_ClearAll_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,UIS(5),UIS(2),UIS(2),0));
         
-           AddFrame(FitRegions_AngleSelect_hf, new TGLayoutHints(kLHintsCenterX,2,2,2,5));
+           AddFrame(FitRegions_AngleSelect_hf, new TGLayoutHints(kLHintsCenterX,UIS(2),UIS(2),UIS(2),UIS(5)));
    
   MapSubwindows();    
   Layout();

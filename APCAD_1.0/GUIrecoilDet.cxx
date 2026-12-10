@@ -7,6 +7,7 @@
 /// *****************************************************************
 
 #include "GUIrecoilDet.h"
+#include "uiscale.h"
 
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -23,25 +24,25 @@ RecoilDetFrame::RecoilDetFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
   //    - two buttons on the right ("Apply" and "reset to current value")
   
   circ_recoil_gf = new TGGroupFrame(this, new TGString("Circular Recoil-Detector"));
-  this->AddFrame(circ_recoil_gf, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY, 0,0,10,0));
+  this->AddFrame(circ_recoil_gf, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY, 0,0,UIS(10),0));
 
-          circ_recoil_vf2 = new TGVerticalFrame(circ_recoil_gf, 295, 220, kFixedSize);
+          circ_recoil_vf2 = new TGVerticalFrame(circ_recoil_gf, UIS(295), UIS(220), kFixedSize);
           circ_recoil_gf->AddFrame(circ_recoil_vf2, new TGLayoutHints(kLHintsLeft |
                                         kLHintsExpandY | kLHintsFillY, 0,0,0,0));
           
                   circ_recoil_ThetaLabel = new TGLabel(circ_recoil_vf2, (char*) "Polar Angle: [deg]");
                   circ_recoil_ThetaLabel->SetTextJustify(kTextTop | kTextCenterX);
-                  circ_recoil_vf2->AddFrame(circ_recoil_ThetaLabel, new TGLayoutHints(kLHintsExpandX|kLHintsFillX,0,0,5,2));
+                  circ_recoil_vf2->AddFrame(circ_recoil_ThetaLabel, new TGLayoutHints(kLHintsExpandX|kLHintsFillX,0,0,UIS(5),UIS(2)));
                   
-                  circ_recoil_theta_hf = new TGHorizontalFrame(circ_recoil_vf2, 220, 20, kFixedSize);
-                  circ_recoil_vf2->AddFrame(circ_recoil_theta_hf, new TGLayoutHints(kLHintsCenterX| kLHintsExpandX | kLHintsTop, 3,0,3,0));
+                  circ_recoil_theta_hf = new TGHorizontalFrame(circ_recoil_vf2, UIS(220), UIS(20), kFixedSize);
+                  circ_recoil_vf2->AddFrame(circ_recoil_theta_hf, new TGLayoutHints(kLHintsCenterX| kLHintsExpandX | kLHintsTop, UIS(3),0,UIS(3),0));
                   
                           ThetaMinNumber = new TGNumberEntry(circ_recoil_theta_hf, 0, 0.005, -1,
                               TGNumberFormat::kNESRealThree,
                               TGNumberFormat::kNEAAnyNumber,
                               TGNumberFormat::kNELLimitMinMax,
                               0.,180.);
-                          ThetaMinNumber->Resize(100, 20);
+                          ThetaMinNumber->Resize(UIS(100), UIS(20));
                           circ_recoil_theta_hf->AddFrame(ThetaMinNumber, new TGLayoutHints(kLHintsExpandX|kLHintsFillX,0,0,0,0));
                           
                           circ_recoil_ThetaLabel2 = new TGLabel(circ_recoil_theta_hf, (char*) " <> ");
@@ -52,22 +53,22 @@ RecoilDetFrame::RecoilDetFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                               TGNumberFormat::kNEAAnyNumber,
                               TGNumberFormat::kNELLimitMinMax,
                               0.,180.);
-                          ThetaMaxNumber->Resize(100, 20);
+                          ThetaMaxNumber->Resize(UIS(100), UIS(20));
                           circ_recoil_theta_hf->AddFrame(ThetaMaxNumber, new TGLayoutHints(kLHintsExpandX|kLHintsFillX,0,0,0,0));
                   
                   circ_recoil_PhiLabel = new TGLabel(circ_recoil_vf2, (char*) "Azimuth Angle: [deg]");
                   circ_recoil_PhiLabel->SetTextJustify(kTextTop | kTextCenterX);
-                  circ_recoil_vf2->AddFrame(circ_recoil_PhiLabel, new TGLayoutHints(kLHintsExpandX|kLHintsFillX,0,0,5,2));
+                  circ_recoil_vf2->AddFrame(circ_recoil_PhiLabel, new TGLayoutHints(kLHintsExpandX|kLHintsFillX,0,0,UIS(5),UIS(2)));
                   
-                  circ_recoil_phi_hf = new TGHorizontalFrame(circ_recoil_vf2, 220, 20, kFixedSize);
-                  circ_recoil_vf2->AddFrame(circ_recoil_phi_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop , 3,0,0,0));
+                  circ_recoil_phi_hf = new TGHorizontalFrame(circ_recoil_vf2, UIS(220), UIS(20), kFixedSize);
+                  circ_recoil_vf2->AddFrame(circ_recoil_phi_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop , UIS(3),0,0,0));
                           
                           PhiMinNumber = new TGNumberEntry(circ_recoil_phi_hf, -180, 0.005, -1,
                               TGNumberFormat::kNESRealThree,
                               TGNumberFormat::kNEAAnyNumber,
                               TGNumberFormat::kNELLimitMinMax,
                               -180.,179.999);
-                          PhiMinNumber->Resize(115, 20);
+                          PhiMinNumber->Resize(UIS(115), UIS(20));
                           circ_recoil_phi_hf->AddFrame(PhiMinNumber, new TGLayoutHints(kLHintsExpandX|kLHintsFillX,0,0,0,0));
                           
                           circ_recoil_PhiLabel2 = new TGLabel(circ_recoil_phi_hf, (char*) " <> ");
@@ -78,65 +79,65 @@ RecoilDetFrame::RecoilDetFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                               TGNumberFormat::kNEAAnyNumber,
                               TGNumberFormat::kNELLimitMinMax,
                               -180.,179.999);
-                          PhiMaxNumber->Resize(115, 20);
+                          PhiMaxNumber->Resize(UIS(115), UIS(20));
                           circ_recoil_phi_hf->AddFrame(PhiMaxNumber, new TGLayoutHints(kLHintsExpandX|kLHintsFillX,0,0,0,0));
 			  
-                  circ_recoil_dist_hf = new TGHorizontalFrame(circ_recoil_vf2, 220, 20);
-                  circ_recoil_vf2->AddFrame(circ_recoil_dist_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop , 3,0,10,0));
+                  circ_recoil_dist_hf = new TGHorizontalFrame(circ_recoil_vf2, UIS(220), UIS(20));
+                  circ_recoil_vf2->AddFrame(circ_recoil_dist_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop , UIS(3),0,UIS(10),0));
                                                                              
                           circ_recoil_DistLabel = new TGLabel(circ_recoil_dist_hf,"Distance from target [mm]:");
 			  circ_recoil_DistLabel->SetTextJustify(36);
 			  circ_recoil_DistLabel->SetMargins(0,0,0,0);
 			  circ_recoil_DistLabel->SetWrapLength(-1);
-			  circ_recoil_dist_hf->AddFrame(circ_recoil_DistLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			  circ_recoil_dist_hf->AddFrame(circ_recoil_DistLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			  
 			  CircDistNumber = new TGNumberEntryField(circ_recoil_dist_hf, -1,0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-			  circ_recoil_dist_hf->AddFrame(CircDistNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
-			  CircDistNumber->Resize(60, 20);
+			  circ_recoil_dist_hf->AddFrame(CircDistNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+			  CircDistNumber->Resize(UIS(60), UIS(20));
 			  CircDistNumber->SetAlignment(kTextLeft);
 			  
 			  
-                  circ_recoil_pos_hf = new TGHorizontalFrame(circ_recoil_vf2, 220, 20);
-                  circ_recoil_vf2->AddFrame(circ_recoil_pos_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop , 3,0,10,10));
+                  circ_recoil_pos_hf = new TGHorizontalFrame(circ_recoil_vf2, UIS(220), UIS(20));
+                  circ_recoil_vf2->AddFrame(circ_recoil_pos_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop , UIS(3),0,UIS(10),UIS(10)));
                                                                              
                           circ_recoil_PosLabel = new TGLabel(circ_recoil_pos_hf,"Lateral position (x|y) [mm]:\n(w.r.t. the beam center)");
 			  circ_recoil_PosLabel->SetTextJustify(36);
 			  circ_recoil_PosLabel->SetMargins(0,0,0,0);
 			  circ_recoil_PosLabel->SetWrapLength(-1);
-			  circ_recoil_pos_hf->AddFrame(circ_recoil_PosLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			  circ_recoil_pos_hf->AddFrame(circ_recoil_PosLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			  
 			  CircPosNumberX = new TGNumberEntryField(circ_recoil_pos_hf, -1,0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
-			  circ_recoil_pos_hf->AddFrame(CircPosNumberX, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
-			  CircPosNumberX->Resize(40, 20);
+			  circ_recoil_pos_hf->AddFrame(CircPosNumberX, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+			  CircPosNumberX->Resize(UIS(40), UIS(20));
 			  CircPosNumberX->SetAlignment(kTextLeft);
 			  
 			  CircPosNumberY = new TGNumberEntryField(circ_recoil_pos_hf, -1,0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
-			  circ_recoil_pos_hf->AddFrame(CircPosNumberY, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
-			  CircPosNumberY->Resize(40, 20);
+			  circ_recoil_pos_hf->AddFrame(CircPosNumberY, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+			  CircPosNumberY->Resize(UIS(40), UIS(20));
 			  CircPosNumberY->SetAlignment(kTextLeft);
                           
-                  circ_recoil_action_hf = new TGHorizontalFrame(circ_recoil_vf2, 220, 30, kFixedSize);
+                  circ_recoil_action_hf = new TGHorizontalFrame(circ_recoil_vf2, UIS(220), UIS(30), kFixedSize);
                   circ_recoil_vf2->AddFrame(circ_recoil_action_hf);
                   
                           circ_recoil_apply_button = new TGTextButton(circ_recoil_action_hf, "Apply");
-                          circ_recoil_action_hf->AddFrame(circ_recoil_apply_button, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,3,0,8,0));
+                          circ_recoil_action_hf->AddFrame(circ_recoil_apply_button, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,UIS(3),0,UIS(8),0));
                           circ_recoil_apply_button->Connect("Clicked()","RecoilDetFrame",this,"ApplyPartCondVals(=1)");
-                          circ_recoil_apply_button->Resize(75, 20);
+                          circ_recoil_apply_button->Resize(UIS(75), UIS(20));
                           
                           circ_recoil_reset_button = new TGTextButton(circ_recoil_action_hf, "Clear");
-                          circ_recoil_action_hf->AddFrame(circ_recoil_reset_button, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,3,0,8,0));
+                          circ_recoil_action_hf->AddFrame(circ_recoil_reset_button, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,UIS(3),0,UIS(8),0));
                           circ_recoil_reset_button->Connect("Clicked()","RecoilDetFrame",this,"ClearForm()");
-                          circ_recoil_reset_button->Resize(75, 20);
+                          circ_recoil_reset_button->Resize(UIS(75), UIS(20));
 
    //Choose between condition for beam- or target-like ions
    // track beam- or target like ion
   choose_BeamTarget_gf = new TGGroupFrame(this,"Set condition for target- or beam-like ions?", kHorizontalFrame);
   choose_BeamTarget_gf->SetLayoutManager(new TGHorizontalLayout(choose_BeamTarget_gf));
-  choose_BeamTarget_gf->Resize(250,84);
-  this->AddFrame(choose_BeamTarget_gf, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+  choose_BeamTarget_gf->Resize(UIS(250),UIS(84));
+  this->AddFrame(choose_BeamTarget_gf, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
   
     TGHButtonGroup *trackBGroup = new TGHButtonGroup(choose_BeamTarget_gf);
-    choose_BeamTarget_gf->Resize(200,64);
+    choose_BeamTarget_gf->Resize(UIS(200),UIS(64));
     choose_BeamTarget_gf->AddFrame(trackBGroup, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,0,0));
 	
 	UseBeamLike = new TGRadioButton(trackBGroup,"detect beam-like ions     ");
@@ -148,7 +149,7 @@ RecoilDetFrame::RecoilDetFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
 	UseTargetLike = new TGRadioButton(trackBGroup,"detect target-like ions");
 	UseTargetLike->SetMargins(0,0,0,0);
 	UseTargetLike->SetWrapLength(-1);
-// 	trackBGroup->AddFrame(UseTargetLike, new TGLayoutHints(kLHintsLeft,10,0,0,0));
+// 	trackBGroup->AddFrame(UseTargetLike, new TGLayoutHints(kLHintsLeft,UIS(10),0,0,0));
 	
 	
 	
@@ -173,65 +174,65 @@ RecoilDetFrame::RecoilDetFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
    // "Rectangular Detector for target-like recoils" group frame
    rect_recoil_gf = new TGGroupFrame(this,"Rectangular Recoil-Detector");
    rect_recoil_gf->SetLayoutManager(new TGVerticalLayout(rect_recoil_gf));
-   rect_recoil_gf->Resize(555,424);
-   this->AddFrame(rect_recoil_gf, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+   rect_recoil_gf->Resize(UIS(555),UIS(424));
+   this->AddFrame(rect_recoil_gf, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
            
            rect_recoil_label = new TGLabel(rect_recoil_gf,"Give coordinates (in mm) of the detector's corners\n(In a plane specified below,\n w.r.t. the beam center at target position)");
            rect_recoil_label->SetTextJustify(36);
            rect_recoil_label->SetMargins(0,0,0,0);
            rect_recoil_label->SetWrapLength(-1);
-           rect_recoil_gf->AddFrame(rect_recoil_label, new TGLayoutHints(kLHintsLeft | kLHintsTop,5,5,2,2));
+           rect_recoil_gf->AddFrame(rect_recoil_label, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(5),UIS(5),UIS(2),UIS(2)));
         
            // First corner of detector
-           rect_recoil_hf1 = new TGHorizontalFrame(rect_recoil_gf,216,26,kHorizontalFrame);
-           rect_recoil_gf->AddFrame(rect_recoil_hf1, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+           rect_recoil_hf1 = new TGHorizontalFrame(rect_recoil_gf,UIS(216),UIS(26),kHorizontalFrame);
+           rect_recoil_gf->AddFrame(rect_recoil_hf1, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
                    
                    rect_recoil_x1_label = new TGLabel(rect_recoil_hf1,"X1");
                    rect_recoil_x1_label->SetTextJustify(36);
                    rect_recoil_x1_label->SetMargins(0,0,0,0);
                    rect_recoil_x1_label->SetWrapLength(-1);
-                   rect_recoil_hf1->AddFrame(rect_recoil_x1_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+                   rect_recoil_hf1->AddFrame(rect_recoil_x1_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
                    
                    rect_recoil_x1_number = new TGNumberEntryField(rect_recoil_hf1, -1,0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
-                   rect_recoil_hf1->AddFrame(rect_recoil_x1_number, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
-                   rect_recoil_x1_number->Resize(60, 20);
+                   rect_recoil_hf1->AddFrame(rect_recoil_x1_number, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+                   rect_recoil_x1_number->Resize(UIS(60), UIS(20));
                    rect_recoil_x1_number->SetAlignment(kTextLeft);
                    
                    rect_recoil_y1_label = new TGLabel(rect_recoil_hf1,"Y1");
                    rect_recoil_y1_label->SetTextJustify(36);
                    rect_recoil_y1_label->SetMargins(0,0,0,0);
                    rect_recoil_y1_label->SetWrapLength(-1);
-                   rect_recoil_hf1->AddFrame(rect_recoil_y1_label, new TGLayoutHints(kLHintsLeft| kLHintsCenterY,2,2,2,2));
+                   rect_recoil_hf1->AddFrame(rect_recoil_y1_label, new TGLayoutHints(kLHintsLeft| kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
                    
                    rect_recoil_y1_number = new TGNumberEntryField(rect_recoil_hf1, -1,0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
-                   rect_recoil_hf1->AddFrame(rect_recoil_y1_number, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
-                   rect_recoil_y1_number->Resize(60, 20);
+                   rect_recoil_hf1->AddFrame(rect_recoil_y1_number, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+                   rect_recoil_y1_number->Resize(UIS(60), UIS(20));
                    rect_recoil_y1_number->SetAlignment(kTextLeft);
         
            // Second Corner of detector
-           rect_recoil_hf2 = new TGHorizontalFrame(rect_recoil_gf,224,26,kHorizontalFrame);
-           rect_recoil_gf->AddFrame(rect_recoil_hf2, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,2,2,2,2));
+           rect_recoil_hf2 = new TGHorizontalFrame(rect_recoil_gf,UIS(224),UIS(26),kHorizontalFrame);
+           rect_recoil_gf->AddFrame(rect_recoil_hf2, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
            
                    rect_recoil_x2_label = new TGLabel(rect_recoil_hf2,"X2");
                    rect_recoil_x2_label->SetTextJustify(36);
                    rect_recoil_x2_label->SetMargins(0,0,0,0);
                    rect_recoil_x2_label->SetWrapLength(-1);
-                   rect_recoil_hf2->AddFrame(rect_recoil_x2_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+                   rect_recoil_hf2->AddFrame(rect_recoil_x2_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
                    
                    rect_recoil_x2_number = new TGNumberEntryField(rect_recoil_hf2, -1,0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
-                   rect_recoil_hf2->AddFrame(rect_recoil_x2_number, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
-                   rect_recoil_x2_number->Resize(60, 20);
+                   rect_recoil_hf2->AddFrame(rect_recoil_x2_number, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+                   rect_recoil_x2_number->Resize(UIS(60), UIS(20));
                    rect_recoil_x2_number->SetAlignment(kTextLeft);
                    
                    rect_recoil_y2_label = new TGLabel(rect_recoil_hf2,"Y2");
                    rect_recoil_y2_label->SetTextJustify(36);
                    rect_recoil_y2_label->SetMargins(0,0,0,0);
                    rect_recoil_y2_label->SetWrapLength(-1);
-                   rect_recoil_hf2->AddFrame(rect_recoil_y2_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+                   rect_recoil_hf2->AddFrame(rect_recoil_y2_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
                    
                    rect_recoil_y2_number = new TGNumberEntryField(rect_recoil_hf2, -1,0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
-                   rect_recoil_hf2->AddFrame(rect_recoil_y2_number, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
-                   rect_recoil_y2_number->Resize(60, 20);
+                   rect_recoil_hf2->AddFrame(rect_recoil_y2_number, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+                   rect_recoil_y2_number->Resize(UIS(60), UIS(20));
                    rect_recoil_y2_number->SetAlignment(kTextLeft);
         
            // Center Axis
@@ -241,100 +242,100 @@ RecoilDetFrame::RecoilDetFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
            rect_recoil_normal_label->SetWrapLength(-1);
            rect_recoil_gf->AddFrame(rect_recoil_normal_label, new TGLayoutHints(kLHintsNormal));
         
-           rect_recoil_hf3 = new TGHorizontalFrame(rect_recoil_gf,128,26,kHorizontalFrame);
-           rect_recoil_gf->AddFrame(rect_recoil_hf3, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+           rect_recoil_hf3 = new TGHorizontalFrame(rect_recoil_gf,UIS(128),UIS(26),kHorizontalFrame);
+           rect_recoil_gf->AddFrame(rect_recoil_hf3, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
                    
                    rect_recoil_normal_label2 = new TGLabel(rect_recoil_hf3,"(");
                    rect_recoil_normal_label2->SetTextJustify(36);
                    rect_recoil_normal_label2->SetMargins(0,0,0,0);
                    rect_recoil_normal_label2->SetWrapLength(-1);
-                   rect_recoil_hf3->AddFrame(rect_recoil_normal_label2, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+                   rect_recoil_hf3->AddFrame(rect_recoil_normal_label2, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
                    
                    rect_recoil_normal_theta_number = new TGNumberEntryField(rect_recoil_hf3, -1,0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
-                   rect_recoil_hf3->AddFrame(rect_recoil_normal_theta_number, new TGLayoutHints(kLHintsTop,2,2,2,2));
-                   rect_recoil_normal_theta_number->Resize(60, 20);
+                   rect_recoil_hf3->AddFrame(rect_recoil_normal_theta_number, new TGLayoutHints(kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+                   rect_recoil_normal_theta_number->Resize(UIS(60), UIS(20));
                    rect_recoil_normal_theta_number->SetAlignment(kTextLeft);
                    
                    rect_recoil_normal_label3 = new TGLabel(rect_recoil_hf3," , ");
                    rect_recoil_normal_label3->SetTextJustify(36);
                    rect_recoil_normal_label3->SetMargins(0,0,0,0);
                    rect_recoil_normal_label3->SetWrapLength(-1);
-                   rect_recoil_hf3->AddFrame(rect_recoil_normal_label3, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+                   rect_recoil_hf3->AddFrame(rect_recoil_normal_label3, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
                               
                    rect_recoil_normal_phi_number = new TGNumberEntryField(rect_recoil_hf3, -1,0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
-                   rect_recoil_hf3->AddFrame(rect_recoil_normal_phi_number, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-                   rect_recoil_normal_phi_number->Resize(60, 20);
+                   rect_recoil_hf3->AddFrame(rect_recoil_normal_phi_number, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+                   rect_recoil_normal_phi_number->Resize(UIS(60), UIS(20));
                    rect_recoil_normal_phi_number->SetAlignment(kTextLeft);
                 
                    rect_recoil_normal_label4 = new TGLabel(rect_recoil_hf3,")");
                    rect_recoil_normal_label4->SetTextJustify(36);
                    rect_recoil_normal_label4->SetMargins(0,0,0,0);
                    rect_recoil_normal_label4->SetWrapLength(-1);
-                   rect_recoil_hf3->AddFrame(rect_recoil_normal_label4, new TGLayoutHints(kLHintsRight | kLHintsTop,2,2,2,2));
+                   rect_recoil_hf3->AddFrame(rect_recoil_normal_label4, new TGLayoutHints(kLHintsRight | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
            
            // Rotation around center axis
-           rect_recoil_hf4 = new TGHorizontalFrame(rect_recoil_gf,323,26,kHorizontalFrame);
-           rect_recoil_gf->AddFrame(rect_recoil_hf4, new TGLayoutHints(kLHintsCenterX | kLHintsTop,5,5,2,2));
+           rect_recoil_hf4 = new TGHorizontalFrame(rect_recoil_gf,UIS(323),UIS(26),kHorizontalFrame);
+           rect_recoil_gf->AddFrame(rect_recoil_hf4, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(5),UIS(5),UIS(2),UIS(2)));
                    
                    rect_recoil_normal_label5 = new TGLabel(rect_recoil_hf4,"Rotation around normal vector");
                    rect_recoil_normal_label5->SetTextJustify(36);
                    rect_recoil_normal_label5->SetMargins(0,0,0,0);
                    rect_recoil_normal_label5->SetWrapLength(-1);
-                   rect_recoil_hf4->AddFrame(rect_recoil_normal_label5, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+                   rect_recoil_hf4->AddFrame(rect_recoil_normal_label5, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
                                       
                    rect_recoil_rot_number = new TGNumberEntryField(rect_recoil_hf4, -1,0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
-                   rect_recoil_hf4->AddFrame(rect_recoil_rot_number, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
-                   rect_recoil_rot_number->Resize(60, 20);
+                   rect_recoil_hf4->AddFrame(rect_recoil_rot_number, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+                   rect_recoil_rot_number->Resize(UIS(60), UIS(20));
                    rect_recoil_rot_number->SetAlignment(kTextLeft);
                    
                    rect_recoil_normal_label6 = new TGLabel(rect_recoil_hf4,"degree");
                    rect_recoil_normal_label6->SetTextJustify(36);
                    rect_recoil_normal_label6->SetMargins(0,0,0,0);
                    rect_recoil_normal_label6->SetWrapLength(-1);
-                   rect_recoil_hf4->AddFrame(rect_recoil_normal_label6, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+                   rect_recoil_hf4->AddFrame(rect_recoil_normal_label6, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
                            
                    
            // Distance from Target
-           rect_recoil_hf5 = new TGHorizontalFrame(rect_recoil_gf,219,28,kHorizontalFrame);
-           rect_recoil_gf->AddFrame(rect_recoil_hf5, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+           rect_recoil_hf5 = new TGHorizontalFrame(rect_recoil_gf,UIS(219),UIS(28),kHorizontalFrame);
+           rect_recoil_gf->AddFrame(rect_recoil_hf5, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
            
                    rect_recoil_dist_label = new TGLabel(rect_recoil_hf5,"Distance from Target Center");
                    rect_recoil_dist_label->SetTextJustify(36);
                    rect_recoil_dist_label->SetMargins(0,0,0,0);
                    rect_recoil_dist_label->SetWrapLength(-1);
-                   rect_recoil_hf5->AddFrame(rect_recoil_dist_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+                   rect_recoil_hf5->AddFrame(rect_recoil_dist_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
                    
                    rect_recoil_dist_number = new TGNumberEntryField(rect_recoil_hf5, -1,0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-                   rect_recoil_hf5->AddFrame(rect_recoil_dist_number, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
-                   rect_recoil_dist_number->Resize(60, 20);
+                   rect_recoil_hf5->AddFrame(rect_recoil_dist_number, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+                   rect_recoil_dist_number->Resize(UIS(60), UIS(20));
                    rect_recoil_dist_number->SetAlignment(kTextLeft);
                    
                    rect_recoil_dist_label2 = new TGLabel(rect_recoil_hf5,"mm");
                    rect_recoil_dist_label2->SetTextJustify(36);
                    rect_recoil_dist_label2->SetMargins(0,0,0,0);
                    rect_recoil_dist_label2->SetWrapLength(-1);
-                   rect_recoil_hf5->AddFrame(rect_recoil_dist_label2, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+                   rect_recoil_hf5->AddFrame(rect_recoil_dist_label2, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
         
            
            // buttons
-           rect_recoil_hf6 = new TGHorizontalFrame(rect_recoil_gf, 220, 30, kFixedSize);
-           rect_recoil_gf->AddFrame(rect_recoil_hf6, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,10,2));
+           rect_recoil_hf6 = new TGHorizontalFrame(rect_recoil_gf, UIS(220), UIS(30), kFixedSize);
+           rect_recoil_gf->AddFrame(rect_recoil_hf6, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(10),UIS(2)));
            
                    rect_recoil_apply_button = new TGTextButton(rect_recoil_hf6,"Apply");
                    rect_recoil_apply_button->SetTextJustify(36);
                    rect_recoil_apply_button->SetMargins(0,0,0,0);
                    rect_recoil_apply_button->SetWrapLength(-1);
-                   rect_recoil_apply_button->Resize(75,20);
+                   rect_recoil_apply_button->Resize(UIS(75),UIS(20));
                    rect_recoil_apply_button->Connect("Clicked()","RecoilDetFrame",this,"ApplyPartCondVals(=2)");
-                   rect_recoil_hf6->AddFrame(rect_recoil_apply_button, new TGLayoutHints(kLHintsTop |kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,2,2,2,2));
+                   rect_recoil_hf6->AddFrame(rect_recoil_apply_button, new TGLayoutHints(kLHintsTop |kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,UIS(2),UIS(2),UIS(2),UIS(2)));
                    
                    rect_recoil_clear_button = new TGTextButton(rect_recoil_hf6,"Clear");
                    rect_recoil_clear_button->SetTextJustify(36);
                    rect_recoil_clear_button->SetMargins(0,0,0,0);
                    rect_recoil_clear_button->SetWrapLength(-1);
-                   rect_recoil_clear_button->Resize(75,20);
+                   rect_recoil_clear_button->Resize(UIS(75),UIS(20));
                    rect_recoil_clear_button->Connect("Clicked()","RecoilDetFrame",this,"ClearForm()");
-                   rect_recoil_hf6->AddFrame(rect_recoil_clear_button, new TGLayoutHints(kLHintsTop | kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,2,2,2,2));
+                   rect_recoil_hf6->AddFrame(rect_recoil_clear_button, new TGLayoutHints(kLHintsTop | kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,UIS(2),UIS(2),UIS(2),UIS(2)));
          
 }
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....

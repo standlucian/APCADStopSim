@@ -7,6 +7,7 @@
 /// *****************************************************************
 
 #include "GUImanageRecoilDet.h"
+#include "uiscale.h"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
@@ -17,11 +18,11 @@ ManageRecoilDetFrame::ManageRecoilDetFrame(TGCompositeFrame* cont) : TGVerticalF
   cont->AddFrame(this, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillY | kLHintsFillX, 0,0,0,0));
   
 	  remove_recoil_label = new TGLabel(this,"Currently set Recoil Detectors");
-	  remove_recoil_label->SetTextFont(fClient->GetFont("-*-helvetica-*-*-*-*-12-*-*-*-*-*-*-*")->GetFontStruct());
+	  remove_recoil_label->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-*-*-*-*-12-*-*-*-*-*-*-*"))->GetFontStruct());
 	  remove_recoil_label->SetTextJustify(36);
 	  remove_recoil_label->SetMargins(0,0,0,0);
 	  remove_recoil_label->SetWrapLength(-1);
-	  this->AddFrame(remove_recoil_label, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,5,2));
+	  this->AddFrame(remove_recoil_label, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(5),UIS(2)));
 	
 	  // list box
 	  remove_recoil_listbox = new TGListBox(this);
@@ -35,50 +36,50 @@ ManageRecoilDetFrame::ManageRecoilDetFrame(TGCompositeFrame* cont) : TGVerticalF
 		
 		remove_recoil_listbox->AddEntry(tmp, k);
 	  }
-	  remove_recoil_listbox->Resize(480,160);
+	  remove_recoil_listbox->Resize(UIS(480),UIS(160));
 	  remove_recoil_listbox->Connect("Selected(Int_t)","ManageRecoilDetFrame",this,"DetSelect(Int_t)");
-	  this->AddFrame(remove_recoil_listbox, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsTop,2,2,2,2));
+	  this->AddFrame(remove_recoil_listbox, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 	
 	  // horizontal frame
-	  remove_recoil_hf = new TGHorizontalFrame(this,119,26,kHorizontalFrame);
-	  this->AddFrame(remove_recoil_hf, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+	  remove_recoil_hf = new TGHorizontalFrame(this,UIS(119),UIS(26),kHorizontalFrame);
+	  this->AddFrame(remove_recoil_hf, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 	  
 		    remove_recoil_remove_button = new TGTextButton(remove_recoil_hf,"Remove Detector");
 		    remove_recoil_remove_button->SetTextJustify(36);
 		    remove_recoil_remove_button->SetMargins(0,0,0,0);
 		    remove_recoil_remove_button->SetWrapLength(-1);
-		    remove_recoil_remove_button->Resize(53,22);
+		    remove_recoil_remove_button->Resize(UIS(53),UIS(22));
 		    remove_recoil_remove_button->Connect("Clicked()","ManageRecoilDetFrame",this,"DeleteRecoilCond()");
-		    remove_recoil_hf->AddFrame(remove_recoil_remove_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,5,2,2));
+		    remove_recoil_hf->AddFrame(remove_recoil_remove_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(5),UIS(2),UIS(2)));
 		    
 		    TGTextButton* assign_hitpat_button = new TGTextButton(remove_recoil_hf,"Assign Hit-Pattern");
 		    assign_hitpat_button->SetTextJustify(36);
 		    assign_hitpat_button->SetMargins(0,0,0,0);
 		    assign_hitpat_button->SetWrapLength(-1);
-		    assign_hitpat_button->Resize(53,28);
+		    assign_hitpat_button->Resize(UIS(53),UIS(28));
 		    assign_hitpat_button->Connect("Clicked()","ManageRecoilDetFrame",this,"AssignHitPat()");
-		    remove_recoil_hf->AddFrame(assign_hitpat_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,5,2,2));
+		    remove_recoil_hf->AddFrame(assign_hitpat_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(5),UIS(2),UIS(2)));
 		    
 		    TGTextButton* remove_hitpat_button = new TGTextButton(remove_recoil_hf,"Remove Hit-Pattern");
 		    remove_hitpat_button->SetTextJustify(36);
 		    remove_hitpat_button->SetMargins(0,0,0,0);
 		    remove_hitpat_button->SetWrapLength(-1);
-		    remove_hitpat_button->Resize(53,28);
+		    remove_hitpat_button->Resize(UIS(53),UIS(28));
 		    remove_hitpat_button->Connect("Clicked()","ManageRecoilDetFrame",this,"RemoveHitPat()");
-		    remove_recoil_hf->AddFrame(remove_hitpat_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,5,2,2));
+		    remove_recoil_hf->AddFrame(remove_hitpat_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(5),UIS(2),UIS(2)));
 		    
 	  InfoLabel = new TGLabel(this,"No detector selected");
-	  InfoLabel->SetTextFont(fClient->GetFont("-*-helvetica-*-*-*-*-12-*-*-*-*-*-*-*")->GetFontStruct());
+	  InfoLabel->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-*-*-*-*-12-*-*-*-*-*-*-*"))->GetFontStruct());
 	  InfoLabel->SetTextJustify(36);
 	  InfoLabel->SetMargins(0,0,0,0);
 	  InfoLabel->SetWrapLength(-1);
-	  this->AddFrame(InfoLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop,10,2,10,2));
+	  this->AddFrame(InfoLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(10),UIS(2),UIS(10),UIS(2)));
 	  
 	  InfoLabel2 = new TGLabel(this,"");
 	  InfoLabel2->SetTextJustify(36);
 	  InfoLabel2->SetMargins(0,0,0,0);
 	  InfoLabel2->SetWrapLength(-1);
-	  this->AddFrame(InfoLabel2, new TGLayoutHints(kLHintsLeft | kLHintsTop,10,2,2,2));
+	  this->AddFrame(InfoLabel2, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(10),UIS(2),UIS(2),UIS(2)));
 	  
 	  //hit-pattern plot
 	  gStyle = new TStyle();
@@ -96,7 +97,7 @@ ManageRecoilDetFrame::ManageRecoilDetFrame(TGCompositeFrame* cont) : TGVerticalF
 	  TColor::CreateGradientColorTable(NRGBs, stops, red, green, blue, NCont);
 	  gStyle->SetNumberContours(NCont);
 
-	  Plot_HitPat_embcanvas = new TRootEmbeddedCanvas("HitPattern",this, 200,300); 
+	  Plot_HitPat_embcanvas = new TRootEmbeddedCanvas("HitPattern",this, UIS(200),UIS(300)); 
 	  AddFrame(Plot_HitPat_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsBottom,0,0,0,0));
     
 	      Plot_HitPat_canvas = Plot_HitPat_embcanvas->GetCanvas();
@@ -386,26 +387,26 @@ void ManageRecoilDetFrame::InitFriends(){
 ///......oooOO0OOooo.ASCII definition Window class.oooOO0OOooo..........oooOO0OOooo....
 ///......oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo....
 
-HitPatDefWindow::HitPatDefWindow(const TGWindow *p, const TGWindow *main, Int_t* C1, Int_t* C2, Int_t* UW, bool circular) : TGTransientFrame(p,main,400,230, kFixedSize){
+HitPatDefWindow::HitPatDefWindow(const TGWindow *p, const TGWindow *main, Int_t* C1, Int_t* C2, Int_t* UW, bool circular) : TGTransientFrame(p,main,UIS(400),UIS(230), kFixedSize){
    
    C1choice=C1;
    C2choice=C2;
    UseWhich=UW;
           
          TGVerticalFrame* HitPatDef_vf = new TGVerticalFrame(this);
-         AddFrame(HitPatDef_vf, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,5,5,5,5));
+         AddFrame(HitPatDef_vf, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,UIS(5),UIS(5),UIS(5),UIS(5)));
 	 
 		TGLabel* InfoLabel = new TGLabel(HitPatDef_vf, "Please define the axes of the selected HitPattern.\nBoth cartesian and cylindrical coordinates assume that the detector\nis oriented parallel to the x-y planeand the z-axis punches\nthrough the geometric center of the detector");
 		HitPatDef_vf->AddFrame(InfoLabel, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,0,0));
 		 
 		TGHorizontalFrame* HitPatDef_hf2 = new TGHorizontalFrame(HitPatDef_vf);
-		HitPatDef_vf->AddFrame(HitPatDef_hf2, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+		HitPatDef_vf->AddFrame(HitPatDef_hf2, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 						
 			TGLabel* HitPatDef_TextLabel2 = new TGLabel(HitPatDef_hf2, "X-Axis contains: ");
 		        HitPatDef_hf2->AddFrame(HitPatDef_TextLabel2, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,0,0));
 				
 			C1Combo = new TGComboBox(HitPatDef_hf2,-1);
-			  C1Combo->Resize(80,22);
+			  C1Combo->Resize(UIS(80),UIS(22));
 			  C1Combo->AddEntry(" --- ", 0);
 			  if(circular){
 			    C1Combo->AddEntry("Phi", 3);
@@ -416,17 +417,17 @@ HitPatDefWindow::HitPatDefWindow(const TGWindow *p, const TGWindow *main, Int_t*
 			  }
 			  if(*C1>=0 && *C1<=4) C1Combo->Select(*C1);
 			  else C1Combo->Select(0);
-			HitPatDef_hf2->AddFrame(C1Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,5,0));
+			HitPatDef_hf2->AddFrame(C1Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,UIS(5),0));
 				           
 			
 		TGHorizontalFrame* HitPatDef_hf3 = new TGHorizontalFrame(HitPatDef_vf);
-		HitPatDef_vf->AddFrame(HitPatDef_hf3, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+		HitPatDef_vf->AddFrame(HitPatDef_hf3, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 						
 			TGLabel* HitPatDef_TextLabel3 = new TGLabel(HitPatDef_hf3, "Y-Axis contains: ");
 		        HitPatDef_hf3->AddFrame(HitPatDef_TextLabel3, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,0,0));
 				
 			C2Combo = new TGComboBox(HitPatDef_hf3,-1);
-			  C2Combo->Resize(80,22);
+			  C2Combo->Resize(UIS(80),UIS(22));
 			  C2Combo->AddEntry(" --- ", 0);
 			  if(circular){
 			    C2Combo->AddEntry("Phi", 3);
@@ -437,10 +438,10 @@ HitPatDefWindow::HitPatDefWindow(const TGWindow *p, const TGWindow *main, Int_t*
 			  }
 			  if(*C2>=0 && *C2<=4) C2Combo->Select(*C2);
 			  else C2Combo->Select(0);
-			HitPatDef_hf3->AddFrame(C2Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,5,0));
+			HitPatDef_hf3->AddFrame(C2Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,UIS(5),0));
 			
 		TGHorizontalFrame* HitPatDef_hf4 = new TGHorizontalFrame(HitPatDef_vf);
-		HitPatDef_vf->AddFrame(HitPatDef_hf4, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+		HitPatDef_vf->AddFrame(HitPatDef_hf4, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 		
 			char txt[256];
 			if(circular) sprintf(txt, "Use theta and phi  ");
@@ -453,7 +454,7 @@ HitPatDefWindow::HitPatDefWindow(const TGWindow *p, const TGWindow *main, Int_t*
 			  ApplyToWhichButton1->SetState(kButtonUp);
 			}
 			ApplyToWhichButton1->Connect("Clicked()","HitPatDefWindow",this,"ToggleUseWhich(=1)");
-			HitPatDef_hf4->AddFrame(ApplyToWhichButton1, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,5,0));
+			HitPatDef_hf4->AddFrame(ApplyToWhichButton1, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,UIS(5),0));
 
 			if(circular) sprintf(txt, "Use phi only  ");
 			else sprintf(txt, "Use x only  ");
@@ -464,7 +465,7 @@ HitPatDefWindow::HitPatDefWindow(const TGWindow *p, const TGWindow *main, Int_t*
 			  ApplyToWhichButton2->SetState(kButtonUp);
 			}
 			ApplyToWhichButton2->Connect("Clicked()","HitPatDefWindow",this,"ToggleUseWhich(=2)");
-			HitPatDef_hf4->AddFrame(ApplyToWhichButton2, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,5,0));       
+			HitPatDef_hf4->AddFrame(ApplyToWhichButton2, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,UIS(5),0));       
 
 			if(circular) sprintf(txt, "Use theta only");
 			else sprintf(txt, "Use y only");
@@ -475,20 +476,20 @@ HitPatDefWindow::HitPatDefWindow(const TGWindow *p, const TGWindow *main, Int_t*
 			  ApplyToWhichButton3->SetState(kButtonUp);
 			}
 			ApplyToWhichButton3->Connect("Clicked()","HitPatDefWindow",this,"ToggleUseWhich(=3)");
-			HitPatDef_hf4->AddFrame(ApplyToWhichButton3, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,5,0));        
+			HitPatDef_hf4->AddFrame(ApplyToWhichButton3, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,UIS(5),0));        
 		        
-		TGHorizontalFrame* HitPatDef_hf6 = new TGHorizontalFrame(HitPatDef_vf, 180, 20, kFixedWidth);
-		HitPatDef_vf->AddFrame(HitPatDef_hf6, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+		TGHorizontalFrame* HitPatDef_hf6 = new TGHorizontalFrame(HitPatDef_vf, UIS(180), UIS(20), kFixedWidth);
+		HitPatDef_vf->AddFrame(HitPatDef_hf6, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 				        
 		        TGTextButton* HitPatDef_apply = new TGTextButton(HitPatDef_hf6, "OK");
-		        HitPatDef_hf6->AddFrame(HitPatDef_apply, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,3,3,5,5));
+		        HitPatDef_hf6->AddFrame(HitPatDef_apply, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,UIS(3),UIS(3),UIS(5),UIS(5)));
 		        HitPatDef_apply->Connect("Clicked()","HitPatDefWindow",this, "ReadCombos()");
-		        HitPatDef_apply->Resize(200, HitPatDef_apply->GetDefaultHeight());
+		        HitPatDef_apply->Resize(UIS(200), HitPatDef_apply->GetDefaultHeight());
 		        
 		        TGTextButton* HitPatDef_cancel = new TGTextButton(HitPatDef_hf6, "Cancel");
-		        HitPatDef_hf6->AddFrame(HitPatDef_cancel, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,3,3,5,5));
+		        HitPatDef_hf6->AddFrame(HitPatDef_cancel, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,UIS(3),UIS(3),UIS(5),UIS(5)));
 		        HitPatDef_cancel->Connect("Clicked()","HitPatDefWindow",this,"Cancel()");
-		        HitPatDef_cancel->Resize(200, HitPatDef_cancel->GetDefaultHeight());
+		        HitPatDef_cancel->Resize(UIS(200), HitPatDef_cancel->GetDefaultHeight());
 			
      // Resize(HitPatDef_TextLabel->GetWidth()+50, HitPatDef_TextLabel->GetHeight()+60);
       

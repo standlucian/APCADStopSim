@@ -7,6 +7,7 @@
 /// *****************************************************************
 
 #include "GUIexcludeAngles.h"
+#include "uiscale.h"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
@@ -17,19 +18,19 @@ ExcludeAnglesFrame::ExcludeAnglesFrame(TGCompositeFrame* cont) : TGVerticalFrame
   cont->AddFrame(this, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillY | kLHintsFillX, 0,0,0,0));
   
         // horizontal frame
-        exclude_hf = new TGHorizontalFrame(this,260,26,kHorizontalFrame);
-        AddFrame(exclude_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandY | kLHintsFillY | kLHintsExpandX | kLHintsFillX,25,25,25,2));
+        exclude_hf = new TGHorizontalFrame(this,UIS(260),UIS(26),kHorizontalFrame);
+        AddFrame(exclude_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandY | kLHintsFillY | kLHintsExpandX | kLHintsFillX,UIS(25),UIS(25),UIS(25),UIS(2)));
 
 	TGGroupFrame *active_gf = new TGGroupFrame(exclude_hf,"Active Bins");
 
 	    // list box
 	    active_list = new TGListBox(active_gf);
 	    active_list->Connect("Selected(Int_t)", "ExcludeAnglesFrame", this, "SetState(Int_t)");
-	    active_gf->AddFrame(active_list, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY | kLHintsFillY,0,0,2,2));
+	    active_gf->AddFrame(active_list, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY | kLHintsFillY,0,0,UIS(2),UIS(2)));
 
 	    active_gf->SetLayoutManager(new TGVerticalLayout(active_gf));
-// 	    active_gf->Resize(250,500);
-	    exclude_hf->AddFrame(active_gf, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY | kLHintsFillY,2,2,2,2));
+// 	    active_gf->Resize(UIS(250),UIS(500));
+	    exclude_hf->AddFrame(active_gf, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY | kLHintsFillY,UIS(2),UIS(2),UIS(2),UIS(2)));
 
 	// "fGroupFrame741" group frame
 	TGGroupFrame *inactive_gf = new TGGroupFrame(exclude_hf,"Inactive Bins");
@@ -37,31 +38,31 @@ ExcludeAnglesFrame::ExcludeAnglesFrame(TGCompositeFrame* cont) : TGVerticalFrame
 	    // list box
 	    inactive_list = new TGListBox(inactive_gf);
 	    inactive_list->Connect("Selected(Int_t)", "ExcludeAnglesFrame", this, "SetState(Int_t)");
-	    inactive_gf->AddFrame(inactive_list, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY | kLHintsFillY,0,0,2,2));
+	    inactive_gf->AddFrame(inactive_list, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY | kLHintsFillY,0,0,UIS(2),UIS(2)));
 
 	    inactive_gf->SetLayoutManager(new TGVerticalLayout(inactive_gf));
-// 	    inactive_gf->Resize(250,500);
-	    exclude_hf->AddFrame(inactive_gf, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY | kLHintsFillY,2,2,2,2));
+// 	    inactive_gf->Resize(UIS(250),UIS(500));
+	    exclude_hf->AddFrame(inactive_gf, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY | kLHintsFillY,UIS(2),UIS(2),UIS(2),UIS(2)));
 	
         // horizontal frame
-         ExclAng_ActOnAll_hf = new TGHorizontalFrame(this,260,26,kHorizontalFrame|kFixedWidth);
-         AddFrame(ExclAng_ActOnAll_hf, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,35,35));
+         ExclAng_ActOnAll_hf = new TGHorizontalFrame(this,UIS(260),UIS(26),kHorizontalFrame|kFixedWidth);
+         AddFrame(ExclAng_ActOnAll_hf, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(35),UIS(35)));
          
                    includeAll_button = new TGTextButton(ExclAng_ActOnAll_hf,"Include All");
                    includeAll_button->SetTextJustify(36);
                    includeAll_button->SetMargins(0,0,0,0);
                    includeAll_button->SetWrapLength(-1);
-                   includeAll_button->Resize(53,22);
+                   includeAll_button->Resize(UIS(53),UIS(22));
                    includeAll_button->Connect("Clicked()","ExcludeAnglesFrame",this,"InclAll()");
-                   ExclAng_ActOnAll_hf->AddFrame(includeAll_button, new TGLayoutHints(kLHintsExpandX | kLHintsFillX  | kLHintsTop,2,5,2,2));
+                   ExclAng_ActOnAll_hf->AddFrame(includeAll_button, new TGLayoutHints(kLHintsExpandX | kLHintsFillX  | kLHintsTop,UIS(2),UIS(5),UIS(2),UIS(2)));
                    
                    excludeAll_button = new TGTextButton(ExclAng_ActOnAll_hf,"Exclude All");
                    excludeAll_button->SetTextJustify(36);
                    excludeAll_button->SetMargins(0,0,0,0);
                    excludeAll_button->SetWrapLength(-1);
-                   excludeAll_button->Resize(52,22);
+                   excludeAll_button->Resize(UIS(52),UIS(22));
                    excludeAll_button->Connect("Clicked()","ExcludeAnglesFrame",this,"ExclAll()");
-                   ExclAng_ActOnAll_hf->AddFrame(excludeAll_button, new TGLayoutHints(kLHintsExpandX | kLHintsFillX  | kLHintsTop,5,2,2,2));
+                   ExclAng_ActOnAll_hf->AddFrame(excludeAll_button, new TGLayoutHints(kLHintsExpandX | kLHintsFillX  | kLHintsTop,UIS(5),UIS(2),UIS(2),UIS(2)));
 
 	  Update();
 }

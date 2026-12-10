@@ -7,6 +7,7 @@
 /// *****************************************************************
 
 #include "GUIfitFrame.h"
+#include "uiscale.h"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
@@ -63,79 +64,79 @@ FitFrame::FitFrame(const TGWindow* p, TGCompositeFrame* cont) : TGVerticalFrame(
   
         Set_pars_gf = new TGGroupFrame(this, new TGString("Use Parameters"));
 	Set_pars_gf->SetCleanup(kDeepCleanup);
-        AddFrame(Set_pars_gf, new TGLayoutHints(kLHintsLeft| kLHintsFillX | kLHintsExpandX| kLHintsTop,5,5,4,5));
+        AddFrame(Set_pars_gf, new TGLayoutHints(kLHintsLeft| kLHintsFillX | kLHintsExpandX| kLHintsTop,UIS(5),UIS(5),UIS(4),UIS(5)));
         
-                Fit_button_frame1 = new TGHorizontalFrame(Set_pars_gf, 120, 150);
+                Fit_button_frame1 = new TGHorizontalFrame(Set_pars_gf, UIS(120), UIS(150));
 		Fit_button_frame1->SetCleanup(kDeepCleanup);
                 Set_pars_gf->AddFrame(Fit_button_frame1, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsTop,0,0,0,0));
                         
                         Fit_button_apply = new TGTextButton(Fit_button_frame1, "Apply");
-                        Fit_button_frame1->AddFrame(Fit_button_apply, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop,0,0,5,0));
-                        Fit_button_apply->Resize(150, 25);
+                        Fit_button_frame1->AddFrame(Fit_button_apply, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop,0,0,UIS(5),0));
+                        Fit_button_apply->Resize(UIS(150), UIS(25));
 			                        
                         Fit_button_reset = new TGTextButton(Fit_button_frame1, "Reset");
-                        Fit_button_frame1->AddFrame(Fit_button_reset, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop,0,0,5,0));
-                        Fit_button_reset->Resize(150, 25);
+                        Fit_button_frame1->AddFrame(Fit_button_reset, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop,0,0,UIS(5),0));
+                        Fit_button_reset->Resize(UIS(150), UIS(25));
                         
         Fit_opt_gf = new TGGroupFrame(this, new TGString("Fit Procedure Options"));
         Fit_opt_gf->SetCleanup(kDeepCleanup);
-        AddFrame(Fit_opt_gf, new TGLayoutHints(kLHintsLeft| kLHintsFillX | kLHintsExpandX| kLHintsTop,5,5,0,0));
+        AddFrame(Fit_opt_gf, new TGLayoutHints(kLHintsLeft| kLHintsFillX | kLHintsExpandX| kLHintsTop,UIS(5),UIS(5),0,0));
 		
-                Fit_button_frame2 = new TGHorizontalFrame(Fit_opt_gf, 140, 150);
+                Fit_button_frame2 = new TGHorizontalFrame(Fit_opt_gf, UIS(140), UIS(150));
 		Fit_button_frame2->SetCleanup(kDeepCleanup);
                 Fit_opt_gf->AddFrame(Fit_button_frame2, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsTop,0,0,0,0));
                 
                         Fit_stepmax = new TGLabel(Fit_button_frame2,(char*) "MaxStep=");
                         Fit_stepmax->SetTextJustify(kTextTop | kTextLeft);
-                        Fit_button_frame2->AddFrame(Fit_stepmax, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,5,0));
+                        Fit_button_frame2->AddFrame(Fit_stepmax, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,UIS(5),0));
                         
                         Fit_stepmax_number  = new TGNumberEntry(Fit_button_frame2, fit_stepmax, 1, -1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAPositive);
-                        Fit_button_frame2->AddFrame(Fit_stepmax_number , new TGLayoutHints(kLHintsTop|kLHintsLeft,0,3,5,0));
-                        Fit_stepmax_number->Resize(60, 20);
+                        Fit_button_frame2->AddFrame(Fit_stepmax_number , new TGLayoutHints(kLHintsTop|kLHintsLeft,0,UIS(3),UIS(5),0));
+                        Fit_stepmax_number->Resize(UIS(60), UIS(20));
                         Fit_stepmax_number->Connect("ValueSet(Long_t)", "FitFrame", this, "GetFitStepMax()");
                         
                         Fit_button_seek = new TGTextButton(Fit_button_frame2, "SEEK");
-                        Fit_button_frame2->AddFrame(Fit_button_seek, new TGLayoutHints(kLHintsLeft |kLHintsExpandX|kLHintsFillX|kLHintsTop,10,0,5,0));
-                        Fit_button_seek->Resize(250, 25);
+                        Fit_button_frame2->AddFrame(Fit_button_seek, new TGLayoutHints(kLHintsLeft |kLHintsExpandX|kLHintsFillX|kLHintsTop,UIS(10),0,UIS(5),0));
+                        Fit_button_seek->Resize(UIS(250), UIS(25));
                         Fit_button_seek->Connect("Clicked()","FitFrame",this,"PerformFit(=1)");
                         
                         Fit_button_simplex = new TGTextButton(Fit_button_frame2, "SIMPLEX");
-                        Fit_button_frame2->AddFrame(Fit_button_simplex, new TGLayoutHints(kLHintsLeft |kLHintsExpandX|kLHintsFillX|kLHintsTop,0,0,5,0));
-                        Fit_button_simplex->Resize(250, 25);
+                        Fit_button_frame2->AddFrame(Fit_button_simplex, new TGLayoutHints(kLHintsLeft |kLHintsExpandX|kLHintsFillX|kLHintsTop,0,0,UIS(5),0));
+                        Fit_button_simplex->Resize(UIS(250), UIS(25));
                         Fit_button_simplex->Connect("Clicked()","FitFrame",this,"PerformFit(=2)");
                         
                         Fit_button_migrad = new TGTextButton(Fit_button_frame2, "MIGRAD");
-                        Fit_button_frame2->AddFrame(Fit_button_migrad, new TGLayoutHints(kLHintsLeft |kLHintsExpandX|kLHintsFillX|kLHintsTop,0,0,5,0));
-                        Fit_button_migrad->Resize(250, 25);
+                        Fit_button_frame2->AddFrame(Fit_button_migrad, new TGLayoutHints(kLHintsLeft |kLHintsExpandX|kLHintsFillX|kLHintsTop,0,0,UIS(5),0));
+                        Fit_button_migrad->Resize(UIS(250), UIS(25));
                         Fit_button_migrad->Connect("Clicked()","FitFrame",this,"PerformFit(=3)");
 			                        
                         Fit_button_minos = new TGTextButton(Fit_button_frame2, "MINOS");
-                        Fit_button_frame2->AddFrame(Fit_button_minos, new TGLayoutHints(kLHintsLeft |kLHintsExpandX|kLHintsFillX|kLHintsTop,10,0,5,0));
-                        Fit_button_minos->Resize(50, 25);
+                        Fit_button_frame2->AddFrame(Fit_button_minos, new TGLayoutHints(kLHintsLeft |kLHintsExpandX|kLHintsFillX|kLHintsTop,UIS(10),0,UIS(5),0));
+                        Fit_button_minos->Resize(UIS(50), UIS(25));
                         Fit_button_minos->Connect("Clicked()","FitFrame",this,"PerformFit(=4)");                        
                         
 			TGLabel* MinosParLabel = new TGLabel(Fit_button_frame2,(char*) "for Par. #");
 			MinosParLabel->SetTextJustify(kTextCenterY | kTextCenterX);
-			Fit_button_frame2->AddFrame(MinosParLabel, new TGLayoutHints(kLHintsLeft |kLHintsTop,3,3,8,0));
+			Fit_button_frame2->AddFrame(MinosParLabel, new TGLayoutHints(kLHintsLeft |kLHintsTop,UIS(3),UIS(3),UIS(8),0));
 		
 			MinosParCombo = new TGComboBox(Fit_button_frame2,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-			MinosParCombo->Resize(49,22);
+			MinosParCombo->Resize(UIS(49),UIS(22));
 			char numchar[5];
 			for (int i = 1; i <= fManager3D->GetNPars(); i++) {
 			  sprintf(numchar, "%i", i);
 			  MinosParCombo->AddEntry(numchar, i);
 			}
-			Fit_button_frame2->AddFrame(MinosParCombo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,5,0));
+			Fit_button_frame2->AddFrame(MinosParCombo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,UIS(5),0));
 			int nParTau = fManager3D->GetNParsAlignment() + fManager3D->GetNParsDet() + fManager3D->GetNParsBG() + 3;
 			MinosParCombo->Select(nParTau);
         
-        Fit_LogLikeli_hf = new TGHorizontalFrame(this, 500, 25, kFixedHeight);
+        Fit_LogLikeli_hf = new TGHorizontalFrame(this, UIS(500), UIS(25), kFixedHeight);
 	Fit_LogLikeli_hf->SetCleanup(kDeepCleanup);
-        AddFrame(Fit_LogLikeli_hf, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop|kLHintsFillY,15,5,0,0));
+        AddFrame(Fit_LogLikeli_hf, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop|kLHintsFillY,UIS(15),UIS(5),0,0));
                 
                 Fit_LogLikeli_label = new TGLabel(Fit_LogLikeli_hf,(char*) "ChiSq=");
                 Fit_LogLikeli_label->SetTextJustify(kTextTop | kTextCenterX);
-                Fit_LogLikeli_label->SetTextFont(fClient->GetFont("-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*")->GetFontStruct());
+                Fit_LogLikeli_label->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*"))->GetFontStruct());
                 Fit_LogLikeli_hf->AddFrame(Fit_LogLikeli_label, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,0,0));
                 
 		Int_t ndf=fManager3D->GetNFitBins() - fManager3D->CountNFreePars();
@@ -143,16 +144,16 @@ FitFrame::FitFrame(const TGWindow* p, TGCompositeFrame* cont) : TGVerticalFrame(
                 
                 Fit_LogLikeli_val = new TGLabel(Fit_LogLikeli_hf,const_cast<char*>((stringify(int(fcn*1000)/1000.)+string(", ChiSq/ndf=") + stringify(int(fcn/ndf*1000)/1000.)).c_str()));
                 Fit_LogLikeli_val->SetTextJustify(kTextTop | kTextCenterX);
-                Fit_LogLikeli_val->SetTextFont(fClient->GetFont("-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*")->GetFontStruct());
-                Fit_LogLikeli_hf->AddFrame(Fit_LogLikeli_val, new TGLayoutHints(kLHintsLeft | kLHintsTop,5,0,0,0));
+                Fit_LogLikeli_val->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*"))->GetFontStruct());
+                Fit_LogLikeli_hf->AddFrame(Fit_LogLikeli_val, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(5),0,0,0));
                 
                 Fit_PlotButton = new TGTextButton(Fit_LogLikeli_hf, "Plot Window", kFixedSize);
                 Fit_LogLikeli_hf->AddFrame(Fit_PlotButton, new TGLayoutHints(kLHintsCenterY | kLHintsRight,0,0,0,0));
-                Fit_PlotButton->Resize(150, 25);
+                Fit_PlotButton->Resize(UIS(150), UIS(25));
                 Fit_PlotButton->Connect("Clicked()","FitFrame",this,"TogglePlot(=true)");
              
         Fit_pars_gf = new TGGroupFrame(this, new TGString("Fit Parameters"));
-	AddFrame(Fit_pars_gf, new TGLayoutHints(kLHintsExpandX|kLHintsFillX | kLHintsExpandY | kLHintsFillY,5,5,0,0));
+	AddFrame(Fit_pars_gf, new TGLayoutHints(kLHintsExpandX|kLHintsFillX | kLHintsExpandY | kLHintsFillY,UIS(5),UIS(5),0,0));
 	
 		/// Content (field for every fit parameter) from separate class
 		FFcont = new FitFrameContent(this, container, Fit_pars_gf);
@@ -359,26 +360,26 @@ FitFrameContent::FitFrameContent(FitFrame* FF, TGCompositeFrame* cont, TGGroupFr
   gClient->GetColorByName("yellow", yellow);
   
   
-  Fit_parTable_hf = new TGHorizontalFrame(mother_gf, 140, 150);
+  Fit_parTable_hf = new TGHorizontalFrame(mother_gf, UIS(140), UIS(150));
   Fit_parTable_hf->SetCleanup(kDeepCleanup);
   mother_gf->AddFrame(Fit_parTable_hf, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsTop,0,0,0,0));
 	  
 	  Fit_parName_label= new TGLabel(Fit_parTable_hf,(char*) "Name");
 	  Fit_parName_label->SetTextJustify(kTextTop | kTextCenterX);
-	  Fit_parName_label->SetTextFont(fClient->GetFont("-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*")->GetFontStruct());
-	  Fit_parTable_hf->AddFrame(Fit_parName_label, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,5,0));
+	  Fit_parName_label->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*"))->GetFontStruct());
+	  Fit_parTable_hf->AddFrame(Fit_parName_label, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,UIS(5),0));
 	  
 	  Fit_parVal_label= new TGLabel(Fit_parTable_hf,(char*) "  Value   ");
 	  Fit_parVal_label->SetTextJustify(kTextTop | kTextCenterX);
-	  Fit_parVal_label->Resize(60, 20);
-	  Fit_parVal_label->SetTextFont(fClient->GetFont("-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*")->GetFontStruct());
-	  Fit_parTable_hf->AddFrame(Fit_parVal_label, new TGLayoutHints(kLHintsRight | kLHintsTop,0,0,5,0));
+	  Fit_parVal_label->Resize(UIS(60), UIS(20));
+	  Fit_parVal_label->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*"))->GetFontStruct());
+	  Fit_parTable_hf->AddFrame(Fit_parVal_label, new TGLayoutHints(kLHintsRight | kLHintsTop,0,0,UIS(5),0));
 	  
 	  Fit_parPrec_label= new TGLabel(Fit_parTable_hf,(char*) " Error (%)");
 	  Fit_parPrec_label->SetTextJustify(kTextTop | kTextCenterX);
-	  Fit_parPrec_label->Resize(60, 20);
-	  Fit_parPrec_label->SetTextFont(fClient->GetFont("-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*")->GetFontStruct());
-	  Fit_parTable_hf->AddFrame(Fit_parPrec_label, new TGLayoutHints(kLHintsRight | kLHintsTop,0,0,5,0));
+	  Fit_parPrec_label->Resize(UIS(60), UIS(20));
+	  Fit_parPrec_label->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*"))->GetFontStruct());
+	  Fit_parTable_hf->AddFrame(Fit_parPrec_label, new TGLayoutHints(kLHintsRight | kLHintsTop,0,0,UIS(5),0));
 	  
   mother_gf->AddFrame(this, new TGLayoutHints(kLHintsExpandY | kLHintsExpandX));
   
@@ -470,7 +471,7 @@ void FitFrameContent::PlaceContent(){
   
   
   //width of the frame for fix/free and show/hide buttons
-  frameWidth=290;
+  frameWidth=UIS(290);
   
   //offset for parameter number
   int parOffset=0;
@@ -646,22 +647,22 @@ void FitFrameContent::AddPar(int ParNo, char* ParDescription){
     Fit_pars_VFrame->AddFrame(ParHFrameVec.back(), new TGLayoutHints(kLHintsFillX|kLHintsExpandX|kLHintsTop,0,0,0,0));
 	
 	LabelVec.push_back(new TGLabel(ParHFrameVec.back(), ParDescription));
-	ParHFrameVec.back()->AddFrame(LabelVec.back(), new TGLayoutHints(kLHintsLeft|kLHintsCenterY, 10,0,0,0));
+	ParHFrameVec.back()->AddFrame(LabelVec.back(), new TGLayoutHints(kLHintsLeft|kLHintsCenterY, UIS(10),0,0,0));
 	
 	FitValVec.push_back(new TGNumberEntryField(ParHFrameVec.back(), -1, fManager3D->GetStartPar(ParNo) , TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber));
-	FitValVec.back()->Resize(80, 20);
+	FitValVec.back()->Resize(UIS(80), UIS(20));
 	FitValVec.back()->SetAlignment(kTextLeft);
-	ParHFrameVec.back()->AddFrame(FitValVec.back(), new TGLayoutHints(kLHintsRight|kLHintsCenterY,0,2,0,0));
+	ParHFrameVec.back()->AddFrame(FitValVec.back(), new TGLayoutHints(kLHintsRight|kLHintsCenterY,0,UIS(2),0,0));
 	
 	ButtonLimitedVec.push_back(new TGTextButton(ParHFrameVec.back(), "L"));
-	ParHFrameVec.back()->AddFrame(ButtonLimitedVec.back(), new TGLayoutHints(kLHintsRight|kLHintsCenterY,0,0,1,0));
-	ButtonLimitedVec.back()->SetFont(fClient->GetFont("-*-*-bold-r-*-*-*-*-*-*-*-*-*-*")->GetFontStruct());
+	ParHFrameVec.back()->AddFrame(ButtonLimitedVec.back(), new TGLayoutHints(kLHintsRight|kLHintsCenterY,0,0,UIS(1),0));
+	ButtonLimitedVec.back()->SetFont(fClient->GetFont(UIFont("-*-*-bold-r-*-*-*-*-*-*-*-*-*-*"))->GetFontStruct());
 	sprintf(buff, "ToggleLimit(=%i)", ParNo);
 	ButtonLimitedVec.back()->Connect("Clicked()","FitFrameContent",this, buff);
 	
 	ButtonFixedVec.push_back(new TGTextButton(ParHFrameVec.back(), "F"));
-	ParHFrameVec.back()->AddFrame(ButtonFixedVec.back(), new TGLayoutHints(kLHintsRight|kLHintsCenterY,0,0,1,0));
-	ButtonFixedVec.back()->SetFont(fClient->GetFont("-*-*-bold-r-*-*-*-*-*-*-*-*-*-*")->GetFontStruct());
+	ParHFrameVec.back()->AddFrame(ButtonFixedVec.back(), new TGLayoutHints(kLHintsRight|kLHintsCenterY,0,0,UIS(1),0));
+	ButtonFixedVec.back()->SetFont(fClient->GetFont(UIFont("-*-*-bold-r-*-*-*-*-*-*-*-*-*-*"))->GetFontStruct());
 	sprintf(buff, "ToggleFixed(=%i)", ParNo);
 	ButtonFixedVec.back()->Connect("Clicked()","FitFrameContent",this, buff);
    
@@ -696,13 +697,13 @@ void FitFrameContent::AddPar(int ParNo, char* ParDescription){
 
 void FitFrameContent::AddMessage(char* Message, bool IsGray){
     HFrameVec.push_back(new TGHorizontalFrame(Fit_pars_VFrame));
-    Fit_pars_VFrame->AddFrame(HFrameVec.back(), new TGLayoutHints(kLHintsFillX|kLHintsExpandX|kLHintsTop,0,0,3,3));
+    Fit_pars_VFrame->AddFrame(HFrameVec.back(), new TGLayoutHints(kLHintsFillX|kLHintsExpandX|kLHintsTop,0,0,UIS(3),UIS(3)));
 	
 	LabelVec.push_back(new TGLabel(HFrameVec.back(), Message));
-	LabelVec.back()->SetTextFont(fClient->GetFont("-*-helvetica-bold-*-*-*-13-*-*-*-*-*-*-*")->GetFontStruct());
+	LabelVec.back()->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-bold-*-*-*-13-*-*-*-*-*-*-*"))->GetFontStruct());
 	if(IsGray) LabelVec.back()->SetTextColor(0x707070); 
 	else LabelVec.back()->SetTextColor(0x700000);
-	HFrameVec.back()->AddFrame(LabelVec.back(), new TGLayoutHints(kLHintsLeft|kLHintsCenterY, 5,0,0,0));
+	HFrameVec.back()->AddFrame(LabelVec.back(), new TGLayoutHints(kLHintsLeft|kLHintsCenterY, UIS(5),0,0,0));
   
 }
 
@@ -710,12 +711,12 @@ void FitFrameContent::AddMessage(char* Message, bool IsGray){
 
 void FitFrameContent::AddHLine(bool IsShort){    
 	if(IsShort){
-	  HLineVec.push_back(new TGHorizontal3DLine(Fit_pars_VFrame,150,5));
-	  Fit_pars_VFrame->AddFrame(HLineVec.back(), new TGLayoutHints(kLHintsLeft | kLHintsTop,28,28,2,0));
-	  HLineVec.back()->Resize(150,5);
+	  HLineVec.push_back(new TGHorizontal3DLine(Fit_pars_VFrame,UIS(150),UIS(5)));
+	  Fit_pars_VFrame->AddFrame(HLineVec.back(), new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(28),UIS(28),UIS(2),0));
+	  HLineVec.back()->Resize(UIS(150),UIS(5));
 	}else{
-	  HLineVec.push_back(new TGHorizontal3DLine(Fit_pars_VFrame,150,5));
-	  Fit_pars_VFrame->AddFrame(HLineVec.back(), new TGLayoutHints(kLHintsLeft | kLHintsTop| kLHintsExpandX,28,28,2,0));
+	  HLineVec.push_back(new TGHorizontal3DLine(Fit_pars_VFrame,UIS(150),UIS(5)));
+	  Fit_pars_VFrame->AddFrame(HLineVec.back(), new TGLayoutHints(kLHintsLeft | kLHintsTop| kLHintsExpandX,UIS(28),UIS(28),UIS(2),0));
 	}
 }
 
@@ -730,11 +731,11 @@ void FitFrameContent::AddAlignHeadline(){
     int HFrameIndex=int(HFrameVec.size())-1;
     
 	LabelVec.push_back(new TGLabel(HFrameVec[HFrameIndex], (char*) "Energy Alignment:"));
-	LabelVec.back()->SetTextFont(fClient->GetFont("-*-helvetica-bold-*-*-*-13-*-*-*-*-*-*-*")->GetFontStruct());
+	LabelVec.back()->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-bold-*-*-*-13-*-*-*-*-*-*-*"))->GetFontStruct());
 	LabelVec.back()->SetTextColor(0x700000);
-	HFrameVec[HFrameIndex]->AddFrame(LabelVec.back(), new TGLayoutHints(kLHintsLeft|kLHintsCenterY, 5,0,0,0));
+	HFrameVec[HFrameIndex]->AddFrame(LabelVec.back(), new TGLayoutHints(kLHintsLeft|kLHintsCenterY, UIS(5),0,0,0));
 	
-	HFrameVec.push_back(new TGHorizontalFrame(HFrameVec[HFrameIndex], frameWidth, 20, kFixedWidth));
+	HFrameVec.push_back(new TGHorizontalFrame(HFrameVec[HFrameIndex], frameWidth, UIS(20), kFixedWidth));
 	HFrameVec[HFrameIndex]->AddFrame(HFrameVec.back(), new TGLayoutHints(kLHintsRight|kLHintsTop,0,0,0,0));
 	
 		AlignButtonNo=ExtraButtonVec.size();
@@ -747,16 +748,16 @@ void FitFrameContent::AddAlignHeadline(){
 		ExtraButtonVec.push_back(new TGTextButton(HFrameVec.back(), "Show Alignment"));
 		if(FFrame->ShowAlign) ExtraButtonVec.back()->SetText("Hide Alignment");
 		ExtraButtonVec.back()->Connect("Clicked()","FitFrameContent",this,"ToggleShowAlign()");
-		HFrameVec.back()->AddFrame(ExtraButtonVec.back(), new TGLayoutHints(kLHintsExpandX | kLHintsCenterY,0,2,0,0));
+		HFrameVec.back()->AddFrame(ExtraButtonVec.back(), new TGLayoutHints(kLHintsExpandX | kLHintsCenterY,0,UIS(2),0,0));
 	
     if(FFrame->ShowAlign && FFrame->HaveExclAngles){
-	HFrameVec.push_back(new TGHorizontalFrame(Fit_pars_VFrame, frameWidth, 20, kFixedWidth));
+	HFrameVec.push_back(new TGHorizontalFrame(Fit_pars_VFrame, frameWidth, UIS(20), kFixedWidth));
 	Fit_pars_VFrame->AddFrame(HFrameVec.back(), new TGLayoutHints(kLHintsRight|kLHintsTop,0,0,0,0));
 	
 	    ExtraButtonVec.push_back(new TGTextButton(HFrameVec.back(), "Show excluded angles"));
 	    if(FFrame->ShowAlignExcl) ExtraButtonVec.back()->SetText("Hide excluded angles");
 	    ExtraButtonVec.back()->Connect("Clicked()","FitFrameContent",this,"ToggleShowAlignExcl()");
-	    HFrameVec.back()->AddFrame(ExtraButtonVec.back(), new TGLayoutHints(kLHintsExpandX|kLHintsTop,0,2,0,0));
+	    HFrameVec.back()->AddFrame(ExtraButtonVec.back(), new TGLayoutHints(kLHintsExpandX|kLHintsTop,0,UIS(2),0,0));
     }
 }
 
@@ -771,11 +772,11 @@ void FitFrameContent::AddRespHeadline(){
     int HFrameIndex=int(HFrameVec.size())-1;
     
 	LabelVec.push_back(new TGLabel(HFrameVec[HFrameIndex], (char*) "Detector Response Function:"));
-	LabelVec.back()->SetTextFont(fClient->GetFont("-*-helvetica-bold-*-*-*-13-*-*-*-*-*-*-*")->GetFontStruct());
+	LabelVec.back()->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-bold-*-*-*-13-*-*-*-*-*-*-*"))->GetFontStruct());
 	LabelVec.back()->SetTextColor(0x700000);
-	HFrameVec[HFrameIndex]->AddFrame(LabelVec.back(), new TGLayoutHints(kLHintsLeft|kLHintsCenterY, 5,0,0,0));
+	HFrameVec[HFrameIndex]->AddFrame(LabelVec.back(), new TGLayoutHints(kLHintsLeft|kLHintsCenterY, UIS(5),0,0,0));
 	
-	HFrameVec.push_back(new TGHorizontalFrame(HFrameVec[HFrameIndex], frameWidth, 20, kFixedWidth));
+	HFrameVec.push_back(new TGHorizontalFrame(HFrameVec[HFrameIndex], frameWidth, UIS(20), kFixedWidth));
 	HFrameVec[HFrameIndex]->AddFrame(HFrameVec.back(), new TGLayoutHints(kLHintsRight|kLHintsTop,0,0,0,0));
 	
 		RespButtonNo=ExtraButtonVec.size();
@@ -788,16 +789,16 @@ void FitFrameContent::AddRespHeadline(){
 		ExtraButtonVec.push_back(new TGTextButton(HFrameVec.back(), "Show Response"));
 		if(FFrame->ShowDetPar) ExtraButtonVec.back()->SetText("Hide Response");
 		ExtraButtonVec.back()->Connect("Clicked()","FitFrameContent",this,"ToggleShowResp()");
-		HFrameVec.back()->AddFrame(ExtraButtonVec.back(), new TGLayoutHints(kLHintsExpandX | kLHintsCenterY,0,2,0,0));
+		HFrameVec.back()->AddFrame(ExtraButtonVec.back(), new TGLayoutHints(kLHintsExpandX | kLHintsCenterY,0,UIS(2),0,0));
 	
     if(FFrame->ShowDetPar && FFrame->HaveExclAngles){
-	HFrameVec.push_back(new TGHorizontalFrame(Fit_pars_VFrame, frameWidth, 20, kFixedWidth));
+	HFrameVec.push_back(new TGHorizontalFrame(Fit_pars_VFrame, frameWidth, UIS(20), kFixedWidth));
 	Fit_pars_VFrame->AddFrame(HFrameVec.back(), new TGLayoutHints(kLHintsRight|kLHintsTop,0,0,0,0));
 	
 	    ExtraButtonVec.push_back(new TGTextButton(HFrameVec.back(), "Show excluded angles"));
 	    if(FFrame->ShowDetParExcl) ExtraButtonVec.back()->SetText("Hide excluded angles");
 	    ExtraButtonVec.back()->Connect("Clicked()","FitFrameContent",this,"ToggleShowRespExcl()");
-	    HFrameVec.back()->AddFrame(ExtraButtonVec.back(), new TGLayoutHints(kLHintsExpandX|kLHintsTop,0,2,0,0));
+	    HFrameVec.back()->AddFrame(ExtraButtonVec.back(), new TGLayoutHints(kLHintsExpandX|kLHintsTop,0,UIS(2),0,0));
     }
 }
 
@@ -812,11 +813,11 @@ void FitFrameContent::AddBGheadline(){
     int HFrameIndex=int(HFrameVec.size())-1;
     
 	LabelVec.push_back(new TGLabel(HFrameVec[HFrameIndex], (char*) "Background:"));
-	LabelVec.back()->SetTextFont(fClient->GetFont("-*-helvetica-bold-*-*-*-13-*-*-*-*-*-*-*")->GetFontStruct());
+	LabelVec.back()->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-bold-*-*-*-13-*-*-*-*-*-*-*"))->GetFontStruct());
 	LabelVec.back()->SetTextColor(0x700000);
-	HFrameVec[HFrameIndex]->AddFrame(LabelVec.back(), new TGLayoutHints(kLHintsLeft|kLHintsCenterY, 5,0,0,0));
+	HFrameVec[HFrameIndex]->AddFrame(LabelVec.back(), new TGLayoutHints(kLHintsLeft|kLHintsCenterY, UIS(5),0,0,0));
 	
-	HFrameVec.push_back(new TGHorizontalFrame(HFrameVec[HFrameIndex], frameWidth, 20, kFixedWidth));
+	HFrameVec.push_back(new TGHorizontalFrame(HFrameVec[HFrameIndex], frameWidth, UIS(20), kFixedWidth));
 	HFrameVec[HFrameIndex]->AddFrame(HFrameVec.back(), new TGLayoutHints(kLHintsRight|kLHintsTop,0,0,0,0));
 	
 		BGbuttonNo=ExtraButtonVec.size();
@@ -829,16 +830,16 @@ void FitFrameContent::AddBGheadline(){
 		ExtraButtonVec.push_back(new TGTextButton(HFrameVec.back(), "Show BG"));
 		if(FFrame->ShowBG) ExtraButtonVec.back()->SetText("Hide BG");
 		ExtraButtonVec.back()->Connect("Clicked()","FitFrameContent",this,"ToggleShowBG()");
-		HFrameVec.back()->AddFrame(ExtraButtonVec.back(), new TGLayoutHints(kLHintsExpandX | kLHintsCenterY,0,2,0,0));
+		HFrameVec.back()->AddFrame(ExtraButtonVec.back(), new TGLayoutHints(kLHintsExpandX | kLHintsCenterY,0,UIS(2),0,0));
 	
     if(FFrame->ShowBG && FFrame->HaveExclAngles){
-	HFrameVec.push_back(new TGHorizontalFrame(Fit_pars_VFrame, frameWidth, 20, kFixedWidth));
+	HFrameVec.push_back(new TGHorizontalFrame(Fit_pars_VFrame, frameWidth, UIS(20), kFixedWidth));
 	Fit_pars_VFrame->AddFrame(HFrameVec.back(), new TGLayoutHints(kLHintsRight|kLHintsTop,0,0,0,0));
 	
 	    ExtraButtonVec.push_back(new TGTextButton(HFrameVec.back(), "Show excluded angles"));
 	    if(FFrame->ShowBGexcl) ExtraButtonVec.back()->SetText("Hide excluded angles");
 	    ExtraButtonVec.back()->Connect("Clicked()","FitFrameContent",this,"ToggleShowBGexcl()");
-	    HFrameVec.back()->AddFrame(ExtraButtonVec.back(), new TGLayoutHints(kLHintsExpandX|kLHintsTop,0,2,0,0));
+	    HFrameVec.back()->AddFrame(ExtraButtonVec.back(), new TGLayoutHints(kLHintsExpandX|kLHintsTop,0,UIS(2),0,0));
     }
 }
 
@@ -860,11 +861,11 @@ void FitFrameContent::AddShapeHeadline(int i){
 	sprintf(buff, "Contaminant Lineshape %i:", i+1);
 	LabelVec.push_back(new TGLabel(HFrameVec[HFrameIndex], buff));
       }
-      LabelVec.back()->SetTextFont(fClient->GetFont("-*-helvetica-bold-*-*-*-13-*-*-*-*-*-*-*")->GetFontStruct());
+      LabelVec.back()->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-bold-*-*-*-13-*-*-*-*-*-*-*"))->GetFontStruct());
       LabelVec.back()->SetTextColor(0x700000);
-      HFrameVec[HFrameIndex]->AddFrame(LabelVec.back(), new TGLayoutHints(kLHintsLeft|kLHintsCenterY, 5,0,0,0));
+      HFrameVec[HFrameIndex]->AddFrame(LabelVec.back(), new TGLayoutHints(kLHintsLeft|kLHintsCenterY, UIS(5),0,0,0));
       
-      HFrameVec.push_back(new TGHorizontalFrame(HFrameVec[HFrameIndex], frameWidth, 20, kFixedWidth));
+      HFrameVec.push_back(new TGHorizontalFrame(HFrameVec[HFrameIndex], frameWidth, UIS(20), kFixedWidth));
       HFrameVec[HFrameIndex]->AddFrame(HFrameVec.back(), new TGLayoutHints(kLHintsRight|kLHintsTop,0,0,0,0));
       
 	      ShapeButtonNo.push_back(ExtraButtonVec.size());
@@ -892,7 +893,7 @@ void FitFrameContent::AddShapeHeadline(int i){
 	      ExtraButtonVec.push_back(new TGTextButton(HFrameVec.back(), buff));
 	      sprintf(buff, "ToggleShowShape(=%i)", i);
 	      ExtraButtonVec.back()->Connect("Clicked()","FitFrameContent",this,buff);
-	      HFrameVec.back()->AddFrame(ExtraButtonVec.back(), new TGLayoutHints(kLHintsExpandX | kLHintsCenterY,0,2,0,0));
+	      HFrameVec.back()->AddFrame(ExtraButtonVec.back(), new TGLayoutHints(kLHintsExpandX | kLHintsCenterY,0,UIS(2),0,0));
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -916,10 +917,10 @@ void FitFrameContent::AddShapeFeederHeadline(int i, int j){
 	else sprintf(buff, "Cont %i feeder %i/%i (Short-lived):", i+1, j+1, int(((*(fManager3D->GetContVec()))[i]).FeederVec.size()));
       }
       LabelVec.push_back(new TGLabel(HFrameVec[HFrameIndex], buff));
-      LabelVec.back()->SetTextFont(fClient->GetFont("-*-helvetica-bold-*-*-*-12-*-*-*-*-*-*-*")->GetFontStruct());
-      HFrameVec[HFrameIndex]->AddFrame(LabelVec.back(), new TGLayoutHints(kLHintsLeft|kLHintsCenterY, 15,0,0,0));
+      LabelVec.back()->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-bold-*-*-*-12-*-*-*-*-*-*-*"))->GetFontStruct());
+      HFrameVec[HFrameIndex]->AddFrame(LabelVec.back(), new TGLayoutHints(kLHintsLeft|kLHintsCenterY, UIS(15),0,0,0));
       
-      HFrameVec.push_back(new TGHorizontalFrame(HFrameVec[HFrameIndex], frameWidth, 20, kFixedWidth));
+      HFrameVec.push_back(new TGHorizontalFrame(HFrameVec[HFrameIndex], frameWidth, UIS(20), kFixedWidth));
       HFrameVec[HFrameIndex]->AddFrame(HFrameVec.back(), new TGLayoutHints(kLHintsRight|kLHintsTop,0,0,0,0));
       
 	      ShapeFeederButtonNo[i+1].push_back(ExtraButtonVec.size());
@@ -947,7 +948,7 @@ void FitFrameContent::AddShapeFeederHeadline(int i, int j){
 	      ExtraButtonVec.push_back(new TGTextButton(HFrameVec.back(), buff));
 	      sprintf(buff, "ToggleShowShapeFeeder(=%i, %i)",i,j);
 	      ExtraButtonVec.back()->Connect("Clicked()","FitFrameContent",this,buff);
-	      HFrameVec.back()->AddFrame(ExtraButtonVec.back(), new TGLayoutHints(kLHintsExpandX | kLHintsCenterY,0,2,0,0));
+	      HFrameVec.back()->AddFrame(ExtraButtonVec.back(), new TGLayoutHints(kLHintsExpandX | kLHintsCenterY,0,UIS(2),0,0));
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....

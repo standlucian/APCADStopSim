@@ -8,6 +8,7 @@
 /// *****************************************************************
 
 #include "stopsim.h"
+#include "uiscale.h"
 #include "TColor.h"
 #include "TGFont.h"
 #include "TSystem.h"
@@ -38,7 +39,7 @@ const string StopSim::ELU[111] =
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
-StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,main,450,670, kFixedSize)
+StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,main,UIS(450),UIS(670), kFixedSize)
 {  
   RunTimer=0; RunPid=0; RunStopClicks=0; RunLogPos=0;
   nLayers=0;
@@ -97,115 +98,115 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
   
   NoPreDefMat=Materials.size();
   
-  MainVFrame = new TGVerticalFrame(this,450,500, kFixedSize);
-  AddFrame(MainVFrame, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsFillY,5,5,10,0));
+  MainVFrame = new TGVerticalFrame(this,UIS(450),UIS(500), kFixedSize);
+  AddFrame(MainVFrame, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsFillY,UIS(5),UIS(5),UIS(10),0));
   
 	// tab widget
-	TGTab *TabFrame = new TGTab(MainVFrame,450,500);
-	MainVFrame->AddFrame(TabFrame, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsFillY,2,2,2,2));
+	TGTab *TabFrame = new TGTab(MainVFrame,UIS(450),UIS(500));
+	MainVFrame->AddFrame(TabFrame, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsFillY,UIS(2),UIS(2),UIS(2),UIS(2)));
 	
 /// Target Setup
 	tSetupFrame = TabFrame->AddTab("Target");
 	tSetupFrame->SetLayoutManager(new TGVerticalLayout(tSetupFrame));
 
 	// Number of layers
-	TGHorizontalFrame *TSetupHFrame = new TGHorizontalFrame(tSetupFrame,119,26,kHorizontalFrame);
-	tSetupFrame->AddFrame(TSetupHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,20,2,20,2));
+	TGHorizontalFrame *TSetupHFrame = new TGHorizontalFrame(tSetupFrame,UIS(119),UIS(26),kHorizontalFrame);
+	tSetupFrame->AddFrame(TSetupHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),UIS(2),UIS(20),UIS(2)));
 		TGLabel *TnumLabel = new TGLabel(TSetupHFrame,"Number of layers:");
 		TnumLabel->SetTextJustify(36);
 		TnumLabel->SetMargins(0,0,0,0);
 		TnumLabel->SetWrapLength(-1);
-		TSetupHFrame->AddFrame(TnumLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+		TSetupHFrame->AddFrame(TnumLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 
 		// combo box
 		TnumCombo = new TGComboBox(TSetupHFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-		TSetupHFrame->AddFrame(TnumCombo, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+		TSetupHFrame->AddFrame(TnumCombo, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 		TnumCombo->AddEntry("1 ",0);
 		TnumCombo->AddEntry("2 ",1);
 		TnumCombo->AddEntry("3 ",2);
 		TnumCombo->AddEntry("4 ",3);
 		TnumCombo->AddEntry("5 ",4);
-		TnumCombo->Resize(56,22);
+		TnumCombo->Resize(UIS(56),UIS(22));
 		TnumCombo->Connect("Selected(Int_t)", "StopSim", this, "SetLayerNum(Int_t)");	
 		
 		TGLabel *TrotLabel = new TGLabel(TSetupHFrame,"Rotation around Y-axis:");
 		TrotLabel->SetTextJustify(36);
 		TrotLabel->SetMargins(0,0,0,0);
 		TrotLabel->SetWrapLength(-1);
-		TSetupHFrame->AddFrame(TrotLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,15,2,2,2));
+		TSetupHFrame->AddFrame(TrotLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(15),UIS(2),UIS(2),UIS(2)));
 
 		TrotLabelNumber = new TGNumberEntryField(TSetupHFrame, -1, 0., TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
-		TrotLabelNumber->Resize(50,TrotLabelNumber->GetDefaultHeight());
-		TSetupHFrame->AddFrame(TrotLabelNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+		TrotLabelNumber->Resize(UIS(50),TrotLabelNumber->GetDefaultHeight());
+		TSetupHFrame->AddFrame(TrotLabelNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 		
 		TGLabel *TrotLabel2 = new TGLabel(TSetupHFrame,"deg");
 		TrotLabel2->SetTextJustify(36);
 		TrotLabel2->SetMargins(0,0,0,0);
 		TrotLabel2->SetWrapLength(-1);
-		TSetupHFrame->AddFrame(TrotLabel2, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+		TSetupHFrame->AddFrame(TrotLabel2, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 
-	TListFrame = new TGVerticalFrame(tSetupFrame,119,26,kVerticalFrame);
-	tSetupFrame->AddFrame(TListFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,20,2,2,2));
+	TListFrame = new TGVerticalFrame(tSetupFrame,UIS(119),UIS(26),kVerticalFrame);
+	tSetupFrame->AddFrame(TListFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),UIS(2),UIS(2),UIS(2)));
  		
 		TnumCombo->Select(0);  
 
 	// Define Materials
 	TdefineGFrame = new TGGroupFrame(tSetupFrame,"Define Material");
 	TdefineGFrame->SetLayoutManager(new TGVerticalLayout(TdefineGFrame));
-	TdefineGFrame->Resize(672,280);
-	tSetupFrame->AddFrame(TdefineGFrame, new TGLayoutHints(kLHintsLeft | kLHintsBottom | kLHintsExpandX,5,5,2,2));
+	TdefineGFrame->Resize(UIS(672),UIS(280));
+	tSetupFrame->AddFrame(TdefineGFrame, new TGLayoutHints(kLHintsLeft | kLHintsBottom | kLHintsExpandX,UIS(5),UIS(5),UIS(2),UIS(2)));
 	
 		// horizontal frame
-		TGHorizontalFrame *DefMatHFrame = new TGHorizontalFrame(TdefineGFrame,368,64,kHorizontalFrame);
-		TdefineGFrame->AddFrame(DefMatHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+		TGHorizontalFrame *DefMatHFrame = new TGHorizontalFrame(TdefineGFrame,UIS(368),UIS(64),kHorizontalFrame);
+		TdefineGFrame->AddFrame(DefMatHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			TGLabel *DefMatNameLabel = new TGLabel(DefMatHFrame,"Name:");
 			DefMatNameLabel->SetTextJustify(36);
 			DefMatNameLabel->SetMargins(0,0,0,0);
 			DefMatNameLabel->SetWrapLength(-1);
-			DefMatHFrame->AddFrame(DefMatNameLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+			DefMatHFrame->AddFrame(DefMatNameLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 
 			DefMatNameEntry = new TGTextEntry(DefMatHFrame, new TGTextBuffer(15),-1,kSunkenFrame | kDoubleBorder);
 			DefMatNameEntry->SetMaxLength(4096);
 			DefMatNameEntry->SetAlignment(kTextLeft);
 			DefMatNameEntry->SetText("NewMat");
-			DefMatNameEntry->Resize(100,DefMatNameEntry->GetDefaultHeight());
-			DefMatHFrame->AddFrame(DefMatNameEntry, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,10,2,2,2));
+			DefMatNameEntry->Resize(UIS(100),DefMatNameEntry->GetDefaultHeight());
+			DefMatHFrame->AddFrame(DefMatNameEntry, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(10),UIS(2),UIS(2),UIS(2)));
 			
 			TGLabel *DefMatDensLabel = new TGLabel(DefMatHFrame,"Density:");
 			DefMatDensLabel->SetTextJustify(36);
 			DefMatDensLabel->SetMargins(0,0,0,0);
 			DefMatDensLabel->SetWrapLength(-1);
-			DefMatHFrame->AddFrame(DefMatDensLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+			DefMatHFrame->AddFrame(DefMatDensLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 
 			DefMatDensEntry = new TGNumberEntryField(DefMatHFrame, -1, 1, TGNumberFormat::kNESReal,TGNumberFormat::kNEANonNegative);
-			DefMatDensEntry->Resize(50,DefMatDensEntry->GetDefaultHeight());
-			DefMatHFrame->AddFrame(DefMatDensEntry, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,10,2,2,2));
+			DefMatDensEntry->Resize(UIS(50),DefMatDensEntry->GetDefaultHeight());
+			DefMatHFrame->AddFrame(DefMatDensEntry, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(10),UIS(2),UIS(2),UIS(2)));
 			
 			TGLabel *DefMatDensUnitLabel = new TGLabel(DefMatHFrame,"g/cm3");
 			DefMatDensUnitLabel->SetTextJustify(36);
 			DefMatDensUnitLabel->SetMargins(0,0,0,0);
 			DefMatDensUnitLabel->SetWrapLength(-1);
-			DefMatHFrame->AddFrame(DefMatDensUnitLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+			DefMatHFrame->AddFrame(DefMatDensUnitLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			// horizontal frame
-			TGHorizontalFrame *DefMatFormulaHFrame = new TGHorizontalFrame(TdefineGFrame,233,26,kHorizontalFrame);
-			TdefineGFrame->AddFrame(DefMatFormulaHFrame, new TGLayoutHints(kLHintsLeft| kLHintsTop,2,2,2,0));
+			TGHorizontalFrame *DefMatFormulaHFrame = new TGHorizontalFrame(TdefineGFrame,UIS(233),UIS(26),kHorizontalFrame);
+			TdefineGFrame->AddFrame(DefMatFormulaHFrame, new TGLayoutHints(kLHintsLeft| kLHintsTop,UIS(2),UIS(2),UIS(2),0));
 			
 				TGLabel *DefMatFormulaLabel = new TGLabel(DefMatFormulaHFrame,"Fomula (e.g. H2-O for water)");
 				DefMatFormulaLabel->SetTextJustify(36);
 				DefMatFormulaLabel->SetMargins(0,0,0,0);
 				DefMatFormulaLabel->SetWrapLength(-1);
-				DefMatFormulaHFrame->AddFrame(DefMatFormulaLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,00));
+				DefMatFormulaHFrame->AddFrame(DefMatFormulaLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),00));
 			
 				DefMatFormEntry = new TGTextEntry(DefMatFormulaHFrame, new TGTextBuffer(15),-1,kSunkenFrame | kDoubleBorder);
 				DefMatFormEntry->SetMaxLength(4096);
 				DefMatFormEntry->SetAlignment(kTextLeft);
-				DefMatFormEntry->Resize(100,DefMatFormEntry->GetDefaultHeight());
-				DefMatFormulaHFrame->AddFrame(DefMatFormEntry, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,10,2,2,0));
+				DefMatFormEntry->Resize(UIS(100),DefMatFormEntry->GetDefaultHeight());
+				DefMatFormulaHFrame->AddFrame(DefMatFormEntry, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(10),UIS(2),UIS(2),0));
 				
 			// horizontal frame
-			TGHorizontalFrame *DefMatStateHFrame = new TGHorizontalFrame(TdefineGFrame,370,50,kHorizontalFrame|kFixedSize);
+			TGHorizontalFrame *DefMatStateHFrame = new TGHorizontalFrame(TdefineGFrame,UIS(370),UIS(50),kHorizontalFrame|kFixedSize);
 			TdefineGFrame->AddFrame(DefMatStateHFrame, new TGLayoutHints(kLHintsLeft| kLHintsTop,0,0,0,0));
 			
 				TGButtonGroup *DefMatStateBGroup = new TGButtonGroup(DefMatStateHFrame,328,26,kHorizontalFrame);
@@ -214,13 +215,13 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 				
 					DefMatSolidRadio = new TGRadioButton(DefMatStateBGroup,"Solid");
 					DefMatSolidRadio->SetState(kButtonDown);
-					DefMatStateBGroup->AddFrame(DefMatSolidRadio, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+					DefMatStateBGroup->AddFrame(DefMatSolidRadio, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 					
 					DefMatGasRadio = new TGRadioButton(DefMatStateBGroup,"Gas State");
-					DefMatStateBGroup->AddFrame(DefMatGasRadio, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+					DefMatStateBGroup->AddFrame(DefMatGasRadio, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 					
-			DefMatGasHFrame = new TGHorizontalFrame(TdefineGFrame,328,26,kHorizontalFrame);
-			TdefineGFrame->AddFrame(DefMatGasHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,0,0));
+			DefMatGasHFrame = new TGHorizontalFrame(TdefineGFrame,UIS(328),UIS(26),kHorizontalFrame);
+			TdefineGFrame->AddFrame(DefMatGasHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),0,0));
 			
 				DefMatTempLabel = new TGLabel(DefMatGasHFrame,"Temperature:");
 				DefMatTempLabel->SetTextJustify(36);
@@ -228,7 +229,7 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 				DefMatTempLabel->SetWrapLength(-1);
 				
 				DefMatTempEntry = new TGNumberEntryField(DefMatGasHFrame, -1, 300, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-				DefMatTempEntry->Resize(40,DefMatTempEntry->GetDefaultHeight());
+				DefMatTempEntry->Resize(UIS(40),DefMatTempEntry->GetDefaultHeight());
 				
 				DefMatPresLabel = new TGLabel(DefMatGasHFrame,"Kelvin   Pressure:");
 				DefMatPresLabel->SetTextJustify(36);
@@ -236,7 +237,7 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 				DefMatPresLabel->SetWrapLength(-1);
 				
 				DefMatPresEntry = new TGNumberEntryField(DefMatGasHFrame, -1, 1, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-				DefMatPresEntry->Resize(40,DefMatPresEntry->GetDefaultHeight());
+				DefMatPresEntry->Resize(UIS(40),DefMatPresEntry->GetDefaultHeight());
 
 				DefMatPresUnitLabel = new TGLabel(DefMatGasHFrame,"Pascal");
 				DefMatPresUnitLabel->SetTextJustify(36);
@@ -244,7 +245,7 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 				DefMatPresUnitLabel->SetWrapLength(-1);
 			
 	DefMatButton = new TGTextButton(TdefineGFrame, "Add to List");
-	TdefineGFrame->AddFrame(DefMatButton, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,30,30,10,5));
+	TdefineGFrame->AddFrame(DefMatButton, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,UIS(30),UIS(30),UIS(10),UIS(5)));
 	DefMatButton->Connect("Clicked()","StopSim",this,"DefineMaterial()");
 
 /// Beam Setup
@@ -255,73 +256,73 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 		BspeciesLabel->SetTextJustify(36);
 		BspeciesLabel->SetMargins(0,0,0,0);
 		BspeciesLabel->SetWrapLength(-1);
-		bSetupFrame->AddFrame(BspeciesLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop,20,2,20,2));
+		bSetupFrame->AddFrame(BspeciesLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),UIS(2),UIS(20),UIS(2)));
 
 		// horizontal frame
-		TGHorizontalFrame *BspeciesHFrame = new TGHorizontalFrame(bSetupFrame,406,26,kHorizontalFrame);
-		bSetupFrame->AddFrame(BspeciesHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,20,2,2,2));
+		TGHorizontalFrame *BspeciesHFrame = new TGHorizontalFrame(bSetupFrame,UIS(406),UIS(26),kHorizontalFrame);
+		bSetupFrame->AddFrame(BspeciesHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),UIS(2),UIS(2),UIS(2)));
 		
 			TGLabel *BZlabel = new TGLabel(BspeciesHFrame,"Z");
 			BZlabel->SetTextJustify(36);
 			BZlabel->SetMargins(0,0,0,0);
 			BZlabel->SetWrapLength(-1);
-			BspeciesHFrame->AddFrame(BZlabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			BspeciesHFrame->AddFrame(BZlabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			BZnumber = new TGNumberEntry(BspeciesHFrame, (Double_t) 1,5,-1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAPositive);
-			BspeciesHFrame->AddFrame(BZnumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			BspeciesHFrame->AddFrame(BZnumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			TGLabel *BAlabel = new TGLabel(BspeciesHFrame,"A");
 			BAlabel->SetTextJustify(36);
 			BAlabel->SetMargins(0,0,0,0);
 			BAlabel->SetWrapLength(-1);
-			BspeciesHFrame->AddFrame(BAlabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,20,2,2,2));
+			BspeciesHFrame->AddFrame(BAlabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(20),UIS(2),UIS(2),UIS(2)));
 			
 			BAnumber = new TGNumberEntry(BspeciesHFrame, (Double_t) 1,5,-1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAPositive);
-			BspeciesHFrame->AddFrame(BAnumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			BspeciesHFrame->AddFrame(BAnumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			TGLabel *BinitChargeLabel = new TGLabel(BspeciesHFrame,"initial Charge State");
 			BinitChargeLabel->SetTextJustify(36);
 			BinitChargeLabel->SetMargins(0,0,0,0);
 			BinitChargeLabel->SetWrapLength(-1);
-			BspeciesHFrame->AddFrame(BinitChargeLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,20,2,2,2));
+			BspeciesHFrame->AddFrame(BinitChargeLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(20),UIS(2),UIS(2),UIS(2)));
 			
 			BinitChargeNumber = new TGNumberEntry(BspeciesHFrame, (Double_t) 0,4,-1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAPositive);
-			BspeciesHFrame->AddFrame(BinitChargeNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+			BspeciesHFrame->AddFrame(BinitChargeNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 		TGHorizontal3DLine *fHorizontal3DLine1458 = new TGHorizontal3DLine(bSetupFrame);
-		bSetupFrame->AddFrame(fHorizontal3DLine1458, new TGLayoutHints(kLHintsExpandX | kLHintsTop,20,20,10,10));
+		bSetupFrame->AddFrame(fHorizontal3DLine1458, new TGLayoutHints(kLHintsExpandX | kLHintsTop,UIS(20),UIS(20),UIS(10),UIS(10)));
 
 		BEnGaussCheck = new TGCheckButton(bSetupFrame,"Gaussian Energy Distribution");
 		BEnGaussCheck->SetTextJustify(36);
 		BEnGaussCheck->SetMargins(0,0,0,0);
 		BEnGaussCheck->SetWrapLength(-1);
 		BEnGaussCheck->Connect("Clicked()","StopSim",this,"ToggleGauss()");
-		bSetupFrame->AddFrame(BEnGaussCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop,20,2,2,2));
+		bSetupFrame->AddFrame(BEnGaussCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),UIS(2),UIS(2),UIS(2)));
 		
 		// horizontal frame
-		BEnHFrame = new TGHorizontalFrame(bSetupFrame,736,36,kHorizontalFrame);
-		bSetupFrame->AddFrame(BEnHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,20,2,2,2));
+		BEnHFrame = new TGHorizontalFrame(bSetupFrame,UIS(736),UIS(36),kHorizontalFrame);
+		bSetupFrame->AddFrame(BEnHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(20),UIS(2),UIS(2),UIS(2)));
 				
 			TGLabel *BEnLabel = new TGLabel(BEnHFrame,"Beam Energy");
 			BEnLabel->SetTextJustify(36);
 			BEnLabel->SetMargins(0,0,0,0);
 			BEnLabel->SetWrapLength(-1);
-			BEnHFrame->AddFrame(BEnLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+			BEnHFrame->AddFrame(BEnLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
  			BEnNumber = new TGNumberEntryField(BEnHFrame, -1, 300, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
- 			BEnNumber->Resize(60,BEnNumber->GetDefaultHeight());
- 			BEnHFrame->AddFrame(BEnNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,10,2,2,2));
+ 			BEnNumber->Resize(UIS(60),BEnNumber->GetDefaultHeight());
+ 			BEnHFrame->AddFrame(BEnNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(10),UIS(2),UIS(2),UIS(2)));
 			
 			BEnUnit = new TGComboBox(BEnHFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-			BEnHFrame->AddFrame(BEnUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+			BEnHFrame->AddFrame(BEnUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			BEnUnit->AddEntry("MeV",0);
 			BEnUnit->AddEntry("MeV/u",1);
-			BEnUnit->Resize(65,22);
+			BEnUnit->Resize(UIS(65),UIS(22));
 			BEnUnit->Select(0);
 
 		// horizontal frame
-		BEnGaussHFrame = new TGHorizontalFrame(bSetupFrame,736,32,kHorizontalFrame);
-		bSetupFrame->AddFrame(BEnGaussHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,20,2,2,2));
+		BEnGaussHFrame = new TGHorizontalFrame(bSetupFrame,UIS(736),UIS(32),kHorizontalFrame);
+		bSetupFrame->AddFrame(BEnGaussHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),UIS(2),UIS(2),UIS(2)));
 		
 			BEnSigmaLabel = new TGLabel(BEnGaussHFrame,"Width Sigma:");
 			BEnSigmaLabel->SetTextJustify(36);
@@ -329,18 +330,18 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 			BEnSigmaLabel->SetWrapLength(-1);
 			
 			BEnSigmaNumber = new TGNumberEntryField(BEnGaussHFrame, -1, 3, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
- 			BEnSigmaNumber->Resize(60,BEnSigmaNumber->GetDefaultHeight());
+ 			BEnSigmaNumber->Resize(UIS(60),BEnSigmaNumber->GetDefaultHeight());
 			
 			BEnSigmaUnit = new TGComboBox(BEnGaussHFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-			BEnHFrame->AddFrame(BEnSigmaUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+			BEnHFrame->AddFrame(BEnSigmaUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			BEnSigmaUnit->AddEntry("MeV",0);
 			BEnSigmaUnit->AddEntry("MeV/u",1);
 			BEnSigmaUnit->AddEntry("%",2);
-			BEnSigmaUnit->Resize(65,22);
+			BEnSigmaUnit->Resize(UIS(65),UIS(22));
 			BEnSigmaUnit->Select(0);
 			
 		TGHorizontal3DLine *fHorizontal3DLine1459 = new TGHorizontal3DLine(bSetupFrame);
-		bSetupFrame->AddFrame(fHorizontal3DLine1459, new TGLayoutHints(kLHintsExpandX | kLHintsTop,20,20,10,10));
+		bSetupFrame->AddFrame(fHorizontal3DLine1459, new TGLayoutHints(kLHintsExpandX | kLHintsTop,UIS(20),UIS(20),UIS(10),UIS(10)));
 		
 		
 		BSizeCheck = new TGCheckButton(bSetupFrame,"Spacially extended beam");
@@ -348,11 +349,11 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 		BSizeCheck->SetMargins(0,0,0,0);
 		BSizeCheck->SetWrapLength(-1);
 		BSizeCheck->Connect("Clicked()","StopSim",this,"ToggleBSize()");
-		bSetupFrame->AddFrame(BSizeCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop,20,2,2,2));
+		bSetupFrame->AddFrame(BSizeCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),UIS(2),UIS(2),UIS(2)));
 		
 		// horizontal frame
-		BWidthXFrame = new TGHorizontalFrame(bSetupFrame,736,36,kHorizontalFrame);
-		bSetupFrame->AddFrame(BWidthXFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,20,0,0,0));
+		BWidthXFrame = new TGHorizontalFrame(bSetupFrame,UIS(736),UIS(36),kHorizontalFrame);
+		bSetupFrame->AddFrame(BWidthXFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(20),0,0,0));
 				
 			BWidthXLabel = new TGLabel(BWidthXFrame,"Half width in X-direction");
 			BWidthXLabel->SetTextJustify(36);
@@ -360,18 +361,18 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 			BWidthXLabel->SetWrapLength(-1);
 			
  			BWidthXNumber = new TGNumberEntryField(BWidthXFrame, -1, 0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
- 			BWidthXNumber->Resize(60,BWidthXNumber->GetDefaultHeight());
+ 			BWidthXNumber->Resize(UIS(60),BWidthXNumber->GetDefaultHeight());
 			
 			BWidthXUnit = new TGComboBox(BWidthXFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
 			BWidthXUnit->AddEntry("um",0);
 			BWidthXUnit->AddEntry("mm",1);
 			BWidthXUnit->AddEntry("cm",2);
-			BWidthXUnit->Resize(50,22);
+			BWidthXUnit->Resize(UIS(50),UIS(22));
 			BWidthXUnit->Select(1);
 			
 			// horizontal frame
-		BSigmaXFrame = new TGHorizontalFrame(bSetupFrame,736,36,kHorizontalFrame);
-		bSetupFrame->AddFrame(BSigmaXFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,20,0,0,0));
+		BSigmaXFrame = new TGHorizontalFrame(bSetupFrame,UIS(736),UIS(36),kHorizontalFrame);
+		bSetupFrame->AddFrame(BSigmaXFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(20),0,0,0));
 				
 			BSigmaXLabel = new TGLabel(BSigmaXFrame,"Diffuseness (Sigma) in X");
 			BSigmaXLabel->SetTextJustify(36);
@@ -379,18 +380,18 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 			BSigmaXLabel->SetWrapLength(-1);
 			
  			BSigmaXNumber = new TGNumberEntryField(BSigmaXFrame, -1, 0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
- 			BSigmaXNumber->Resize(60,BSigmaXNumber->GetDefaultHeight());
+ 			BSigmaXNumber->Resize(UIS(60),BSigmaXNumber->GetDefaultHeight());
 			
 			BSigmaXUnit = new TGComboBox(BSigmaXFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
 			BSigmaXUnit->AddEntry("um",0);
 			BSigmaXUnit->AddEntry("mm",1);
 			BSigmaXUnit->AddEntry("cm",2);
-			BSigmaXUnit->Resize(50,22);
+			BSigmaXUnit->Resize(UIS(50),UIS(22));
 			BSigmaXUnit->Select(1);
 			
 		// horizontal frame
-		BWidthYFrame = new TGHorizontalFrame(bSetupFrame,736,36,kHorizontalFrame);
-		bSetupFrame->AddFrame(BWidthYFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,20,0,0,0));
+		BWidthYFrame = new TGHorizontalFrame(bSetupFrame,UIS(736),UIS(36),kHorizontalFrame);
+		bSetupFrame->AddFrame(BWidthYFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(20),0,0,0));
 				
 			BWidthYLabel = new TGLabel(BWidthYFrame,"Half width in Y-direction");
 			BWidthYLabel->SetTextJustify(36);
@@ -398,18 +399,18 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 			BWidthYLabel->SetWrapLength(-1);
 			
  			BWidthYNumber = new TGNumberEntryField(BWidthYFrame, -1, 0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
- 			BWidthYNumber->Resize(60,BWidthYNumber->GetDefaultHeight());
+ 			BWidthYNumber->Resize(UIS(60),BWidthYNumber->GetDefaultHeight());
 			
 			BWidthYUnit = new TGComboBox(BWidthYFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
 			BWidthYUnit->AddEntry("um",0);
 			BWidthYUnit->AddEntry("mm",1);
 			BWidthYUnit->AddEntry("cm",2);
-			BWidthYUnit->Resize(50,22);
+			BWidthYUnit->Resize(UIS(50),UIS(22));
 			BWidthYUnit->Select(1);
 
 		// horizontal frame
-		BSigmaYFrame = new TGHorizontalFrame(bSetupFrame,736,36,kHorizontalFrame);
-		bSetupFrame->AddFrame(BSigmaYFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,20,0,0,0));
+		BSigmaYFrame = new TGHorizontalFrame(bSetupFrame,UIS(736),UIS(36),kHorizontalFrame);
+		bSetupFrame->AddFrame(BSigmaYFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(20),0,0,0));
 				
 			BSigmaYLabel = new TGLabel(BSigmaYFrame,"Diffuseness (Sigma) in Y");
 			BSigmaYLabel->SetTextJustify(36);
@@ -417,46 +418,46 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 			BSigmaYLabel->SetWrapLength(-1);
 			
  			BSigmaYNumber = new TGNumberEntryField(BSigmaYFrame, -1, 0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
- 			BSigmaYNumber->Resize(60,BSigmaYNumber->GetDefaultHeight());
+ 			BSigmaYNumber->Resize(UIS(60),BSigmaYNumber->GetDefaultHeight());
 			
 			BSigmaYUnit = new TGComboBox(BSigmaYFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
 			BSigmaYUnit->AddEntry("um",0);
 			BSigmaYUnit->AddEntry("mm",1);
 			BSigmaYUnit->AddEntry("cm",2);
-			BSigmaYUnit->Resize(50,22);
+			BSigmaYUnit->Resize(UIS(50),UIS(22));
 			BSigmaYUnit->Select(1);		
 		
 		
 		TGHorizontal3DLine *fHorizontal3DLine1452 = new TGHorizontal3DLine(bSetupFrame);
-		bSetupFrame->AddFrame(fHorizontal3DLine1452, new TGLayoutHints(kLHintsExpandX | kLHintsTop,20,20,10,10));
+		bSetupFrame->AddFrame(fHorizontal3DLine1452, new TGLayoutHints(kLHintsExpandX | kLHintsTop,UIS(20),UIS(20),UIS(10),UIS(10)));
 			
 		// horizontal frame
-		TGHorizontalFrame *BprimHFrame = new TGHorizontalFrame(bSetupFrame,406,26,kHorizontalFrame);
-		bSetupFrame->AddFrame(BprimHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,20,2,2,2));
+		TGHorizontalFrame *BprimHFrame = new TGHorizontalFrame(bSetupFrame,UIS(406),UIS(26),kHorizontalFrame);
+		bSetupFrame->AddFrame(BprimHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),UIS(2),UIS(2),UIS(2)));
 		
 			BprimLabel = new TGLabel(BprimHFrame,"Number of primary Ions");
 			BprimLabel->SetTextJustify(36);
 			BprimLabel->SetMargins(0,0,0,0);
 			BprimLabel->SetWrapLength(-1);
-			BprimHFrame->AddFrame(BprimLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			BprimHFrame->AddFrame(BprimLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			Bprimnumber = new TGNumberEntry(BprimHFrame, (Double_t) 100000,8,-1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAPositive);
-			BprimHFrame->AddFrame(Bprimnumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			BprimHFrame->AddFrame(Bprimnumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 		
 		// stop the run after a number of recorded reactions (/StopSim/run/stopAfterReactions)
-		TGHorizontalFrame *BreacHFrame = new TGHorizontalFrame(bSetupFrame,406,26,kHorizontalFrame);
-		bSetupFrame->AddFrame(BreacHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,20,2,2,2));
+		TGHorizontalFrame *BreacHFrame = new TGHorizontalFrame(bSetupFrame,UIS(406),UIS(26),kHorizontalFrame);
+		bSetupFrame->AddFrame(BreacHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),UIS(2),UIS(2),UIS(2)));
 		
 			BreacCheck = new TGCheckButton(BreacHFrame,"Stop after");
 			BreacCheck->SetToolTipText("End the run once this many reactions have been recorded (written as traces).\nThe number of primary ions above is then only an upper limit.");
 			BreacCheck->Connect("Clicked()","StopSim",this,"ToggleReactionTarget()");
-			BreacHFrame->AddFrame(BreacCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			BreacHFrame->AddFrame(BreacCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			BreacNumber = new TGNumberEntry(BreacHFrame, (Double_t) 5000,8,-1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAPositive);
-			BreacHFrame->AddFrame(BreacNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			BreacHFrame->AddFrame(BreacNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			TGLabel *BreacLabel = new TGLabel(BreacHFrame,"recorded reactions");
-			BreacHFrame->AddFrame(BreacLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			BreacHFrame->AddFrame(BreacLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			BreacNumber->SetState(kFALSE);
 		
 /// Physics Setup
@@ -464,12 +465,12 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 	pSetupFrame->SetLayoutManager(new TGVerticalLayout(pSetupFrame));
 		
 		// vertical frame
-		TGVerticalFrame *pMyListVFrame = new TGVerticalFrame(pSetupFrame,139,42,kVerticalFrame);
-		pSetupFrame->AddFrame(pMyListVFrame, new TGLayoutHints(kLHintsTop | kLHintsExpandX,2,2,2,2));
+		TGVerticalFrame *pMyListVFrame = new TGVerticalFrame(pSetupFrame,UIS(139),UIS(42),kVerticalFrame);
+		pSetupFrame->AddFrame(pMyListVFrame, new TGLayoutHints(kLHintsTop | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(2)));
 		
 		// "fGroupFrame793" group frame
 		TGGroupFrame *pExcGFrame = new TGGroupFrame(pMyListVFrame,"Excitation Reaction");
-		pMyListVFrame->AddFrame(pExcGFrame, new TGLayoutHints(kLHintsTop | kLHintsExpandX | kLHintsFillX,5,5,20,2));
+		pMyListVFrame->AddFrame(pExcGFrame, new TGLayoutHints(kLHintsTop | kLHintsExpandX | kLHintsFillX,UIS(5),UIS(5),UIS(20),UIS(2)));
 		pExcGFrame->SetLayoutManager(new TGVerticalLayout(pExcGFrame));
 		
 			pUseCLX = new TGCheckButton(pExcGFrame,"Use Coulomb Excitation");
@@ -478,7 +479,7 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 			pUseCLX->SetWrapLength(-1);
 			pUseCLX->SetState(kButtonUp);
 			pUseCLX->Connect("Clicked()","StopSim",this,"ToggleCLX()");
-			pExcGFrame->AddFrame(pUseCLX, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,30,2,0,0));
+			pExcGFrame->AddFrame(pUseCLX, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(30),UIS(2),0,0));
 			
 			pUseTransfer = new TGCheckButton(pExcGFrame,"Use Transfer Reaction");
 			pUseTransfer->SetTextJustify(36);
@@ -486,21 +487,21 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 			pUseTransfer->SetWrapLength(-1);
 			pUseTransfer->SetState(kButtonUp);
 			pUseTransfer->Connect("Clicked()","StopSim",this,"ToggleTransfer()");
-			pExcGFrame->AddFrame(pUseTransfer, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,30,2,10,0));
+			pExcGFrame->AddFrame(pUseTransfer, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(30),UIS(2),UIS(10),0));
 					
 		//place the options in a scrollable VFrame
-		PhysOpt_Can = new TGCanvas(pSetupFrame, 100, 100, kFixedSize);
+		PhysOpt_Can = new TGCanvas(pSetupFrame, UIS(100), UIS(100), kFixedSize);
 		pSetupFrame->AddFrame(PhysOpt_Can, new TGLayoutHints(kLHintsExpandY | kLHintsExpandX));
 		
 		PhysOptVFrame  = new TGVerticalFrame(PhysOpt_Can->GetViewPort(),kVerticalFrame);
 		PhysOpt_Can->SetContainer(PhysOptVFrame);
 			
 		// vertical frame
-		pCLXVFrame = new TGVerticalFrame(PhysOptVFrame,59,20,kVerticalFrame);
-		PhysOptVFrame->AddFrame(pCLXVFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,18,10,0,10));
+		pCLXVFrame = new TGVerticalFrame(PhysOptVFrame,UIS(59),UIS(20),kVerticalFrame);
+		PhysOptVFrame->AddFrame(pCLXVFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(18),UIS(10),0,UIS(10)));
 			
 			pCLXLabel = new TGLabel(pCLXVFrame,"Coulomb Excitation Settings:");
-			pCLXLabel->SetTextFont(fClient->GetFont("-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*")->GetFontStruct());
+			pCLXLabel->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*"))->GetFontStruct());
 			pCLXVFrame->AddFrame(pCLXLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,0,0));
 			pCLXLabel->SetTextJustify(36);
 			pCLXLabel->SetMargins(0,0,0,0);
@@ -508,322 +509,322 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 					
 			// vertical frame
 			TGLabel *pCLXexcLabel = new TGLabel(pCLXVFrame,"Beam or Target - excitation will be chosen\naccording to the setting in 'Output'");
-			pCLXexcLabel->SetTextFont(fClient->GetFont("-*-*-bold-*-*-*-*-*-*-*-*-*-*-*")->GetFontStruct());
-			pCLXVFrame->AddFrame(pCLXexcLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,0,0,2,2));
+			pCLXexcLabel->SetTextFont(fClient->GetFont(UIFont("-*-*-bold-*-*-*-*-*-*-*-*-*-*-*"))->GetFontStruct());
+			pCLXVFrame->AddFrame(pCLXexcLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,0,0,UIS(2),UIS(2)));
 				
-			TGHorizontalFrame *pCLXBinningHFrame = new TGHorizontalFrame(pCLXVFrame,76,46,kHorizontalFrame);
-			pCLXVFrame->AddFrame(pCLXBinningHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,5,2));
+			TGHorizontalFrame *pCLXBinningHFrame = new TGHorizontalFrame(pCLXVFrame,UIS(76),UIS(46),kHorizontalFrame);
+			pCLXVFrame->AddFrame(pCLXBinningHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,UIS(5),UIS(2)));
 			
 				TGLabel *pCLXBinningLabel = new TGLabel(pCLXBinningHFrame,"Cross Section Energy Binning:");
-				pCLXBinningHFrame->AddFrame(pCLXBinningLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXBinningHFrame->AddFrame(pCLXBinningLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				pCLXBinningNumber= new TGNumberEntryField(pCLXBinningHFrame, -1, 25, TGNumberFormat::kNESReal,TGNumberFormat::kNEANonNegative);
-				pCLXBinningNumber->Resize(50,DefMatDensEntry->GetDefaultHeight());
-				pCLXBinningHFrame->AddFrame(pCLXBinningNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXBinningNumber->Resize(UIS(50),DefMatDensEntry->GetDefaultHeight());
+				pCLXBinningHFrame->AddFrame(pCLXBinningNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 							
 				TGLabel *pCLXBinningUnitLabel = new TGLabel(pCLXBinningHFrame,"MeV");
-				pCLXBinningHFrame->AddFrame(pCLXBinningUnitLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXBinningHFrame->AddFrame(pCLXBinningUnitLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 								
 			// ground state
-			TGHorizontalFrame *pCLXgsHFrame = new TGHorizontalFrame(pCLXVFrame,277,26,kHorizontalFrame);
-			pCLXVFrame->AddFrame(pCLXgsHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,5,2));
+			TGHorizontalFrame *pCLXgsHFrame = new TGHorizontalFrame(pCLXVFrame,UIS(277),UIS(26),kHorizontalFrame);
+			pCLXVFrame->AddFrame(pCLXgsHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,UIS(5),UIS(2)));
 				
 				TGLabel *pCLXgsJLabel = new TGLabel(pCLXgsHFrame,"Ground State:   Spin");
 				pCLXgsJLabel->SetTextJustify(36);
 				pCLXgsJLabel->SetMargins(0,0,0,0);
 				pCLXgsJLabel->SetWrapLength(-1);
-				pCLXgsHFrame->AddFrame(pCLXgsJLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXgsHFrame->AddFrame(pCLXgsJLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				pCLXgsJNumber = new TGNumberEntry(pCLXgsHFrame, 0,6,-1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEANonNegative);
-				pCLXgsJNumber->Resize(40,26);
-				pCLXgsHFrame->AddFrame(pCLXgsJNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXgsJNumber->Resize(UIS(40),UIS(26));
+				pCLXgsHFrame->AddFrame(pCLXgsJNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				TGLabel *pCLXgsPLabel = new TGLabel(pCLXgsHFrame,"Parity");
-				pCLXgsHFrame->AddFrame(pCLXgsPLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,10,2,2,2));
+				pCLXgsHFrame->AddFrame(pCLXgsPLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(10),UIS(2),UIS(2),UIS(2)));
 				
 				pCLXgsPNumber = new TGComboBox(pCLXgsHFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-				pCLXgsHFrame->AddFrame(pCLXgsPNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+				pCLXgsHFrame->AddFrame(pCLXgsPNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				pCLXgsPNumber->AddEntry("+ ",1);
 				pCLXgsPNumber->AddEntry("- ",0);
 				pCLXgsPNumber->Select(1);
-				pCLXgsPNumber->Resize(40,22);
+				pCLXgsPNumber->Resize(UIS(40),UIS(22));
 				
 			// excited state
-			TGHorizontalFrame *pCLXexHFrame = new TGHorizontalFrame(pCLXVFrame,277,26,kHorizontalFrame);
-			pCLXVFrame->AddFrame(pCLXexHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,5,2));
+			TGHorizontalFrame *pCLXexHFrame = new TGHorizontalFrame(pCLXVFrame,UIS(277),UIS(26),kHorizontalFrame);
+			pCLXVFrame->AddFrame(pCLXexHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,UIS(5),UIS(2)));
 				
 				TGLabel *pCLXexJLabel = new TGLabel(pCLXexHFrame,"Excited State:   Spin");
-				pCLXexHFrame->AddFrame(pCLXexJLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXexHFrame->AddFrame(pCLXexJLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				pCLXexJNumber = new TGNumberEntry(pCLXexHFrame, 2,6,-1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEANonNegative);
-				pCLXexJNumber->Resize(40,26);
-				pCLXexHFrame->AddFrame(pCLXexJNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXexJNumber->Resize(UIS(40),UIS(26));
+				pCLXexHFrame->AddFrame(pCLXexJNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				TGLabel *pCLXexPLabel = new TGLabel(pCLXexHFrame,"Parity");
-				pCLXexHFrame->AddFrame(pCLXexPLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,10,2,2,2));
+				pCLXexHFrame->AddFrame(pCLXexPLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(10),UIS(2),UIS(2),UIS(2)));
 				
 				pCLXexPNumber = new TGComboBox(pCLXexHFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-				pCLXexHFrame->AddFrame(pCLXexPNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+				pCLXexHFrame->AddFrame(pCLXexPNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				pCLXexPNumber->AddEntry("+ ",1);
 				pCLXexPNumber->AddEntry("- ",0);
 				pCLXexPNumber->Select(1);
-				pCLXexPNumber->Resize(40,22);	
+				pCLXexPNumber->Resize(UIS(40),UIS(22));	
 				
 				TGLabel *pCLXexELabel = new TGLabel(pCLXexHFrame,"Energy");
-				pCLXexHFrame->AddFrame(pCLXexELabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXexHFrame->AddFrame(pCLXexELabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				pCLXexENumber= new TGNumberEntryField(pCLXexHFrame, -1, 1000.0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-				pCLXexENumber->Resize(50,pCLXexENumber->GetDefaultHeight());
-				pCLXexHFrame->AddFrame(pCLXexENumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXexENumber->Resize(UIS(50),pCLXexENumber->GetDefaultHeight());
+				pCLXexHFrame->AddFrame(pCLXexENumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				TGLabel *pCLXexEUnitLabel = new TGLabel(pCLXexHFrame,"keV");
-				pCLXexHFrame->AddFrame(pCLXexEUnitLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXexHFrame->AddFrame(pCLXexEUnitLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 			// horizontal frame
-			TGHorizontalFrame *pCLXtransHFrame = new TGHorizontalFrame(pCLXVFrame,334,26,kHorizontalFrame);
-			pCLXVFrame->AddFrame(pCLXtransHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,5,2));
+			TGHorizontalFrame *pCLXtransHFrame = new TGHorizontalFrame(pCLXVFrame,UIS(334),UIS(26),kHorizontalFrame);
+			pCLXVFrame->AddFrame(pCLXtransHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,UIS(5),UIS(2)));
 				
 				TGLabel *pCLXtransLLabel = new TGLabel(pCLXtransHFrame,"Transition Multipole Order (L)");
-				pCLXtransHFrame->AddFrame(pCLXtransLLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXtransHFrame->AddFrame(pCLXtransLLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				pCLXtransLNumber = new TGNumberEntry(pCLXtransHFrame, 2,9,-1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEANonNegative);
-				pCLXtransLNumber->Resize(40,26);
-				pCLXtransHFrame->AddFrame(pCLXtransLNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXtransLNumber->Resize(UIS(40),UIS(26));
+				pCLXtransHFrame->AddFrame(pCLXtransLNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 			// horizontal frame
-			TGHorizontalFrame *pCLXtransMEHFrame = new TGHorizontalFrame(pCLXVFrame,334,26,kHorizontalFrame);
-			pCLXVFrame->AddFrame(pCLXtransMEHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,5,2));
+			TGHorizontalFrame *pCLXtransMEHFrame = new TGHorizontalFrame(pCLXVFrame,UIS(334),UIS(26),kHorizontalFrame);
+			pCLXVFrame->AddFrame(pCLXtransMEHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,UIS(5),UIS(2)));
 				TGLabel *pCLXtransM12Label = new TGLabel(pCLXtransMEHFrame,"red. Matrix Elements (efm^2):  Transition");
-				pCLXtransMEHFrame->AddFrame(pCLXtransM12Label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXtransMEHFrame->AddFrame(pCLXtransM12Label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				pCLXtransM12Number= new TGNumberEntryField(pCLXtransMEHFrame, -1, 10.0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-				pCLXtransM12Number->Resize(40,DefMatDensEntry->GetDefaultHeight());
-				pCLXtransMEHFrame->AddFrame(pCLXtransM12Number, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXtransM12Number->Resize(UIS(40),DefMatDensEntry->GetDefaultHeight());
+				pCLXtransMEHFrame->AddFrame(pCLXtransM12Number, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				TGLabel *pCLXtransM22Label = new TGLabel(pCLXtransMEHFrame,"Diagonal");
-				pCLXtransMEHFrame->AddFrame(pCLXtransM22Label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,8,2,2,2));
+				pCLXtransMEHFrame->AddFrame(pCLXtransM22Label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(8),UIS(2),UIS(2),UIS(2)));
 				
 				pCLXtransM22Number= new TGNumberEntryField(pCLXtransMEHFrame, -1, 0.0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-				pCLXtransM22Number->Resize(40,DefMatDensEntry->GetDefaultHeight());
-				pCLXtransMEHFrame->AddFrame(pCLXtransM22Number, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXtransM22Number->Resize(UIS(40),DefMatDensEntry->GetDefaultHeight());
+				pCLXtransMEHFrame->AddFrame(pCLXtransM22Number, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 
 			// horizontal frame
-			TGHorizontalFrame *pCLXenhanceHFrame = new TGHorizontalFrame(pCLXVFrame,142,26,kHorizontalFrame);
-			pCLXVFrame->AddFrame(pCLXenhanceHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,2,2));
+			TGHorizontalFrame *pCLXenhanceHFrame = new TGHorizontalFrame(pCLXVFrame,UIS(142),UIS(26),kHorizontalFrame);
+			pCLXVFrame->AddFrame(pCLXenhanceHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,UIS(2),UIS(2)));
 				
 				TGLabel *pCLXenhanceLabel = new TGLabel(pCLXenhanceHFrame,"Cross Section Enhancement Factor");
-				pCLXenhanceHFrame->AddFrame(pCLXenhanceLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXenhanceHFrame->AddFrame(pCLXenhanceLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				pCLXenhanceNumber= new TGNumberEntryField(pCLXenhanceHFrame, -1, 1.0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-				pCLXenhanceNumber->Resize(40,pCLXenhanceNumber->GetDefaultHeight());
-				pCLXenhanceHFrame->AddFrame(pCLXenhanceNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXenhanceNumber->Resize(UIS(40),pCLXenhanceNumber->GetDefaultHeight());
+				pCLXenhanceHFrame->AddFrame(pCLXenhanceNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 			// horizontal frame
-			TGHorizontalFrame *pCLXmaxEnergyClxHFrame = new TGHorizontalFrame(pCLXVFrame,142,26,kHorizontalFrame);
-			pCLXVFrame->AddFrame(pCLXmaxEnergyClxHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,2,2));
+			TGHorizontalFrame *pCLXmaxEnergyClxHFrame = new TGHorizontalFrame(pCLXVFrame,UIS(142),UIS(26),kHorizontalFrame);
+			pCLXVFrame->AddFrame(pCLXmaxEnergyClxHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,UIS(2),UIS(2)));
 				
 				TGLabel *pCLXmaxEnergyClxLabel = new TGLabel(pCLXmaxEnergyClxHFrame,"Max. energy for CLX:     ");
-				pCLXmaxEnergyClxHFrame->AddFrame(pCLXmaxEnergyClxLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXmaxEnergyClxHFrame->AddFrame(pCLXmaxEnergyClxLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				pCLXmaxEnergyClxNumber= new TGNumberEntryField(pCLXmaxEnergyClxHFrame, -1, 35, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-				pCLXmaxEnergyClxNumber->Resize(40,pCLXmaxEnergyClxNumber->GetDefaultHeight());
-				pCLXmaxEnergyClxHFrame->AddFrame(pCLXmaxEnergyClxNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXmaxEnergyClxNumber->Resize(UIS(40),pCLXmaxEnergyClxNumber->GetDefaultHeight());
+				pCLXmaxEnergyClxHFrame->AddFrame(pCLXmaxEnergyClxNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				ClxEnUnit = new TGComboBox(pCLXmaxEnergyClxHFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-				pCLXmaxEnergyClxHFrame->AddFrame(ClxEnUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+				pCLXmaxEnergyClxHFrame->AddFrame(ClxEnUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				ClxEnUnit->AddEntry("MeV",0);
 				ClxEnUnit->AddEntry("MeV/u",1);
-				ClxEnUnit->Resize(65,22);
+				ClxEnUnit->Resize(UIS(65),UIS(22));
 				ClxEnUnit->Select(1);
 				
 			// horizontal frame
-			TGHorizontalFrame *pCLXminEnergyDweikoHFrame = new TGHorizontalFrame(pCLXVFrame,142,26,kHorizontalFrame);
-			pCLXVFrame->AddFrame(pCLXminEnergyDweikoHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,2,2));
+			TGHorizontalFrame *pCLXminEnergyDweikoHFrame = new TGHorizontalFrame(pCLXVFrame,UIS(142),UIS(26),kHorizontalFrame);
+			pCLXVFrame->AddFrame(pCLXminEnergyDweikoHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,UIS(2),UIS(2)));
 				
 				TGLabel *pCLXminEnergyDweikoLabel = new TGLabel(pCLXminEnergyDweikoHFrame,"Min. energy for DWEIKO:");
-				pCLXminEnergyDweikoHFrame->AddFrame(pCLXminEnergyDweikoLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXminEnergyDweikoHFrame->AddFrame(pCLXminEnergyDweikoLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				pCLXminEnergyDweikoNumber= new TGNumberEntryField(pCLXminEnergyDweikoHFrame, -1, 25.0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-				pCLXminEnergyDweikoNumber->Resize(40,pCLXminEnergyDweikoNumber->GetDefaultHeight());
-				pCLXminEnergyDweikoHFrame->AddFrame(pCLXminEnergyDweikoNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXminEnergyDweikoNumber->Resize(UIS(40),pCLXminEnergyDweikoNumber->GetDefaultHeight());
+				pCLXminEnergyDweikoHFrame->AddFrame(pCLXminEnergyDweikoNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				DweikoEnUnit = new TGComboBox(pCLXminEnergyDweikoHFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-				pCLXminEnergyDweikoHFrame->AddFrame(DweikoEnUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+				pCLXminEnergyDweikoHFrame->AddFrame(DweikoEnUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				DweikoEnUnit->AddEntry("MeV",0);
 				DweikoEnUnit->AddEntry("MeV/u",1);
-				DweikoEnUnit->Resize(65,22);
+				DweikoEnUnit->Resize(UIS(65),UIS(22));
 				DweikoEnUnit->Select(1);
  				
 				
- 			TGHorizontalFrame *oSafeCoulexClxFrame = new TGHorizontalFrame(pCLXVFrame,142,26,kHorizontalFrame);
-			pCLXVFrame->AddFrame(oSafeCoulexClxFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,2,2));	
+ 			TGHorizontalFrame *oSafeCoulexClxFrame = new TGHorizontalFrame(pCLXVFrame,UIS(142),UIS(26),kHorizontalFrame);
+			pCLXVFrame->AddFrame(oSafeCoulexClxFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,UIS(2),UIS(2)));	
 				
 				oSafeCoulexClx = new TGCheckButton(oSafeCoulexClxFrame,"Use safe coulex condition with CLX. (Limit scattering angle)");
 				oSafeCoulexClx->SetTextJustify(36);
 				oSafeCoulexClx->SetMargins(0,0,0,0);
 				oSafeCoulexClx->SetWrapLength(-1);
-				oSafeCoulexClxFrame->AddFrame(oSafeCoulexClx, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,5,2));
+				oSafeCoulexClxFrame->AddFrame(oSafeCoulexClx, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(5),UIS(2)));
 				
 				
 				
-			TGHorizontalFrame *oSafeCoulexDweikoFrame = new TGHorizontalFrame(pCLXVFrame,142,26,kHorizontalFrame);
-			pCLXVFrame->AddFrame(oSafeCoulexDweikoFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,2,2));	
+			TGHorizontalFrame *oSafeCoulexDweikoFrame = new TGHorizontalFrame(pCLXVFrame,UIS(142),UIS(26),kHorizontalFrame);
+			pCLXVFrame->AddFrame(oSafeCoulexDweikoFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,UIS(2),UIS(2)));	
 				
 				oSafeCoulexDweiko = new TGCheckButton(oSafeCoulexDweikoFrame,"Use safe coulex condition with DWEIKO. (Limit scattering angle)");
 				oSafeCoulexDweiko->SetTextJustify(36);
 				oSafeCoulexDweiko->SetMargins(0,0,0,0);
 				oSafeCoulexDweiko->SetWrapLength(-1);
-				oSafeCoulexDweikoFrame->AddFrame(oSafeCoulexDweiko, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,5,2));
+				oSafeCoulexDweikoFrame->AddFrame(oSafeCoulexDweiko, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(5),UIS(2)));
 				
 				
 				
 			// horizontal frame
-			TGHorizontalFrame *pCLXmaxThetaCOMHFrame = new TGHorizontalFrame(pCLXVFrame,142,26,kHorizontalFrame);
-			pCLXVFrame->AddFrame(pCLXmaxThetaCOMHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,2,2));
+			TGHorizontalFrame *pCLXmaxThetaCOMHFrame = new TGHorizontalFrame(pCLXVFrame,UIS(142),UIS(26),kHorizontalFrame);
+			pCLXVFrame->AddFrame(pCLXmaxThetaCOMHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,UIS(2),UIS(2)));
 				
 				TGLabel *pCLXmaxThetaCOMLabel = new TGLabel(pCLXmaxThetaCOMHFrame,"Max. scattering angle used by DWEIKO (deg and COM):");
-				pCLXmaxThetaCOMHFrame->AddFrame(pCLXmaxThetaCOMLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXmaxThetaCOMHFrame->AddFrame(pCLXmaxThetaCOMLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				pCLXmaxThetaCOMNumber= new TGNumberEntryField(pCLXmaxThetaCOMHFrame, -1, 20.0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-				pCLXmaxThetaCOMNumber->Resize(40,pCLXmaxThetaCOMNumber->GetDefaultHeight());
-				pCLXmaxThetaCOMHFrame->AddFrame(pCLXmaxThetaCOMNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXmaxThetaCOMNumber->Resize(UIS(40),pCLXmaxThetaCOMNumber->GetDefaultHeight());
+				pCLXmaxThetaCOMHFrame->AddFrame(pCLXmaxThetaCOMNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			// horizontal frame
-			TGHorizontalFrame *pCLXangleBinningHFrame = new TGHorizontalFrame(pCLXVFrame,142,26,kHorizontalFrame);
-			pCLXVFrame->AddFrame(pCLXangleBinningHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,2,2));
+			TGHorizontalFrame *pCLXangleBinningHFrame = new TGHorizontalFrame(pCLXVFrame,UIS(142),UIS(26),kHorizontalFrame);
+			pCLXVFrame->AddFrame(pCLXangleBinningHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,UIS(2),UIS(2)));
 				
 				TGLabel *pCLXangleBinningLabel = new TGLabel(pCLXangleBinningHFrame,"Angle binning (step size of simulations):\nOnly 210 bins are possible for DWEIKO");
-				pCLXangleBinningHFrame->AddFrame(pCLXangleBinningLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXangleBinningHFrame->AddFrame(pCLXangleBinningLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				pCLXangleBinningNumber= new TGNumberEntryField(pCLXangleBinningHFrame, -1, 1.0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-				pCLXangleBinningNumber->Resize(40,pCLXangleBinningNumber->GetDefaultHeight());
-				pCLXangleBinningHFrame->AddFrame(pCLXangleBinningNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pCLXangleBinningNumber->Resize(UIS(40),pCLXangleBinningNumber->GetDefaultHeight());
+				pCLXangleBinningHFrame->AddFrame(pCLXangleBinningNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				
 				// vertical frame
-		pTransferVFrame = new TGVerticalFrame(PhysOptVFrame,59,20,kVerticalFrame);
-		PhysOptVFrame->AddFrame(pTransferVFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,20,2,10,2));
+		pTransferVFrame = new TGVerticalFrame(PhysOptVFrame,UIS(59),UIS(20),kVerticalFrame);
+		PhysOptVFrame->AddFrame(pTransferVFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),UIS(2),UIS(10),UIS(2)));
 			
 			pTransferLabel = new TGLabel(pTransferVFrame,"Transfer Reaction Settings:");
-			pTransferLabel->SetTextFont(fClient->GetFont("-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*")->GetFontStruct());
-			pTransferVFrame->AddFrame(pTransferLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,0,2));
+			pTransferLabel->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*"))->GetFontStruct());
+			pTransferVFrame->AddFrame(pTransferLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),0,UIS(2)));
 			pTransferLabel->SetTextJustify(36);
 			pTransferLabel->SetMargins(0,0,0,0);
 			pTransferLabel->SetWrapLength(-1);
 			
 			TGLabel *pTransferExcLabel = new TGLabel(pTransferVFrame,"Beam or Target - excitation will be chosen\naccording to the setting in 'Output'");
-			pTransferExcLabel->SetTextFont(fClient->GetFont("-*-*-bold-*-*-*-*-*-*-*-*-*-*-*")->GetFontStruct());
-			pTransferVFrame->AddFrame(pTransferExcLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			pTransferExcLabel->SetTextFont(fClient->GetFont(UIFont("-*-*-bold-*-*-*-*-*-*-*-*-*-*-*"))->GetFontStruct());
+			pTransferVFrame->AddFrame(pTransferExcLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			TGLabel *TransferXSecFileLabel = new TGLabel(pTransferVFrame,"File containing the Cross Section table:");
-			pTransferVFrame->AddFrame(TransferXSecFileLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			pTransferVFrame->AddFrame(TransferXSecFileLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			    
 			// vertical frame
-			TGHorizontalFrame *pTransferXSecHFrame = new TGHorizontalFrame(pTransferVFrame,76,46,kHorizontalFrame);
-			pTransferVFrame->AddFrame(pTransferXSecHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+			TGHorizontalFrame *pTransferXSecHFrame = new TGHorizontalFrame(pTransferVFrame,UIS(76),UIS(46),kHorizontalFrame);
+			pTransferVFrame->AddFrame(pTransferXSecHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 				
 				TransferXSecFileName = new TGTextEntry(pTransferXSecHFrame, new TGTextBuffer(15),-1);
 				TransferXSecFileName->SetMaxLength(4096);
 				TransferXSecFileName->SetAlignment(kTextLeft);
 				TransferXSecFileName->SetText("");
-				TransferXSecFileName->Resize(300,TransferXSecFileName->GetDefaultHeight());
-				pTransferXSecHFrame->AddFrame(TransferXSecFileName, new TGLayoutHints(kLHintsExpandX | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				TransferXSecFileName->Resize(UIS(300),TransferXSecFileName->GetDefaultHeight());
+				pTransferXSecHFrame->AddFrame(TransferXSecFileName, new TGLayoutHints(kLHintsExpandX | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				TGTextButton *TransferXSecFileButton = new TGTextButton(pTransferXSecHFrame,"Set..");
-				TransferXSecFileButton->Resize(90,22);
+				TransferXSecFileButton->Resize(UIS(90),UIS(22));
 				TransferXSecFileButton->Connect("Clicked()","StopSim",this,"SetTransferXSecFile()");			
-				pTransferXSecHFrame->AddFrame(TransferXSecFileButton, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pTransferXSecHFrame->AddFrame(TransferXSecFileButton, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				TGTextButton *TransferXSecInfoButton = new TGTextButton(pTransferXSecHFrame,"?");
-				TransferXSecInfoButton->Resize(20,22);
+				TransferXSecInfoButton->Resize(UIS(20),UIS(22));
 				TransferXSecInfoButton->Connect("Clicked()","StopSim",this,"TransferXSecInfo()");			
-				pTransferXSecHFrame->AddFrame(TransferXSecInfoButton, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pTransferXSecHFrame->AddFrame(TransferXSecInfoButton, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 			// excited state
-			TGHorizontalFrame *pTransferexHFrame = new TGHorizontalFrame(pTransferVFrame,277,26,kHorizontalFrame);
-			pTransferVFrame->AddFrame(pTransferexHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,10,2));
+			TGHorizontalFrame *pTransferexHFrame = new TGHorizontalFrame(pTransferVFrame,UIS(277),UIS(26),kHorizontalFrame);
+			pTransferVFrame->AddFrame(pTransferexHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(10),UIS(2)));
 				
 				TGLabel *pTransferexELabel = new TGLabel(pTransferexHFrame,"Excited State Energy");
-				pTransferexHFrame->AddFrame(pTransferexELabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pTransferexHFrame->AddFrame(pTransferexELabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				pTransferexENumber= new TGNumberEntryField(pTransferexHFrame, -1, 1000.0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-				pTransferexENumber->Resize(50,pTransferexENumber->GetDefaultHeight());
-				pTransferexHFrame->AddFrame(pTransferexENumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pTransferexENumber->Resize(UIS(50),pTransferexENumber->GetDefaultHeight());
+				pTransferexHFrame->AddFrame(pTransferexENumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				TGLabel *pTransferexEUnitLabel = new TGLabel(pTransferexHFrame,"keV");
-				pTransferexHFrame->AddFrame(pTransferexEUnitLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pTransferexHFrame->AddFrame(pTransferexEUnitLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			//reaction partner definitions
 			
 			TGLabel *pTransfer_reaction_label = new TGLabel(pTransferVFrame,"Reaction partner definition for Reaction A(B,C)D");
-			pTransfer_reaction_label->SetTextFont(fClient->GetFont("-*-helvetica-bold-*-*-*-12-*-*-*-*-*-*-*")->GetFontStruct());
-			pTransferVFrame->AddFrame(pTransfer_reaction_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,10,2));
+			pTransfer_reaction_label->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-bold-*-*-*-12-*-*-*-*-*-*-*"))->GetFontStruct());
+			pTransferVFrame->AddFrame(pTransfer_reaction_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(10),UIS(2)));
 			
 			TGLabel *pTransfer_reaction_label2 = new TGLabel(pTransferVFrame,"(B=Beam, A=Target Ion, C=target-like recoil, D=beam-like recoil)");
-			pTransfer_reaction_label2->SetTextFont(fClient->GetFont("-*-helvetica-bold-*-*-*-10-*-*-*-*-*-*-*")->GetFontStruct());
-			pTransferVFrame->AddFrame(pTransfer_reaction_label2, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			pTransfer_reaction_label2->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-bold-*-*-*-10-*-*-*-*-*-*-*"))->GetFontStruct());
+			pTransferVFrame->AddFrame(pTransfer_reaction_label2, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			// target nucleus
-			TGHorizontalFrame *pTransferT_HFrame = new TGHorizontalFrame(pTransferVFrame,334,26,kHorizontalFrame);
-			pTransferVFrame->AddFrame(pTransferT_HFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,5,2));
+			TGHorizontalFrame *pTransferT_HFrame = new TGHorizontalFrame(pTransferVFrame,UIS(334),UIS(26),kHorizontalFrame);
+			pTransferVFrame->AddFrame(pTransferT_HFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(5),UIS(2)));
 				
 				TGLabel *pTransferT_Z_head_label = new TGLabel(pTransferT_HFrame,"Target Ion ('A'): ");
-				pTransferT_HFrame->AddFrame(pTransferT_Z_head_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,47,2,2));
+				pTransferT_HFrame->AddFrame(pTransferT_Z_head_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(47),UIS(2),UIS(2)));
 				
 				TGLabel *pTransferT_Z_label = new TGLabel(pTransferT_HFrame,"Z=");
 				pTransferT_Z_label->SetTextJustify(36);
 				pTransferT_Z_label->SetMargins(0,0,0,0);
 				pTransferT_Z_label->SetWrapLength(-1);
-				pTransferT_HFrame->AddFrame(pTransferT_Z_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,0,2,2));
+				pTransferT_HFrame->AddFrame(pTransferT_Z_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),0,UIS(2),UIS(2)));
 				
 				pTransferT_Z_number = new TGNumberEntry(pTransferT_HFrame, (Double_t) 1,5,-1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAPositive);
-				pTransferT_HFrame->AddFrame(pTransferT_Z_number, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pTransferT_HFrame->AddFrame(pTransferT_Z_number, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				TGLabel *pTransferT_A_label = new TGLabel(pTransferT_HFrame,"A=");
 				pTransferT_A_label->SetTextJustify(36);
 				pTransferT_A_label->SetMargins(0,0,0,0);
 				pTransferT_A_label->SetWrapLength(-1);
-				pTransferT_HFrame->AddFrame(pTransferT_A_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,0,2,2));
+				pTransferT_HFrame->AddFrame(pTransferT_A_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),0,UIS(2),UIS(2)));
 				
 				pTransferT_A_number = new TGNumberEntry(pTransferT_HFrame, (Double_t) 1,5,-1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAPositive);
-				pTransferT_HFrame->AddFrame(pTransferT_A_number, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pTransferT_HFrame->AddFrame(pTransferT_A_number, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 			// target-like recoil
-			TGHorizontalFrame *pTransferTrecoil_HFrame = new TGHorizontalFrame(pTransferVFrame,334,26,kHorizontalFrame);
-			pTransferVFrame->AddFrame(pTransferTrecoil_HFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,5,2));
+			TGHorizontalFrame *pTransferTrecoil_HFrame = new TGHorizontalFrame(pTransferVFrame,UIS(334),UIS(26),kHorizontalFrame);
+			pTransferVFrame->AddFrame(pTransferTrecoil_HFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(5),UIS(2)));
 				
 				TGLabel *pTransferTrecoil_Z_head_label = new TGLabel(pTransferTrecoil_HFrame,"Target-like Recoil ('C'): ");
-				pTransferTrecoil_HFrame->AddFrame(pTransferTrecoil_Z_head_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pTransferTrecoil_HFrame->AddFrame(pTransferTrecoil_Z_head_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				TGLabel *pTransferTrecoil_Z_label = new TGLabel(pTransferTrecoil_HFrame,"Z=");
 				pTransferTrecoil_Z_label->SetTextJustify(36);
 				pTransferTrecoil_Z_label->SetMargins(0,0,0,0);
 				pTransferTrecoil_Z_label->SetWrapLength(-1);
-				pTransferTrecoil_HFrame->AddFrame(pTransferTrecoil_Z_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,0,2,2));
+				pTransferTrecoil_HFrame->AddFrame(pTransferTrecoil_Z_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),0,UIS(2),UIS(2)));
 				
 				pTransferTrecoil_Z_number = new TGNumberEntry(pTransferTrecoil_HFrame, (Double_t) 1,5,-1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAPositive);
-				pTransferTrecoil_HFrame->AddFrame(pTransferTrecoil_Z_number, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pTransferTrecoil_HFrame->AddFrame(pTransferTrecoil_Z_number, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				TGLabel *pTransferTrecoil_A_label = new TGLabel(pTransferTrecoil_HFrame,"A=");
 				pTransferTrecoil_A_label->SetTextJustify(36);
 				pTransferTrecoil_A_label->SetMargins(0,0,0,0);
 				pTransferTrecoil_A_label->SetWrapLength(-1);
-				pTransferTrecoil_HFrame->AddFrame(pTransferTrecoil_A_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,0,2,2));
+				pTransferTrecoil_HFrame->AddFrame(pTransferTrecoil_A_label, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),0,UIS(2),UIS(2)));
 				
 				pTransferTrecoil_A_number = new TGNumberEntry(pTransferTrecoil_HFrame, (Double_t) 1,5,-1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAPositive);
-				pTransferTrecoil_HFrame->AddFrame(pTransferTrecoil_A_number, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pTransferTrecoil_HFrame->AddFrame(pTransferTrecoil_A_number, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 			// horizontal frame
-			TGHorizontalFrame *pTransferEnhanceHFrame = new TGHorizontalFrame(pTransferVFrame,142,26,kHorizontalFrame);
-			pTransferVFrame->AddFrame(pTransferEnhanceHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,10,2));
+			TGHorizontalFrame *pTransferEnhanceHFrame = new TGHorizontalFrame(pTransferVFrame,UIS(142),UIS(26),kHorizontalFrame);
+			pTransferVFrame->AddFrame(pTransferEnhanceHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(10),UIS(2)));
 				
 				TGLabel *pTransferEnhanceLabel = new TGLabel(pTransferEnhanceHFrame,"Cross Section Enhancement Factor");
-				pTransferEnhanceHFrame->AddFrame(pTransferEnhanceLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pTransferEnhanceHFrame->AddFrame(pTransferEnhanceLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				pTransferEnhanceNumber= new TGNumberEntryField(pTransferEnhanceHFrame, -1, 1.0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-				pTransferEnhanceNumber->Resize(40,pTransferEnhanceNumber->GetDefaultHeight());
-				pTransferEnhanceHFrame->AddFrame(pTransferEnhanceNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				pTransferEnhanceNumber->Resize(UIS(40),pTransferEnhanceNumber->GetDefaultHeight());
+				pTransferEnhanceHFrame->AddFrame(pTransferEnhanceNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 /// Stopping Powers: External and Scaling
 	TGCompositeFrame *sSetupFrame;
@@ -831,175 +832,175 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 	sSetupFrame->SetLayoutManager(new TGVerticalLayout(sSetupFrame));
 		
 		TGGroupFrame *StopExternalGFrame = new TGGroupFrame(sSetupFrame,"External stopping-powers");
-		sSetupFrame->AddFrame(StopExternalGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,2,2,8,0));
+		sSetupFrame->AddFrame(StopExternalGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(2),UIS(2),UIS(8),0));
 		
 			// vertical frame
-			TGVerticalFrame *sExternalVFrame = new TGVerticalFrame(StopExternalGFrame,325,26,kVerticalFrame);
-			StopExternalGFrame->AddFrame(sExternalVFrame, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsFillX | kLHintsTop,-5,-5,0,0));
+			TGVerticalFrame *sExternalVFrame = new TGVerticalFrame(StopExternalGFrame,UIS(325),UIS(26),kVerticalFrame);
+			StopExternalGFrame->AddFrame(sExternalVFrame, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsFillX | kLHintsTop,UIS(-5),UIS(-5),0,0));
 	
 				// horizontal frame
-				TGHorizontalFrame *sExternalHFrame = new TGHorizontalFrame(sExternalVFrame,142,26,kHorizontalFrame);
+				TGHorizontalFrame *sExternalHFrame = new TGHorizontalFrame(sExternalVFrame,UIS(142),UIS(26),kHorizontalFrame);
 				sExternalVFrame->AddFrame(sExternalHFrame, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsFillX | kLHintsTop,0,0,0,0));
 					
 					// vertical frame
-					TGVerticalFrame *sExternalElVFrame = new TGVerticalFrame(sExternalHFrame,325,26,kVerticalFrame);
+					TGVerticalFrame *sExternalElVFrame = new TGVerticalFrame(sExternalHFrame,UIS(325),UIS(26),kVerticalFrame);
 					sExternalHFrame->AddFrame(sExternalElVFrame, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsFillX | kLHintsTop,0,0,0,0));
 					
 						TGTextButton *sReadElFileButton = new TGTextButton(sExternalElVFrame,"Read electronic dE/dx");
 						sReadElFileButton->Connect("Clicked()", "StopSim", this, "ExtStopPower(=1)");	
-						sReadElFileButton->Resize(63,22);
-						sExternalElVFrame->AddFrame(sReadElFileButton, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsFillX | kLHintsCenterY,0,0,6,5));
+						sReadElFileButton->Resize(UIS(63),UIS(22));
+						sExternalElVFrame->AddFrame(sReadElFileButton, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsFillX | kLHintsCenterY,0,0,UIS(6),UIS(5)));
 						
 						// horizontal frame
-						TGHorizontalFrame *sExtElRemHFrame = new TGHorizontalFrame(sExternalElVFrame,142,26,kHorizontalFrame);
+						TGHorizontalFrame *sExtElRemHFrame = new TGHorizontalFrame(sExternalElVFrame,UIS(142),UIS(26),kHorizontalFrame);
 						sExternalElVFrame->AddFrame(sExtElRemHFrame, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsFillX | kLHintsTop,0,0,0,0));
 						
 							// combo box
 							extElCombo = new TGComboBox(sExtElRemHFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);				
-							extElCombo->Resize(134,22);
+							extElCombo->Resize(UIS(134),UIS(22));
 							extElCombo->Select(-1);
 // 							extElCombo->AddEntry("140Ba in Gadolinium", 0);
 // 							extElCombo->AddEntry("120Sn in Aluminium", 1);
-							sExtElRemHFrame->AddFrame(extElCombo, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,1,0,0,0));
+							sExtElRemHFrame->AddFrame(extElCombo, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(1),0,0,0));
 							
 							TGTextButton *remExtElButton = new TGTextButton(sExtElRemHFrame,"Remove");
 							remExtElButton->SetTextJustify(36);
 							remExtElButton->SetMargins(0,0,0,0);
 							remExtElButton->SetWrapLength(-1);
-							remExtElButton->Resize(85,22);
+							remExtElButton->Resize(UIS(85),UIS(22));
 							remExtElButton->Connect("Clicked()", "StopSim", this, "ExtStopPower(=-1)");     
-							sExtElRemHFrame->AddFrame(remExtElButton, new TGLayoutHints(kLHintsRight | kLHintsCenterY,3,0,0,0));
+							sExtElRemHFrame->AddFrame(remExtElButton, new TGLayoutHints(kLHintsRight | kLHintsCenterY,UIS(3),0,0,0));
 						
 						
 						
 					// vertical frame
-					TGVerticalFrame *sExternalNucVFrame = new TGVerticalFrame(sExternalHFrame,325,26,kVerticalFrame);
-					sExternalHFrame->AddFrame(sExternalNucVFrame, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsFillX | kLHintsTop,5,0,0,0));
+					TGVerticalFrame *sExternalNucVFrame = new TGVerticalFrame(sExternalHFrame,UIS(325),UIS(26),kVerticalFrame);
+					sExternalHFrame->AddFrame(sExternalNucVFrame, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsFillX | kLHintsTop,UIS(5),0,0,0));
 					
 						TGTextButton *sReadNucFileButton = new TGTextButton(sExternalNucVFrame,"Read nuclear dE/dx");
 						sReadNucFileButton->Connect("Clicked()", "StopSim", this, "ExtStopPower(=2)");	
-						sReadNucFileButton->Resize(63,22);
-						sExternalNucVFrame->AddFrame(sReadNucFileButton, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsFillX | kLHintsCenterY,0,1,6,5));
+						sReadNucFileButton->Resize(UIS(63),UIS(22));
+						sExternalNucVFrame->AddFrame(sReadNucFileButton, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsFillX | kLHintsCenterY,0,UIS(1),UIS(6),UIS(5)));
 						
 						// horizontal frame
-						TGHorizontalFrame *sExtNucRemHFrame = new TGHorizontalFrame(sExternalNucVFrame,142,26,kHorizontalFrame);
+						TGHorizontalFrame *sExtNucRemHFrame = new TGHorizontalFrame(sExternalNucVFrame,UIS(142),UIS(26),kHorizontalFrame);
 						sExternalNucVFrame->AddFrame(sExtNucRemHFrame, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsFillX | kLHintsTop,0,0,0,0));
 						
 							// combo box
 							extNucCombo = new TGComboBox(sExtNucRemHFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);				
-							extNucCombo->Resize(130,22);
+							extNucCombo->Resize(UIS(130),UIS(22));
 							extNucCombo->Select(-1);/*
 							extNucCombo->AddEntry("140Ba in Gadolinium", 0);
 							extNucCombo->AddEntry("120Sn in Aluminium", 1);*/
-							sExtNucRemHFrame->AddFrame(extNucCombo, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,1,0,0,0));
+							sExtNucRemHFrame->AddFrame(extNucCombo, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(1),0,0,0));
 							
 							TGTextButton *remExtNucButton = new TGTextButton(sExtNucRemHFrame,"Remove");
 							remExtNucButton->SetTextJustify(36);
 							remExtNucButton->SetMargins(0,0,0,0);
 							remExtNucButton->SetWrapLength(-1);
-							remExtNucButton->Resize(85,22);
+							remExtNucButton->Resize(UIS(85),UIS(22));
 							remExtNucButton->Connect("Clicked()", "StopSim", this, "ExtStopPower(=-2)");     
-							sExtNucRemHFrame->AddFrame(remExtNucButton, new TGLayoutHints(kLHintsRight | kLHintsCenterY,3,1,0,0));
+							sExtNucRemHFrame->AddFrame(remExtNucButton, new TGLayoutHints(kLHintsRight | kLHintsCenterY,UIS(3),UIS(1),0,0));
 							
 					TGTextButton *extStoppingHelpButton = new TGTextButton(sExternalHFrame,"?");
 					extStoppingHelpButton->Connect("Clicked()", "StopSim", this, "ShowHelpExtStopping()");	
-					extStoppingHelpButton->Resize(63,22);
-					sExternalHFrame->AddFrame(extStoppingHelpButton, new TGLayoutHints(kLHintsRight | kLHintsExpandY | kLHintsFillY | kLHintsCenterY,5,0,6,0));
+					extStoppingHelpButton->Resize(UIS(63),UIS(22));
+					sExternalHFrame->AddFrame(extStoppingHelpButton, new TGLayoutHints(kLHintsRight | kLHintsExpandY | kLHintsFillY | kLHintsCenterY,UIS(5),0,UIS(6),0));
 						
 					
 			
 			TGHorizontal3DLine *fHorizontal3DLine1460 = new TGHorizontal3DLine(sExternalVFrame);
-			sExternalVFrame->AddFrame(fHorizontal3DLine1460, new TGLayoutHints(kLHintsExpandX | kLHintsTop,10,10,8,8));
+			sExternalVFrame->AddFrame(fHorizontal3DLine1460, new TGLayoutHints(kLHintsExpandX | kLHintsTop,UIS(10),UIS(10),UIS(8),UIS(8)));
 			
 			// horizontal frame
-			TGHorizontalFrame *sExtParseHFrame = new TGHorizontalFrame(sExternalVFrame,142,26,kHorizontalFrame);
+			TGHorizontalFrame *sExtParseHFrame = new TGHorizontalFrame(sExternalVFrame,UIS(142),UIS(26),kHorizontalFrame);
 			sExternalVFrame->AddFrame(sExtParseHFrame, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsFillX | kLHintsTop,0,0,0,0));
 		
 				TGTextButton *ParseSrimButton = new TGTextButton(sExtParseHFrame,"Parse SRIM output");
 				ParseSrimButton->Connect("Clicked()", "StopSim", this, "ParseSRIM()");	
-				ParseSrimButton->Resize(63,22);
-				sExtParseHFrame->AddFrame(ParseSrimButton, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsFillX | kLHintsCenterY,0,0,0,2));
+				ParseSrimButton->Resize(UIS(63),UIS(22));
+				sExtParseHFrame->AddFrame(ParseSrimButton, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsFillX | kLHintsCenterY,0,0,0,UIS(2)));
 		
 				TGTextButton *ParseSrimHelpButton = new TGTextButton(sExtParseHFrame,"?");
 				ParseSrimHelpButton->Connect("Clicked()", "StopSim", this, "ShowHelpParseSRIM()");	
-				ParseSrimHelpButton->Resize(63,22);
-				sExtParseHFrame->AddFrame(ParseSrimHelpButton, new TGLayoutHints(kLHintsRight | kLHintsCenterY,5,0,0,2));
+				ParseSrimHelpButton->Resize(UIS(63),UIS(22));
+				sExtParseHFrame->AddFrame(ParseSrimHelpButton, new TGLayoutHints(kLHintsRight | kLHintsCenterY,UIS(5),0,0,UIS(2)));
 				
 				
 		TGGroupFrame *StopScalingGFrame = new TGGroupFrame(sSetupFrame,"Scaling");
-		sSetupFrame->AddFrame(StopScalingGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,2,2,6,2));
+		sSetupFrame->AddFrame(StopScalingGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(2),UIS(2),UIS(6),UIS(2)));
 			
-			TGVerticalFrame *stoppingVFrame = new TGVerticalFrame(StopScalingGFrame,325,26,kVerticalFrame);
-			StopScalingGFrame->AddFrame(stoppingVFrame, new TGLayoutHints(kLHintsExpandX | kLHintsTop,-5,-5,0,0));
+			TGVerticalFrame *stoppingVFrame = new TGVerticalFrame(StopScalingGFrame,UIS(325),UIS(26),kVerticalFrame);
+			StopScalingGFrame->AddFrame(stoppingVFrame, new TGLayoutHints(kLHintsExpandX | kLHintsTop,UIS(-5),UIS(-5),0,0));
 			
 				//  Add Point (Electronic Stopping)
-				TGHorizontalFrame *uPointElHFrame = new TGHorizontalFrame(stoppingVFrame,330,26,kHorizontalFrame);
+				TGHorizontalFrame *uPointElHFrame = new TGHorizontalFrame(stoppingVFrame,UIS(330),UIS(26),kHorizontalFrame);
 				stoppingVFrame->AddFrame(uPointElHFrame, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,0,0));
 				
 					TGLabel *betaElLabel = new TGLabel(uPointElHFrame,"Electronic:  v/c");
 					betaElLabel->SetTextJustify(36);
 					betaElLabel->SetMargins(0,0,0,0);
 					betaElLabel->SetWrapLength(-1);
-					uPointElHFrame->AddFrame(betaElLabel, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+					uPointElHFrame->AddFrame(betaElLabel, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 					
 					betaElNumber = new TGNumberEntry(uPointElHFrame, (Double_t) 0,5,-1,
 					      TGNumberFormat::kNESReal,
 					      TGNumberFormat::kNEANonNegative,
 					      TGNumberFormat::kNELLimitMinMax, 0,1);
-					uPointElHFrame->AddFrame(betaElNumber, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+					uPointElHFrame->AddFrame(betaElNumber, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 					
 					TGLabel *dDEDXEllabel = new TGLabel(uPointElHFrame,"dE/dx in %");
 					dDEDXEllabel->SetTextJustify(36);
 					dDEDXEllabel->SetMargins(0,0,0,0);
 					dDEDXEllabel->SetWrapLength(-1);
-					uPointElHFrame->AddFrame(dDEDXEllabel, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,11,2,2,2));
+					uPointElHFrame->AddFrame(dDEDXEllabel, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(11),UIS(2),UIS(2),UIS(2)));
 					
 					dDEDXElnumber = new TGNumberEntry(uPointElHFrame, (Double_t) 100.,7,-1,
 					      TGNumberFormat::kNESReal,
 					      TGNumberFormat::kNEANonNegative);
-					uPointElHFrame->AddFrame(dDEDXElnumber, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+					uPointElHFrame->AddFrame(dDEDXElnumber, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 					
 					TGTextButton *AddPtElButton = new TGTextButton(uPointElHFrame,"Add Point");
 					AddPtElButton->Connect("Clicked()", "StopSim", this, "AddErrPt(=1)");	
-					AddPtElButton->Resize(63,22);
-					uPointElHFrame->AddFrame(AddPtElButton, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+					AddPtElButton->Resize(UIS(63),UIS(22));
+					uPointElHFrame->AddFrame(AddPtElButton, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 					
 				//  Add Point (Nuclear Stopping)
-				TGHorizontalFrame *uPointNucHFrame = new TGHorizontalFrame(stoppingVFrame,330,26,kHorizontalFrame);
+				TGHorizontalFrame *uPointNucHFrame = new TGHorizontalFrame(stoppingVFrame,UIS(330),UIS(26),kHorizontalFrame);
 				stoppingVFrame->AddFrame(uPointNucHFrame, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,0,0));
 				
 					TGLabel *betaNucLabel = new TGLabel(uPointNucHFrame,"Nuclear:     v/c");
 					betaNucLabel->SetTextJustify(36);
 					betaNucLabel->SetMargins(0,0,0,0);
 					betaNucLabel->SetWrapLength(-1);
-					uPointNucHFrame->AddFrame(betaNucLabel, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+					uPointNucHFrame->AddFrame(betaNucLabel, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 					
 					betaNucNumber = new TGNumberEntry(uPointNucHFrame, (Double_t) 0,5,-1,
 					      TGNumberFormat::kNESReal,
 					      TGNumberFormat::kNEANonNegative,
 					      TGNumberFormat::kNELLimitMinMax, 0,1);
-					uPointNucHFrame->AddFrame(betaNucNumber, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+					uPointNucHFrame->AddFrame(betaNucNumber, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 					
 					TGLabel *dDEDXNuclabel = new TGLabel(uPointNucHFrame,"dE/dx in %");
 					dDEDXNuclabel->SetTextJustify(36);
 					dDEDXNuclabel->SetMargins(0,0,0,0);
 					dDEDXNuclabel->SetWrapLength(-1);
-					uPointNucHFrame->AddFrame(dDEDXNuclabel, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,11,2,2,2));
+					uPointNucHFrame->AddFrame(dDEDXNuclabel, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(11),UIS(2),UIS(2),UIS(2)));
 					
 					dDEDXNucnumber = new TGNumberEntry(uPointNucHFrame, (Double_t) 100.,7,-1,
 					      TGNumberFormat::kNESReal,
 					      TGNumberFormat::kNEANonNegative);
-					uPointNucHFrame->AddFrame(dDEDXNucnumber, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+					uPointNucHFrame->AddFrame(dDEDXNucnumber, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 					
 					TGTextButton *AddPtNucButton = new TGTextButton(uPointNucHFrame,"Add Point");
 					AddPtNucButton->Connect("Clicked()", "StopSim", this, "AddErrPt(=2)");     
-					AddPtNucButton->Resize(63,22);
-					uPointNucHFrame->AddFrame(AddPtNucButton, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+					AddPtNucButton->Resize(UIS(63),UIS(22));
+					uPointNucHFrame->AddFrame(AddPtNucButton, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 
 
 				// embedded canvas
-				TRootEmbeddedCanvas *stoppingEmbCanvas = new TRootEmbeddedCanvas(0,stoppingVFrame,420,180);
-				stoppingVFrame->AddFrame(stoppingEmbCanvas, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+				TRootEmbeddedCanvas *stoppingEmbCanvas = new TRootEmbeddedCanvas(0,stoppingVFrame,UIS(420),UIS(180));
+				stoppingVFrame->AddFrame(stoppingEmbCanvas, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 				stoppingCanvas = stoppingEmbCanvas->GetCanvas();
 				stoppingCanvas->SetBorderMode(0);
 				stoppingCanvas->cd();
@@ -1042,97 +1043,97 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 				delete y_El;
 				
 				// horizontal frame
-				TGHorizontalFrame *uRemPtElHFrame = new TGHorizontalFrame(stoppingVFrame,328,26,kHorizontalFrame);
-				stoppingVFrame->AddFrame(uRemPtElHFrame, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,0));
+				TGHorizontalFrame *uRemPtElHFrame = new TGHorizontalFrame(stoppingVFrame,UIS(328),UIS(26),kHorizontalFrame);
+				stoppingVFrame->AddFrame(uRemPtElHFrame, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),0));
 
 					// combo box
 					uPtElCombo = new TGComboBox(uRemPtElHFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);				
-					uPtElCombo->Resize(232,22);
+					uPtElCombo->Resize(UIS(232),UIS(22));
 					uPtElCombo->Select(-1);
-					uRemPtElHFrame->AddFrame(uPtElCombo, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+					uRemPtElHFrame->AddFrame(uPtElCombo, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 					
 					TGTextButton *remPtElButton = new TGTextButton(uRemPtElHFrame," Remove Point (El)  ");
 					remPtElButton->SetTextJustify(36);
 					remPtElButton->SetMargins(0,0,0,0);
 					remPtElButton->SetWrapLength(-1);
-					remPtElButton->Resize(85,22);
+					remPtElButton->Resize(UIS(85),UIS(22));
 					remPtElButton->Connect("Clicked()", "StopSim", this, "RemErrPt(=1)");	
-					uRemPtElHFrame->AddFrame(remPtElButton, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,5,2,2,2));
+					uRemPtElHFrame->AddFrame(remPtElButton, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(5),UIS(2),UIS(2),UIS(2)));
 					
 				// horizontal frame
-				TGHorizontalFrame *uRemPtNucHFrame = new TGHorizontalFrame(stoppingVFrame,328,26,kHorizontalFrame);
-				stoppingVFrame->AddFrame(uRemPtNucHFrame, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,0,2));
+				TGHorizontalFrame *uRemPtNucHFrame = new TGHorizontalFrame(stoppingVFrame,UIS(328),UIS(26),kHorizontalFrame);
+				stoppingVFrame->AddFrame(uRemPtNucHFrame, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),0,UIS(2)));
 
 					// combo box
 					uPtNucCombo = new TGComboBox(uRemPtNucHFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);				
-					uPtNucCombo->Resize(232,22);
+					uPtNucCombo->Resize(UIS(232),UIS(22));
 					uPtNucCombo->Select(-1);
-					uRemPtNucHFrame->AddFrame(uPtNucCombo, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+					uRemPtNucHFrame->AddFrame(uPtNucCombo, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 					
 					TGTextButton *remPtNucButton = new TGTextButton(uRemPtNucHFrame,"Remove Point (Nuc)");
 					remPtNucButton->SetTextJustify(36);
 					remPtNucButton->SetMargins(0,0,0,0);
 					remPtNucButton->SetWrapLength(-1);
-					remPtNucButton->Resize(85,22);
+					remPtNucButton->Resize(UIS(85),UIS(22));
 					remPtNucButton->Connect("Clicked()", "StopSim", this, "RemErrPt(=2)");     
-					uRemPtNucHFrame->AddFrame(remPtNucButton, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,5,2,2,2));
+					uRemPtNucHFrame->AddFrame(remPtNucButton, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(5),UIS(2),UIS(2),UIS(2)));
 					
 				
 /// Output Setup
 	oSetupFrame = TabFrame->AddTab("Output");
 	oSetupFrame->SetLayoutManager(new TGVerticalLayout(oSetupFrame));
 		
-		TGHorizontalFrame *oFileHFrame = new TGHorizontalFrame(oSetupFrame,325,26,kHorizontalFrame);
-		oSetupFrame->AddFrame(oFileHFrame, new TGLayoutHints(kLHintsExpandX | kLHintsTop,5,5,20,2));
+		TGHorizontalFrame *oFileHFrame = new TGHorizontalFrame(oSetupFrame,UIS(325),UIS(26),kHorizontalFrame);
+		oSetupFrame->AddFrame(oFileHFrame, new TGLayoutHints(kLHintsExpandX | kLHintsTop,UIS(5),UIS(5),UIS(20),UIS(2)));
 		
 			TGLabel *oFileLabel = new TGLabel(oFileHFrame,"Output File");
 			oFileLabel->SetTextJustify(36);
 			oFileLabel->SetMargins(0,0,0,0);
 			oFileLabel->SetWrapLength(-1);
-			oFileHFrame->AddFrame(oFileLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			oFileHFrame->AddFrame(oFileLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			oFileName = new TGTextEntry(oFileHFrame, new TGTextBuffer(15),-1);
 			oFileName->SetMaxLength(4096);
 			oFileName->SetAlignment(kTextLeft);
 			oFileName->SetText("Stopmat.root");
-			oFileName->Resize(300,oFileName->GetDefaultHeight());
-			oFileHFrame->AddFrame(oFileName, new TGLayoutHints(kLHintsExpandX | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			oFileName->Resize(UIS(300),oFileName->GetDefaultHeight());
+			oFileHFrame->AddFrame(oFileName, new TGLayoutHints(kLHintsExpandX | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			TGTextButton *oFileButton = new TGTextButton(oFileHFrame,"Set..");
-			oFileButton->Resize(90,22);
+			oFileButton->Resize(UIS(90),UIS(22));
 			oFileButton->Connect("Clicked()","StopSim",this,"SetOutFile()");			
-			oFileHFrame->AddFrame(oFileButton, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			oFileHFrame->AddFrame(oFileButton, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 
 		
 
 		// "fGroupFrame793" group frame
 		TGGroupFrame *oTimeGFrame = new TGGroupFrame(oSetupFrame,"Stopping Matrix Settings");
-		oSetupFrame->AddFrame(oTimeGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,5,5,20,2));
+		oSetupFrame->AddFrame(oTimeGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(5),UIS(5),UIS(20),UIS(2)));
 			
 			// horizontal frame
-			TGHorizontalFrame *oTResHFrame = new TGHorizontalFrame(oTimeGFrame,210,26,kHorizontalFrame);
-			oTimeGFrame->AddFrame(oTResHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+			TGHorizontalFrame *oTResHFrame = new TGHorizontalFrame(oTimeGFrame,UIS(210),UIS(26),kHorizontalFrame);
+			oTimeGFrame->AddFrame(oTResHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 			oTimeGFrame->SetLayoutManager(new TGVerticalLayout(oTimeGFrame));
 			
 				TGLabel *oTResLabel = new TGLabel(oTResHFrame,"Time Resolution");
 				oTResLabel->SetTextJustify(36);
 				oTResLabel->SetMargins(0,0,0,0);
 				oTResLabel->SetWrapLength(-1);
-				oTResHFrame->AddFrame(oTResLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				oTResHFrame->AddFrame(oTResLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				oTResNumber= new TGNumberEntryField(oTResHFrame, -1, 0.005, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-				oTResNumber->Resize(50,oTResNumber->GetDefaultHeight());
-				oTResHFrame->AddFrame(oTResNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				oTResNumber->Resize(UIS(50),oTResNumber->GetDefaultHeight());
+				oTResHFrame->AddFrame(oTResNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 				TGLabel *oTResUnit = new TGLabel(oTResHFrame,"ps");
 				oTResUnit->SetTextJustify(36);
 				oTResUnit->SetMargins(0,0,0,0);
 				oTResUnit->SetWrapLength(-1);
-				oTResHFrame->AddFrame(oTResUnit, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				oTResHFrame->AddFrame(oTResUnit, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 		// "fGroupFrame855" group frame
 		oEffGFrame = new TGGroupFrame(oSetupFrame,"Track Selection");
-		oSetupFrame->AddFrame(oEffGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,5,5,10,2));
+		oSetupFrame->AddFrame(oEffGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(5),UIS(5),UIS(10),UIS(2)));
 		oEffGFrame->SetLayoutManager(new TGVerticalLayout(oEffGFrame));
 					
 			// track beam- or target like ion
@@ -1154,144 +1155,144 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 			oForceExc->SetTextJustify(36);
 			oForceExc->SetMargins(0,0,0,0);
 			oForceExc->SetWrapLength(-1);
-			oEffGFrame->AddFrame(oForceExc, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,5,2));
+			oEffGFrame->AddFrame(oForceExc, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(5),UIS(2)));
 
 			// horizontal frame
-			TGHorizontalFrame *oKillTrackHFrame = new TGHorizontalFrame(oEffGFrame,191,26,kHorizontalFrame);
-			oEffGFrame->AddFrame(oKillTrackHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,5,2));
+			TGHorizontalFrame *oKillTrackHFrame = new TGHorizontalFrame(oEffGFrame,UIS(191),UIS(26),kHorizontalFrame);
+			oEffGFrame->AddFrame(oKillTrackHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(5),UIS(2)));
 			
 			TGLabel *oKillTrackLabel = new TGLabel(oKillTrackHFrame,"Kill Tracking of unexcited Ions");
 			oKillTrackLabel->SetTextJustify(36);
 			oKillTrackLabel->SetMargins(0,0,0,0);
 			oKillTrackLabel->SetWrapLength(-1);
-			oKillTrackHFrame->AddFrame(oKillTrackLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			oKillTrackHFrame->AddFrame(oKillTrackLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 
 			// combo box
 			oKillTrackCombo = new TGComboBox(oKillTrackHFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
 			oKillTrackCombo->AddEntry("never",0);
 			oKillTrackCombo->AddEntry("in layer 2",1);
 			oKillTrackCombo->AddEntry("in layer 3 ",2);
-			oKillTrackCombo->Resize(90,22);
+			oKillTrackCombo->Resize(UIS(90),UIS(22));
 			oKillTrackCombo->Select(0);
-			oKillTrackHFrame->AddFrame(oKillTrackCombo, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+			oKillTrackHFrame->AddFrame(oKillTrackCombo, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			oForceTargetLikeExit = new TGCheckButton(oEffGFrame,"Write out only Trajectories of Ions with escaping\ntarget-like ion");
 			oForceTargetLikeExit->SetTextJustify(36);
 			oForceTargetLikeExit->SetMargins(0,0,0,0);
 			oForceTargetLikeExit->SetWrapLength(-1);
-			oEffGFrame->AddFrame(oForceTargetLikeExit, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,5,2));
+			oEffGFrame->AddFrame(oForceTargetLikeExit, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(5),UIS(2)));
 			oForceTargetLikeExit->Connect("Clicked()","StopSim",this,"ToggleForceTExit()");
 			
 			// horizontal frame
-			TGHorizontalFrame *oTExitAngleHFrame = new TGHorizontalFrame(oEffGFrame,191,26,kHorizontalFrame);
-			oEffGFrame->AddFrame(oTExitAngleHFrame, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsTop,2,2,5,2));			
+			TGHorizontalFrame *oTExitAngleHFrame = new TGHorizontalFrame(oEffGFrame,UIS(191),UIS(26),kHorizontalFrame);
+			oEffGFrame->AddFrame(oTExitAngleHFrame, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsTop,UIS(2),UIS(2),UIS(5),UIS(2)));			
 			
 			oTExitAngle = new TGCheckButton(oTExitAngleHFrame,"Limit target-like exit angle: ");
 			oTExitAngle->SetTextJustify(36);
 			oTExitAngle->SetMargins(0,0,0,0);
 			oTExitAngle->SetWrapLength(-1);
-			oTExitAngleHFrame->AddFrame(oTExitAngle, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,5,2));
+			oTExitAngleHFrame->AddFrame(oTExitAngle, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(5),UIS(2)));
 			oTExitAngle->SetEnabled(kFALSE);
 			
 			oTExitAngleMinNumber= new TGNumberEntryField(oTExitAngleHFrame, -1, 0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-			oTExitAngleMinNumber->Resize(30,oTExitAngleMinNumber->GetDefaultHeight());
-			oTExitAngleHFrame->AddFrame(oTExitAngleMinNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop,8,2,2,2));	
+			oTExitAngleMinNumber->Resize(UIS(30),oTExitAngleMinNumber->GetDefaultHeight());
+			oTExitAngleHFrame->AddFrame(oTExitAngleMinNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(8),UIS(2),UIS(2),UIS(2)));	
 			oTExitAngleMinNumber->SetEnabled(kFALSE);
 			
 			TGLabel *oTExitAngleLabel1 = new TGLabel(oTExitAngleHFrame,"deg < theta < ");
 			oTExitAngleLabel1->SetTextJustify(36);
 			oTExitAngleLabel1->SetMargins(0,0,0,0);
 			oTExitAngleLabel1->SetWrapLength(-1);
-			oTExitAngleHFrame->AddFrame(oTExitAngleLabel1, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,5,2));
+			oTExitAngleHFrame->AddFrame(oTExitAngleLabel1, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(5),UIS(2)));
 			
 			oTExitAngleMaxNumber= new TGNumberEntryField(oTExitAngleHFrame, -1, 180, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-			oTExitAngleMaxNumber->Resize(30,oTExitAngleMaxNumber->GetDefaultHeight());
-			oTExitAngleHFrame->AddFrame(oTExitAngleMaxNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));	
+			oTExitAngleMaxNumber->Resize(UIS(30),oTExitAngleMaxNumber->GetDefaultHeight());
+			oTExitAngleHFrame->AddFrame(oTExitAngleMaxNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));	
 			oTExitAngleMaxNumber->SetEnabled(kFALSE);
 			
 			TGLabel *oTExitAngleLabel2 = new TGLabel(oTExitAngleHFrame,"deg");
 			oTExitAngleLabel2->SetTextJustify(36);
 			oTExitAngleLabel2->SetMargins(0,0,0,0);
 			oTExitAngleLabel2->SetWrapLength(-1);
-			oTExitAngleHFrame->AddFrame(oTExitAngleLabel2, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,5,2));
+			oTExitAngleHFrame->AddFrame(oTExitAngleLabel2, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(5),UIS(2)));
 			
 			oForceBeamLikeExit = new TGCheckButton(oEffGFrame,"Write out only Trajectories of Ions with escaping\nbeam-like ion");
 			oForceBeamLikeExit->SetTextJustify(36);
 			oForceBeamLikeExit->SetMargins(0,0,0,0);
 			oForceBeamLikeExit->SetWrapLength(-1);
-			oEffGFrame->AddFrame(oForceBeamLikeExit, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,5,2));
+			oEffGFrame->AddFrame(oForceBeamLikeExit, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(5),UIS(2)));
 			oForceBeamLikeExit->Connect("Clicked()","StopSim",this,"ToggleForceBExit()");
 			
 			// horizontal frame
-			TGHorizontalFrame *oBExitAngleHFrame = new TGHorizontalFrame(oEffGFrame,191,26,kHorizontalFrame);
-			oEffGFrame->AddFrame(oBExitAngleHFrame, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsTop,2,2,5,2));			
+			TGHorizontalFrame *oBExitAngleHFrame = new TGHorizontalFrame(oEffGFrame,UIS(191),UIS(26),kHorizontalFrame);
+			oEffGFrame->AddFrame(oBExitAngleHFrame, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsTop,UIS(2),UIS(2),UIS(5),UIS(2)));			
 			
 			oBExitAngle = new TGCheckButton(oBExitAngleHFrame,"Limit beam-like exit angle: ");
 			oBExitAngle->SetTextJustify(36);
 			oBExitAngle->SetMargins(0,0,0,0);
 			oBExitAngle->SetWrapLength(-1);
-			oBExitAngleHFrame->AddFrame(oBExitAngle, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,5,2));
+			oBExitAngleHFrame->AddFrame(oBExitAngle, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(5),UIS(2)));
 			oBExitAngle->SetEnabled(kFALSE);
 			
 			oBExitAngleMinNumber= new TGNumberEntryField(oBExitAngleHFrame, -1, 0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-			oBExitAngleMinNumber->Resize(30,oBExitAngleMinNumber->GetDefaultHeight());
-			oBExitAngleHFrame->AddFrame(oBExitAngleMinNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop,8,2,2,2));	
+			oBExitAngleMinNumber->Resize(UIS(30),oBExitAngleMinNumber->GetDefaultHeight());
+			oBExitAngleHFrame->AddFrame(oBExitAngleMinNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(8),UIS(2),UIS(2),UIS(2)));	
 			oBExitAngleMinNumber->SetEnabled(kFALSE);
 			
 			TGLabel *oBExitAngleLabel1 = new TGLabel(oBExitAngleHFrame,"deg < theta < ");
 			oBExitAngleLabel1->SetTextJustify(36);
 			oBExitAngleLabel1->SetMargins(0,0,0,0);
 			oBExitAngleLabel1->SetWrapLength(-1);
-			oBExitAngleHFrame->AddFrame(oBExitAngleLabel1, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,5,2));
+			oBExitAngleHFrame->AddFrame(oBExitAngleLabel1, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(5),UIS(2)));
 			
 			oBExitAngleMaxNumber= new TGNumberEntryField(oBExitAngleHFrame, -1, 180, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-			oBExitAngleMaxNumber->Resize(30,oBExitAngleMaxNumber->GetDefaultHeight());
-			oBExitAngleHFrame->AddFrame(oBExitAngleMaxNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));	
+			oBExitAngleMaxNumber->Resize(UIS(30),oBExitAngleMaxNumber->GetDefaultHeight());
+			oBExitAngleHFrame->AddFrame(oBExitAngleMaxNumber, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));	
 			oBExitAngleMaxNumber->SetEnabled(kFALSE);
 			
 			TGLabel *oBExitAngleLabel2 = new TGLabel(oBExitAngleHFrame,"deg");
 			oBExitAngleLabel2->SetTextJustify(36);
 			oBExitAngleLabel2->SetMargins(0,0,0,0);
 			oBExitAngleLabel2->SetWrapLength(-1);
-			oBExitAngleHFrame->AddFrame(oBExitAngleLabel2, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,5,2));
+			oBExitAngleHFrame->AddFrame(oBExitAngleLabel2, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(5),UIS(2)));
 			
 			
 			
 	TabFrame->SetTab(0);
 	TabFrame->Resize(TabFrame->GetDefaultSize());
 	
-	ActionHFrame = new TGHorizontalFrame(MainVFrame, 300,30, kFixedSize);
-	MainVFrame->AddFrame(ActionHFrame, new TGLayoutHints(kLHintsCenterX|kLHintsTop,2,2,2,15));
+	ActionHFrame = new TGHorizontalFrame(MainVFrame, UIS(300),UIS(30), kFixedSize);
+	MainVFrame->AddFrame(ActionHFrame, new TGLayoutHints(kLHintsCenterX|kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(15)));
 	
 	SaveButton = new TGTextButton(ActionHFrame, "Import Macro");
-	ActionHFrame->AddFrame(SaveButton, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,3,3,5,0));
+	ActionHFrame->AddFrame(SaveButton, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,UIS(3),UIS(3),UIS(5),0));
 	SaveButton->Connect("Clicked()","StopSim",this,"LoadMacro()");
 	
 	SaveButton = new TGTextButton(ActionHFrame, "Export Macro");
-	ActionHFrame->AddFrame(SaveButton, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,3,3,5,0));
+	ActionHFrame->AddFrame(SaveButton, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,UIS(3),UIS(3),UIS(5),0));
 	SaveButton->Connect("Clicked()","StopSim",this,"SaveMacro()");
 	
 	// big Run button + progress
 	RunButton = new TGTextButton(MainVFrame, "Run StopSim");
 	{
-	  const TGFont *bigFont = gClient->GetFontPool()->GetFont("helvetica", -22, kFontWeightBold, kFontSlantRoman);
+	  const TGFont *bigFont = gClient->GetFontPool()->GetFont("helvetica", UIS(-22), kFontWeightBold, kFontSlantRoman);
 	  if(bigFont) RunButton->SetFont(bigFont->GetFontStruct());
 	}
 	RunButton->SetToolTipText("Write the macro next to the output file (<name>_run.mac) and run stopsim in the background.\nLog: <name>_run.log. Click again to stop early (output is still written).");
 	RunButton->Connect("Clicked()","StopSim",this,"RunStopSim()");
-	MainVFrame->AddFrame(RunButton, new TGLayoutHints(kLHintsExpandX|kLHintsTop,20,20,0,4));
-	RunButton->Resize(RunButton->GetDefaultWidth(), 52);
+	MainVFrame->AddFrame(RunButton, new TGLayoutHints(kLHintsExpandX|kLHintsTop,UIS(20),UIS(20),0,UIS(4)));
+	RunButton->Resize(RunButton->GetDefaultWidth(), UIS(52));
 	RunButton->ChangeOptions(RunButton->GetOptions() | kFixedHeight);
 	
-	RunProgress = new TGHProgressBar(MainVFrame, TGProgressBar::kFancy, 300);
+	RunProgress = new TGHProgressBar(MainVFrame, TGProgressBar::kFancy, UIS(300));
 	RunProgress->SetRange(0, 100);
 	RunProgress->ShowPosition(kTRUE, kFALSE, "%.0f%%");
 	RunProgress->SetBarColor("green");
-	MainVFrame->AddFrame(RunProgress, new TGLayoutHints(kLHintsExpandX|kLHintsTop,20,20,2,2));
+	MainVFrame->AddFrame(RunProgress, new TGLayoutHints(kLHintsExpandX|kLHintsTop,UIS(20),UIS(20),UIS(2),UIS(2)));
 	
 	RunStatus = new TGLabel(MainVFrame, "Not running.");
 	RunStatus->SetTextJustify(kTextLeft);
-	MainVFrame->AddFrame(RunStatus, new TGLayoutHints(kLHintsExpandX|kLHintsTop,20,20,2,8));
+	MainVFrame->AddFrame(RunStatus, new TGLayoutHints(kLHintsExpandX|kLHintsTop,UIS(20),UIS(20),UIS(2),UIS(8)));
 	SetRunButtonIdle(true);
 
    MainVFrame->MapSubwindows();
@@ -1520,8 +1521,8 @@ void StopSim::SetLayerNum(Int_t num){
   
   for(int i=0; i<nLayers; i++){
 	// horizontal frame
-	THFrame[i] = new TGHorizontalFrame(TListFrame,469,26,kHorizontalFrame);
-	TListFrame->AddFrame(THFrame[i], new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+	THFrame[i] = new TGHorizontalFrame(TListFrame,UIS(469),UIS(26),kHorizontalFrame);
+	TListFrame->AddFrame(THFrame[i], new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 	
 	sprintf(tmpchar, "Layer %i: Material", i+1);
 	
@@ -1529,33 +1530,33 @@ void StopSim::SetLayerNum(Int_t num){
 	TmatLabel[i]->SetTextJustify(36);
 	TmatLabel[i]->SetMargins(0,0,0,0);
 	TmatLabel[i]->SetWrapLength(-1);
-	THFrame[i]->AddFrame(TmatLabel[i], new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+	THFrame[i]->AddFrame(TmatLabel[i], new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 		
 	// combo box
 	TmatCombo[i] = new TGComboBox(THFrame[i],-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-	THFrame[i]->AddFrame(TmatCombo[i], new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+	THFrame[i]->AddFrame(TmatCombo[i], new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 	
 	for(unsigned int k=0; k<Materials.size(); k++){
 	  TmatCombo[i]->AddEntry(const_cast<char*>(Materials[k].name.c_str()),k);
 	}	
-	TmatCombo[i]->Resize(86,22);
+	TmatCombo[i]->Resize(UIS(86),UIS(22));
 	TmatCombo[i]->Select(0);
 	
 	TthickLabel[i] = new TGLabel(THFrame[i],"Thickness:");
 	TthickLabel[i]->SetTextJustify(36);
 	TthickLabel[i]->SetMargins(0,0,0,0);
 	TthickLabel[i]->SetWrapLength(-1);
-	THFrame[i]->AddFrame(TthickLabel[i], new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,15,2,2,2));
+	THFrame[i]->AddFrame(TthickLabel[i], new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(15),UIS(2),UIS(2),UIS(2)));
 	
 	TthickNumber[i] = new TGNumberEntryField(THFrame[i], -1, 1, TGNumberFormat::kNESReal,TGNumberFormat::kNEANonNegative);
-	TthickNumber[i]->Resize(56,22);
-	THFrame[i]->AddFrame(TthickNumber[i], new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+	TthickNumber[i]->Resize(UIS(56),UIS(22));
+	THFrame[i]->AddFrame(TthickNumber[i], new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 	
 	TthickUnitLabel[i] = new TGLabel(THFrame[i],"mg/cm2");
 	TthickUnitLabel[i]->SetTextJustify(36);
 	TthickUnitLabel[i]->SetMargins(0,0,0,0);
 	TthickUnitLabel[i]->SetWrapLength(-1);
-	THFrame[i]->AddFrame(TthickUnitLabel[i], new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,4,2,2,2));
+	THFrame[i]->AddFrame(TthickUnitLabel[i], new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(4),UIS(2),UIS(2),UIS(2)));
     }
     
     Layout();
@@ -1599,11 +1600,11 @@ void StopSim::ToggleGasState(){
     DefMatGasHFrame->RemoveFrame(DefMatPresEntry);
     DefMatGasHFrame->RemoveFrame(DefMatPresUnitLabel);
   }else if(DefMatGasRadio->IsDown()){
-    DefMatGasHFrame->AddFrame(DefMatTempLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
-    DefMatGasHFrame->AddFrame(DefMatTempEntry, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
-    DefMatGasHFrame->AddFrame(DefMatPresLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,5,2,2,2));
-    DefMatGasHFrame->AddFrame(DefMatPresEntry, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,5,2,2,2));
-    DefMatGasHFrame->AddFrame(DefMatPresUnitLabel, new TGLayoutHints(kLHintsLeft |kLHintsCenterY,2,2,2,2));
+    DefMatGasHFrame->AddFrame(DefMatTempLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+    DefMatGasHFrame->AddFrame(DefMatTempEntry, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+    DefMatGasHFrame->AddFrame(DefMatPresLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(5),UIS(2),UIS(2),UIS(2)));
+    DefMatGasHFrame->AddFrame(DefMatPresEntry, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(5),UIS(2),UIS(2),UIS(2)));
+    DefMatGasHFrame->AddFrame(DefMatPresUnitLabel, new TGLayoutHints(kLHintsLeft |kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
   }
   Layout();
   tSetupFrame->MapSubwindows();
@@ -1614,9 +1615,9 @@ void StopSim::ToggleGasState(){
 
 void StopSim::ToggleGauss(){
   if(BEnGaussCheck->IsDown()){
-	BEnGaussHFrame->AddFrame(BEnSigmaLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
-	BEnGaussHFrame->AddFrame(BEnSigmaNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,15,2,2,2));
-	BEnGaussHFrame->AddFrame(BEnSigmaUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+	BEnGaussHFrame->AddFrame(BEnSigmaLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+	BEnGaussHFrame->AddFrame(BEnSigmaNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(15),UIS(2),UIS(2),UIS(2)));
+	BEnGaussHFrame->AddFrame(BEnSigmaUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
   }else{
 	BEnGaussHFrame->RemoveFrame(BEnSigmaLabel);
 	BEnGaussHFrame->RemoveFrame(BEnSigmaNumber);
@@ -1638,21 +1639,21 @@ void StopSim::ToggleReactionTarget(){
 
 void StopSim::ToggleBSize(){
   if(BSizeCheck->IsDown()){
-	BWidthXFrame->AddFrame(BWidthXLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
-	BWidthXFrame->AddFrame(BWidthXNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,12,2,2,2));
-	BWidthXFrame->AddFrame(BWidthXUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+	BWidthXFrame->AddFrame(BWidthXLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+	BWidthXFrame->AddFrame(BWidthXNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(12),UIS(2),UIS(2),UIS(2)));
+	BWidthXFrame->AddFrame(BWidthXUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 	
-	BSigmaXFrame->AddFrame(BSigmaXLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
-	BSigmaXFrame->AddFrame(BSigmaXNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,10,2,2,2));
-	BSigmaXFrame->AddFrame(BSigmaXUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+	BSigmaXFrame->AddFrame(BSigmaXLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+	BSigmaXFrame->AddFrame(BSigmaXNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(10),UIS(2),UIS(2),UIS(2)));
+	BSigmaXFrame->AddFrame(BSigmaXUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 	
-	BWidthYFrame->AddFrame(BWidthYLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
-	BWidthYFrame->AddFrame(BWidthYNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,12,2,2,2));
-	BWidthYFrame->AddFrame(BWidthYUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+	BWidthYFrame->AddFrame(BWidthYLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+	BWidthYFrame->AddFrame(BWidthYNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(12),UIS(2),UIS(2),UIS(2)));
+	BWidthYFrame->AddFrame(BWidthYUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 	
-	BSigmaYFrame->AddFrame(BSigmaYLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
-	BSigmaYFrame->AddFrame(BSigmaYNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,10,2,2,2));
-	BSigmaYFrame->AddFrame(BSigmaYUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+	BSigmaYFrame->AddFrame(BSigmaYLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+	BSigmaYFrame->AddFrame(BSigmaYNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(10),UIS(2),UIS(2),UIS(2)));
+	BSigmaYFrame->AddFrame(BSigmaYUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
   }else{
 	BWidthXFrame->RemoveFrame(BWidthXLabel);
 	BWidthXFrame->RemoveFrame(BWidthXNumber);
@@ -3005,61 +3006,61 @@ double StopSim::GetUnitSRIM(string UnitString){
 
 void StopSim::ParseSRIM(){
   
-  ParseWindow= new TGTransientFrame(gClient->GetRoot(), MainWin,300,330, kFixedSize);
+  ParseWindow= new TGTransientFrame(gClient->GetRoot(), MainWin,UIS(300),UIS(330), kFixedSize);
   
 	ParseWindow->Connect("CloseWindow()","TGTransientFrame",ParseWindow,"DontCallClose()");
 	    
 	TGVerticalFrame* Notify_frame = new TGVerticalFrame(ParseWindow);
-	ParseWindow->AddFrame(Notify_frame, new TGLayoutHints(kLHintsCenterY|kLHintsExpandY|kLHintsExpandX | kLHintsFillX,5,5,5,5));
+	ParseWindow->AddFrame(Notify_frame, new TGLayoutHints(kLHintsCenterY|kLHintsExpandY|kLHintsExpandX | kLHintsFillX,UIS(5),UIS(5),UIS(5),UIS(5)));
 	   
 		TGGroupFrame *SRIMbeamGFrame = new TGGroupFrame(Notify_frame,"Projectile");
-		Notify_frame->AddFrame(SRIMbeamGFrame, new TGLayoutHints(kLHintsTop | kLHintsExpandX | kLHintsFillX,5,5,2,2));
+		Notify_frame->AddFrame(SRIMbeamGFrame, new TGLayoutHints(kLHintsTop | kLHintsExpandX | kLHintsFillX,UIS(5),UIS(5),UIS(2),UIS(2)));
 		SRIMbeamGFrame->SetLayoutManager(new TGVerticalLayout(SRIMbeamGFrame));    
 	
 			// horizontal frame
-			TGHorizontalFrame *BspeciesHFrame = new TGHorizontalFrame(SRIMbeamGFrame,506,26,kHorizontalFrame);
-			SRIMbeamGFrame->AddFrame(BspeciesHFrame, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+			TGHorizontalFrame *BspeciesHFrame = new TGHorizontalFrame(SRIMbeamGFrame,UIS(506),UIS(26),kHorizontalFrame);
+			SRIMbeamGFrame->AddFrame(BspeciesHFrame, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 				TGLabel *BZlabelSRIM = new TGLabel(BspeciesHFrame,"Z");
 				BZlabelSRIM->SetTextJustify(36);
 				BZlabelSRIM->SetMargins(0,0,0,0);
 				BZlabelSRIM->SetWrapLength(-1);
-				BspeciesHFrame->AddFrame(BZlabelSRIM, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+				BspeciesHFrame->AddFrame(BZlabelSRIM, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				BZnumberSRIM = new TGNumberEntry(BspeciesHFrame, (Double_t) BZnumber->GetNumber(),5,-1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAPositive);
-				BspeciesHFrame->AddFrame(BZnumberSRIM, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+				BspeciesHFrame->AddFrame(BZnumberSRIM, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				TGLabel *BAlabelSRIM = new TGLabel(BspeciesHFrame,"A");
 				BAlabelSRIM->SetTextJustify(36);
 				BAlabelSRIM->SetMargins(0,0,0,0);
 				BAlabelSRIM->SetWrapLength(-1);
-				BspeciesHFrame->AddFrame(BAlabelSRIM, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsCenterY,20,2,2,2));
+				BspeciesHFrame->AddFrame(BAlabelSRIM, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsCenterY,UIS(20),UIS(2),UIS(2),UIS(2)));
 			
 				BAnumberSRIM = new TGNumberEntry(BspeciesHFrame, (Double_t) BAnumber->GetNumber(),5,-1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAPositive);
-				BspeciesHFrame->AddFrame(BAnumberSRIM, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+				BspeciesHFrame->AddFrame(BAnumberSRIM, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 	
 		TGGroupFrame *SRIMtargetGFrame = new TGGroupFrame(Notify_frame,"Target");
-		Notify_frame->AddFrame(SRIMtargetGFrame, new TGLayoutHints(kLHintsTop | kLHintsExpandX | kLHintsFillX,5,5,2,2));
+		Notify_frame->AddFrame(SRIMtargetGFrame, new TGLayoutHints(kLHintsTop | kLHintsExpandX | kLHintsFillX,UIS(5),UIS(5),UIS(2),UIS(2)));
 		SRIMtargetGFrame->SetLayoutManager(new TGVerticalLayout(SRIMtargetGFrame));    
 		
 			// horizontal frame
-			TGHorizontalFrame *SRIMtargetHFrame = new TGHorizontalFrame(SRIMtargetGFrame,506,26,kHorizontalFrame);
-			SRIMtargetGFrame->AddFrame(SRIMtargetHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));	
+			TGHorizontalFrame *SRIMtargetHFrame = new TGHorizontalFrame(SRIMtargetGFrame,UIS(506),UIS(26),kHorizontalFrame);
+			SRIMtargetGFrame->AddFrame(SRIMtargetHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));	
 		
 // 				TGLabel *TmatLabelSRIM = new TGLabel(SRIMtargetHFrame,"Material: ");
 // 				TmatLabelSRIM->SetTextJustify(36);
 // 				TmatLabelSRIM->SetMargins(0,0,0,0);
 // 				TmatLabelSRIM->SetWrapLength(-1);
-// 				SRIMtargetHFrame->AddFrame(TmatLabelSRIM, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+// 				SRIMtargetHFrame->AddFrame(TmatLabelSRIM, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 					
 				// combo box
 				TmatComboSRIM = new TGComboBox(SRIMtargetHFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-				SRIMtargetHFrame->AddFrame(TmatComboSRIM, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				SRIMtargetHFrame->AddFrame(TmatComboSRIM, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				for(unsigned int k=0; k<Materials.size(); k++){
 				TmatComboSRIM->AddEntry(const_cast<char*>(Materials[k].name.c_str()),k);
 				}	
-				TmatComboSRIM->Resize(86,22);
+				TmatComboSRIM->Resize(UIS(86),UIS(22));
 				TmatComboSRIM->Select(0);
 				TmatComboSRIM->Connect("Selected(Int_t)", "StopSim", this, "SelectSRIMtarget(Int_t)");	
 				
@@ -3067,74 +3068,74 @@ void StopSim::ParseSRIM(){
 				SRIMtargetText->SetMaxLength(4096);
 				SRIMtargetText->SetAlignment(kTextLeft);
 				SRIMtargetText->SetText("");
-				SRIMtargetText->Resize(145,oFileName->GetDefaultHeight());
-				SRIMtargetHFrame->AddFrame(SRIMtargetText, new TGLayoutHints(kLHintsExpandX | kLHintsTop | kLHintsCenterY,0,2,2,2));
+				SRIMtargetText->Resize(UIS(145),oFileName->GetDefaultHeight());
+				SRIMtargetHFrame->AddFrame(SRIMtargetText, new TGLayoutHints(kLHintsExpandX | kLHintsTop | kLHintsCenterY,0,UIS(2),UIS(2),UIS(2)));
 		
 		TGGroupFrame *SRIMfileGFrame = new TGGroupFrame(Notify_frame,"SRIM file");
-		Notify_frame->AddFrame(SRIMfileGFrame, new TGLayoutHints(kLHintsTop | kLHintsExpandX | kLHintsFillX,5,5,2,2));
+		Notify_frame->AddFrame(SRIMfileGFrame, new TGLayoutHints(kLHintsTop | kLHintsExpandX | kLHintsFillX,UIS(5),UIS(5),UIS(2),UIS(2)));
 		SRIMfileGFrame->SetLayoutManager(new TGVerticalLayout(SRIMfileGFrame));    
 	
 			
 			// horizontal frame
-			TGHorizontalFrame *SRIMFileHFrame = new TGHorizontalFrame(SRIMfileGFrame,506,26,kHorizontalFrame);
-			SRIMfileGFrame->AddFrame(SRIMFileHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+			TGHorizontalFrame *SRIMFileHFrame = new TGHorizontalFrame(SRIMfileGFrame,UIS(506),UIS(26),kHorizontalFrame);
+			SRIMfileGFrame->AddFrame(SRIMFileHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 	
 				SRIMFileNameText = new TGTextEntry(SRIMFileHFrame, new TGTextBuffer(15),-1);
 				SRIMFileNameText->SetMaxLength(4096);
 				SRIMFileNameText->SetAlignment(kTextLeft);
 				SRIMFileNameText->SetText("");
-				SRIMFileNameText->Resize(200,oFileName->GetDefaultHeight());
-				SRIMFileHFrame->AddFrame(SRIMFileNameText, new TGLayoutHints(kLHintsExpandX | kLHintsTop | kLHintsCenterY,0,2,2,2));
+				SRIMFileNameText->Resize(UIS(200),oFileName->GetDefaultHeight());
+				SRIMFileHFrame->AddFrame(SRIMFileNameText, new TGLayoutHints(kLHintsExpandX | kLHintsTop | kLHintsCenterY,0,UIS(2),UIS(2),UIS(2)));
 				
 				TGTextButton *oFileButtonSRIM = new TGTextButton(SRIMFileHFrame,"Set..");
-				oFileButtonSRIM->Resize(40,22);
+				oFileButtonSRIM->Resize(UIS(40),UIS(22));
 				oFileButtonSRIM->Connect("Clicked()","StopSim",this,"SetSRIMfile()");			
-				SRIMFileHFrame->AddFrame(oFileButtonSRIM, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,2,2,2,2));
+				SRIMFileHFrame->AddFrame(oFileButtonSRIM, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				
 		TGGroupFrame *SRIMscaleGFrame = new TGGroupFrame(Notify_frame,"Scaling");
-		Notify_frame->AddFrame(SRIMscaleGFrame, new TGLayoutHints(kLHintsTop | kLHintsExpandX | kLHintsFillX,5,5,2,2));
+		Notify_frame->AddFrame(SRIMscaleGFrame, new TGLayoutHints(kLHintsTop | kLHintsExpandX | kLHintsFillX,UIS(5),UIS(5),UIS(2),UIS(2)));
 		SRIMscaleGFrame->SetLayoutManager(new TGVerticalLayout(SRIMscaleGFrame));    
 	
 			// horizontal frame
-			TGHorizontalFrame *scaleHFrame = new TGHorizontalFrame(SRIMscaleGFrame,506,26,kHorizontalFrame);
-			SRIMscaleGFrame->AddFrame(scaleHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+			TGHorizontalFrame *scaleHFrame = new TGHorizontalFrame(SRIMscaleGFrame,UIS(506),UIS(26),kHorizontalFrame);
+			SRIMscaleGFrame->AddFrame(scaleHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 				TGLabel *scaleSRIMlabel = new TGLabel(scaleHFrame,"scale by factor");
 				scaleSRIMlabel->SetTextJustify(36);
 				scaleSRIMlabel->SetMargins(0,0,0,0);
 				scaleSRIMlabel->SetWrapLength(-1);
-				scaleHFrame->AddFrame(scaleSRIMlabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+				scaleHFrame->AddFrame(scaleSRIMlabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				scaleNumberSRIM = new TGNumberEntryField(scaleHFrame, -1, 1.0, TGNumberFormat::kNESReal, TGNumberFormat::kNEAPositive);
-				scaleHFrame->AddFrame(scaleNumberSRIM, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
-				scaleNumberSRIM->Resize(30, scaleNumberSRIM->GetDefaultHeight());
+				scaleHFrame->AddFrame(scaleNumberSRIM, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+				scaleNumberSRIM->Resize(UIS(30), scaleNumberSRIM->GetDefaultHeight());
 				
 		TGLabel *outInfoLabelSRIM = new TGLabel(Notify_frame,"Note: The output will be written\nto the directory of the SRIM file");
 		outInfoLabelSRIM->SetTextJustify(36);
 		outInfoLabelSRIM->SetMargins(0,0,0,0);
 		outInfoLabelSRIM->SetWrapLength(-1);
-		Notify_frame->AddFrame(outInfoLabelSRIM, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,7,7));
+		Notify_frame->AddFrame(outInfoLabelSRIM, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(7),UIS(7)));
 		
 		// horizontal frame
-		TGHorizontalFrame *SRIMbuttonHFrame = new TGHorizontalFrame(Notify_frame,506,26,kHorizontalFrame);
-		Notify_frame->AddFrame(SRIMbuttonHFrame, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,10,2));
+		TGHorizontalFrame *SRIMbuttonHFrame = new TGHorizontalFrame(Notify_frame,UIS(506),UIS(26),kHorizontalFrame);
+		Notify_frame->AddFrame(SRIMbuttonHFrame, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(10),UIS(2)));
 		
 			TGTextButton* Notify_button = new TGTextButton(SRIMbuttonHFrame, "    OK    ");
-			SRIMbuttonHFrame->AddFrame(Notify_button, new TGLayoutHints(kLHintsCenterX,2,2,2,2));
+			SRIMbuttonHFrame->AddFrame(Notify_button, new TGLayoutHints(kLHintsCenterX,UIS(2),UIS(2),UIS(2),UIS(2)));
 			Notify_button->Connect("Clicked()","StopSim",this,"ProcessSRIMFile()");
-			Notify_button->Resize(150, Notify_button->GetDefaultHeight());
+			Notify_button->Resize(UIS(150), Notify_button->GetDefaultHeight());
 			
 			TGTextButton* cancel_button = new TGTextButton(SRIMbuttonHFrame, " Cancel ");
-			SRIMbuttonHFrame->AddFrame(cancel_button, new TGLayoutHints(kLHintsCenterX,2,2,2,2));
+			SRIMbuttonHFrame->AddFrame(cancel_button, new TGLayoutHints(kLHintsCenterX,UIS(2),UIS(2),UIS(2),UIS(2)));
 			cancel_button->Connect("Clicked()","TGTransientFrame",ParseWindow,"CloseWindow()");
-			cancel_button->Resize(150, cancel_button->GetDefaultHeight());
+			cancel_button->Resize(UIS(150), cancel_button->GetDefaultHeight());
 		
 	/*	
 	double xSize=250;
 // 	if(Notify_TextLabel->GetWidth()+50>xSize) xSize=Notify_TextLabel->GetWidth()+50;
 	
-	ParseWindow->Resize(xSize, 260);*/
+	ParseWindow->Resize(xSize, UIS(260));*/
 	
 	// position relative to the parent's window
 	ParseWindow->CenterOnParent();

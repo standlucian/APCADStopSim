@@ -8,6 +8,7 @@
 /// *****************************************************************
 
 #include "GUIalignSpec.h"
+#include "uiscale.h"
 
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -20,7 +21,7 @@ AlignSpecFrame::AlignSpecFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
   
   char buff[100];
   
-  TGCanvas* Scroll_Can = new TGCanvas(this, 300, 100);
+  TGCanvas* Scroll_Can = new TGCanvas(this, UIS(300), UIS(100));
   AddFrame(Scroll_Can, new TGLayoutHints(kLHintsExpandY | kLHintsCenterY | kLHintsExpandX | kLHintsCenterX));
   TGVerticalFrame* Scroll_VFrame = new TGVerticalFrame(Scroll_Can->GetViewPort(), 0, 0);
   Scroll_Can->SetContainer(Scroll_VFrame);
@@ -31,12 +32,12 @@ AlignSpecFrame::AlignSpecFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
 	  sprintf(buff, "Angle %i (%.2fdeg)", t+1, fManager3D->GetTheta(t));
 	  
 	  LabelVec.push_back(new TGLabel(FrameVec[t], buff));
-	  FrameVec[t]->AddFrame(LabelVec[t], new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,0,10,2,2));
+	  FrameVec[t]->AddFrame(LabelVec[t], new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,0,UIS(10),UIS(2),UIS(2)));
 	  
 	  NumberVec.push_back(new TGNumberEntryField(FrameVec[t], -1,fManager3D->GetAlignment(t), TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber));
-	  FrameVec[t]->AddFrame(NumberVec[t], new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,0,0,2,2));
+	  FrameVec[t]->AddFrame(NumberVec[t], new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,0,0,UIS(2),UIS(2)));
 	  
-      Scroll_VFrame->AddFrame(FrameVec[t], new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+      Scroll_VFrame->AddFrame(FrameVec[t], new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
   }     
   
   TGHorizontalFrame* ButtonHFrame = new TGHorizontalFrame(Scroll_VFrame,kHorizontalFrame);
@@ -45,19 +46,19 @@ AlignSpecFrame::AlignSpecFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
       ApplyButton->SetTextJustify(36);
       ApplyButton->SetMargins(0,0,0,0);
       ApplyButton->SetWrapLength(-1);
-      ApplyButton->Resize(15,22);
+      ApplyButton->Resize(UIS(15),UIS(22));
       ApplyButton->Connect("Clicked()","AlignSpecFrame",this,"ApplyVals()");
-      ButtonHFrame->AddFrame(ApplyButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,5,5,0));
+      ButtonHFrame->AddFrame(ApplyButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,UIS(5),UIS(5),0));
       
       ClearButton=new TGTextButton(ButtonHFrame,"Clear Values");
       ClearButton->SetTextJustify(36);
       ClearButton->SetMargins(0,0,0,0);
       ClearButton->SetWrapLength(-1);
-      ClearButton->Resize(15,22);
+      ClearButton->Resize(UIS(15),UIS(22));
       ClearButton->Connect("Clicked()","AlignSpecFrame",this,"ResetForm()");
-      ButtonHFrame->AddFrame(ClearButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,5,5,0));
+      ButtonHFrame->AddFrame(ClearButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,UIS(5),UIS(5),0));
   
-  Scroll_VFrame->AddFrame(ButtonHFrame, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+  Scroll_VFrame->AddFrame(ButtonHFrame, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
   
      
   
@@ -67,19 +68,19 @@ AlignSpecFrame::AlignSpecFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
       ExportButton->SetTextJustify(36);
       ExportButton->SetMargins(0,0,0,0);
       ExportButton->SetWrapLength(-1);
-      ExportButton->Resize(15,22);
+      ExportButton->Resize(UIS(15),UIS(22));
       ExportButton->Connect("Clicked()","AlignSpecFrame",this,"Export()");
-      ButtonHFrame2->AddFrame(ExportButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,5,5,0));
+      ButtonHFrame2->AddFrame(ExportButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,UIS(5),UIS(5),0));
       
       ImportButton=new TGTextButton(ButtonHFrame2,"Import Values");
       ImportButton->SetTextJustify(36);
       ImportButton->SetMargins(0,0,0,0);
       ImportButton->SetWrapLength(-1);
-      ImportButton->Resize(15,22);
+      ImportButton->Resize(UIS(15),UIS(22));
       ImportButton->Connect("Clicked()","AlignSpecFrame",this,"Import()");
-      ButtonHFrame2->AddFrame(ImportButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,5,5,0));
+      ButtonHFrame2->AddFrame(ImportButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,UIS(5),UIS(5),0));
   
-  Scroll_VFrame->AddFrame(ButtonHFrame2, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+  Scroll_VFrame->AddFrame(ButtonHFrame2, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
   
   MapSubwindows();    
   Layout();

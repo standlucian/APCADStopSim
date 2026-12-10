@@ -7,6 +7,7 @@
 /// *****************************************************************
 
 #include "GUIgeometry.h"
+#include "uiscale.h"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
@@ -73,7 +74,7 @@ GeometryFrame::GeometryFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
    
   cont->AddFrame(this, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillY | kLHintsFillX, 0,0,0,0));
   
-     geom_embcanvas = new TRootEmbeddedCanvas("Setup-Geometry",this, 200,400); 
+     geom_embcanvas = new TRootEmbeddedCanvas("Setup-Geometry",this, UIS(200),UIS(400)); 
      AddFrame(geom_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,0));
         
      geom_canvas = geom_embcanvas->GetCanvas();

@@ -7,26 +7,27 @@
 /// *****************************************************************
 
 #include "GUIdialogs.h"
+#include "uiscale.h"
 
-ShowMessage::ShowMessage(const TGWindow *p, const TGWindow *main, char mess[]) : TGTransientFrame(p,main,500,350, kFixedSize){	    
+ShowMessage::ShowMessage(const TGWindow *p, const TGWindow *main, char mess[]) : TGTransientFrame(p,main,UIS(500),UIS(350), kFixedSize){	    
 	Connect("CloseWindow()","ShowMessage",this,"DontCallClose()");
 	    
 	TGVerticalFrame* Notify_frame = new TGVerticalFrame(this);
-	AddFrame(Notify_frame, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY|kLHintsExpandY|kLHintsExpandX,5,5,5,5));
+	AddFrame(Notify_frame, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY|kLHintsExpandY|kLHintsExpandX,UIS(5),UIS(5),UIS(5),UIS(5)));
 	   
 		    TGLabel* Notify_TextLabel = new TGLabel(Notify_frame, mess);
 		    Notify_TextLabel->SetTextJustify(kTextCenterX);
 		    Notify_frame->AddFrame(Notify_TextLabel, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX|kLHintsFillY,0,0,0,0));
 		    
 		    TGTextButton* Notify_button = new TGTextButton(Notify_frame, "    OK    ");
-		    Notify_frame->AddFrame(Notify_button, new TGLayoutHints(kLHintsCenterX,3,3,5,5));
+		    Notify_frame->AddFrame(Notify_button, new TGLayoutHints(kLHintsCenterX,UIS(3),UIS(3),UIS(5),UIS(5)));
 		    Notify_button->Connect("Clicked()","ShowMessage",this,"CloseWindow()");
-		    Notify_button->Resize(150, Notify_button->GetDefaultHeight());
+		    Notify_button->Resize(UIS(150), Notify_button->GetDefaultHeight());
 		
-	double xSize=250;
-	if(Notify_TextLabel->GetWidth()+50>xSize) xSize=Notify_TextLabel->GetWidth()+50;
+	double xSize=UIS(250);
+	if(Notify_TextLabel->GetWidth()+UIS(50)>xSize) xSize=Notify_TextLabel->GetWidth()+UIS(50);
 	
-	Resize(xSize, Notify_TextLabel->GetHeight()+60);
+	Resize(xSize, Notify_TextLabel->GetHeight()+UIS(60));
 	
 	// position relative to the parent's window
 	CenterOnParent();
@@ -56,7 +57,7 @@ ShowMessage::~ShowMessage(){
 ///....oooOO0OOooo........    Yes/No decision Window    ........oooOO0OOooo....
 ///....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
-ShowYesNo::ShowYesNo(const TGWindow *p, const TGWindow *main, char mess[], bool &dec) : TGTransientFrame(p,main,500,350, kFixedSize){  
+ShowYesNo::ShowYesNo(const TGWindow *p, const TGWindow *main, char mess[], bool &dec) : TGTransientFrame(p,main,UIS(500),UIS(350), kFixedSize){  
 
 	Connect("CloseWindow()","ShowYesNo",this,"DontCallClose()");
 	
@@ -64,27 +65,27 @@ ShowYesNo::ShowYesNo(const TGWindow *p, const TGWindow *main, char mess[], bool 
 	
 	Decision_TextLabel = new TGLabel(this, mess);
 	Decision_TextLabel->SetTextJustify(kTextCenterY | kTextCenterX);
-	AddFrame(Decision_TextLabel, new TGLayoutHints(kLHintsTop|kLHintsCenterX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,10,10,0,0));
+	AddFrame(Decision_TextLabel, new TGLayoutHints(kLHintsTop|kLHintsCenterX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,UIS(10),UIS(10),0,0));
 	
 	Decision_button_frame = new TGHorizontalFrame(this);
 		  
 		  Decision_button_yes = new TGTextButton(Decision_button_frame, "Yes");
-		  Decision_button_frame->AddFrame(Decision_button_yes, new TGLayoutHints(kLHintsBottom|kLHintsCenterX|kLHintsExpandX,0,5,0,0));
+		  Decision_button_frame->AddFrame(Decision_button_yes, new TGLayoutHints(kLHintsBottom|kLHintsCenterX|kLHintsExpandX,0,UIS(5),0,0));
 		  Decision_button_yes->Connect("Clicked()","ShowYesNo",this,"answer(=true)");
-		  Decision_button_yes->Resize(100, Decision_button_yes->GetDefaultHeight());
+		  Decision_button_yes->Resize(UIS(100), Decision_button_yes->GetDefaultHeight());
 		  
 		  Decision_button_no = new TGTextButton(Decision_button_frame, "No");
-		  Decision_button_frame->AddFrame(Decision_button_no, new TGLayoutHints(kLHintsBottom|kLHintsCenterX|kLHintsExpandX,5,0,0,0));
+		  Decision_button_frame->AddFrame(Decision_button_no, new TGLayoutHints(kLHintsBottom|kLHintsCenterX|kLHintsExpandX,UIS(5),0,0,0));
 		  Decision_button_no->Connect("Clicked()","ShowYesNo",this,"answer(=false)");
-		  Decision_button_no->Resize(100, Decision_button_no->GetDefaultHeight());
+		  Decision_button_no->Resize(UIS(100), Decision_button_no->GetDefaultHeight());
 	
-	AddFrame(Decision_button_frame, new TGLayoutHints(kLHintsCenterX|kLHintsExpandX|kLHintsBottom,20,20,0,10));
+	AddFrame(Decision_button_frame, new TGLayoutHints(kLHintsCenterX|kLHintsExpandX|kLHintsBottom,UIS(20),UIS(20),0,UIS(10)));
 	
 	
-	double xSize=300;
-	if(Decision_TextLabel->GetWidth()+50>xSize) xSize=Decision_TextLabel->GetWidth()+50;
+	double xSize=UIS(300);
+	if(Decision_TextLabel->GetWidth()+UIS(50)>xSize) xSize=Decision_TextLabel->GetWidth()+UIS(50);
 	
-	Resize(xSize, Decision_TextLabel->GetHeight()+80);    
+	Resize(xSize, Decision_TextLabel->GetHeight()+UIS(80));    
 	
 	SetWindowName("What do you want?");
 	Layout();
@@ -110,21 +111,21 @@ ShowYesNo::~ShowYesNo(){
 ///....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
 
-ShowStatement::ShowStatement(const TGWindow *p, const TGWindow *main, char mess[]) : TGTransientFrame(p,main,500,350, kFixedSize){	    
+ShowStatement::ShowStatement(const TGWindow *p, const TGWindow *main, char mess[]) : TGTransientFrame(p,main,UIS(500),UIS(350), kFixedSize){	    
 	   Connect("CloseWindow()","ShowStatement",this,"DontCallClose()");
 	    
 	   TGVerticalFrame* Notify_frame = new TGVerticalFrame(this);
-	   AddFrame(Notify_frame, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY|kLHintsExpandY|kLHintsExpandX,5,5,5,5));
+	   AddFrame(Notify_frame, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY|kLHintsExpandY|kLHintsExpandX,UIS(5),UIS(5),UIS(5),UIS(5)));
 	   
 		    TGLabel* Notify_TextLabel = new TGLabel(Notify_frame, mess);
 		    Notify_TextLabel->SetTextJustify(kTextCenterX);
 		    Notify_frame->AddFrame(Notify_TextLabel, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX|kLHintsFillY,0,0,0,0));
 		    
 		
-	double xSize=150;
-	if(Notify_TextLabel->GetWidth()+50>xSize) xSize=Notify_TextLabel->GetWidth()+50;
+	double xSize=UIS(150);
+	if(Notify_TextLabel->GetWidth()+UIS(50)>xSize) xSize=Notify_TextLabel->GetWidth()+UIS(50);
 	
-	Resize(xSize, Notify_TextLabel->GetHeight()+20);
+	Resize(xSize, Notify_TextLabel->GetHeight()+UIS(20));
 	
 	// position relative to the parent's window
 	CenterOnParent();
@@ -150,7 +151,7 @@ ShowStatement::~ShowStatement(){
 ///....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
 
-FitTracker::FitTracker(const TGWindow *p, const TGWindow *main, Int_t TPar) : TGTransientFrame(p,main,500,450, kFixedSize){	    
+FitTracker::FitTracker(const TGWindow *p, const TGWindow *main, Int_t TPar) : TGTransientFrame(p,main,UIS(500),UIS(450), kFixedSize){	    
 	
 	Connect("CloseWindow()","FitTracker",this,"DontCallClose()");
 	
@@ -181,13 +182,13 @@ FitTracker::FitTracker(const TGWindow *p, const TGWindow *main, Int_t TPar) : TG
 	ChiHist->SetLineWidth(2);
 	ChiHist->SetLabelSize(0.06, "Y");
 	
-	TGVerticalFrame *PlotVFrame = new TGVerticalFrame(this,103,78,kVerticalFrame);
+	TGVerticalFrame *PlotVFrame = new TGVerticalFrame(this,UIS(103),UIS(78),kVerticalFrame);
 	AddFrame(PlotVFrame, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY | kLHintsFillY));
 	
 		//Upper Canvas
 	
-		TRootEmbeddedCanvas* Track_embcanvas = new TRootEmbeddedCanvas("Par-Plot",PlotVFrame, 200,400); 
-		PlotVFrame->AddFrame(Track_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,5));
+		TRootEmbeddedCanvas* Track_embcanvas = new TRootEmbeddedCanvas("Par-Plot",PlotVFrame, UIS(200),UIS(400)); 
+		PlotVFrame->AddFrame(Track_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,UIS(5)));
 		
 		Track_canvas = Track_embcanvas->GetCanvas();
 		Track_canvas->SetBorderMode(0);
@@ -199,24 +200,24 @@ FitTracker::FitTracker(const TGWindow *p, const TGWindow *main, Int_t TPar) : TG
                 Hslider->Connect("PositionChanged()", "FitTracker", this, "SliderMoved()");
                 Hslider->SetRange(0.,1.);
                 Hslider->SetPosition(0.,1.);
-		PlotVFrame->AddFrame(Hslider, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop,5,5,0,0));
+		PlotVFrame->AddFrame(Hslider, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop,UIS(5),UIS(5),0,0));
 		
 		//Lower Canvas
 	
-		TRootEmbeddedCanvas* Chi_embcanvas = new TRootEmbeddedCanvas("Chi-Plot",PlotVFrame, 200,400); 
-		PlotVFrame->AddFrame(Chi_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,5));
+		TRootEmbeddedCanvas* Chi_embcanvas = new TRootEmbeddedCanvas("Chi-Plot",PlotVFrame, UIS(200),UIS(400)); 
+		PlotVFrame->AddFrame(Chi_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,UIS(5)));
 		
 		Chi_canvas = Chi_embcanvas->GetCanvas();
 		Chi_canvas->SetBorderMode(0);
 		Chi_canvas->SetGridy(1.);
 	
 		TGHorizontalFrame* ChoosePar_hf = new TGHorizontalFrame(PlotVFrame);
-		PlotVFrame->AddFrame(ChoosePar_hf, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,2,2));
+		PlotVFrame->AddFrame(ChoosePar_hf, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(2),UIS(2)));
 		
 			ShowShapeCheck = new TGCheckButton(ChoosePar_hf, "Update Plot");
 			if(fManager3D->GetShowShapeAtFit()) ShowShapeCheck->SetState(kButtonDown, kTRUE);
 			else ShowShapeCheck->SetState(kButtonUp, kTRUE);
-			ChoosePar_hf->AddFrame(ShowShapeCheck, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,0,20,0,0));
+			ChoosePar_hf->AddFrame(ShowShapeCheck, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,0,UIS(20),0,0));
 			ShowShapeCheck->Connect("Clicked()","FitTracker",this,"ToggleShowShape()");
 		
 			TGLabel* ChoosePar_Label = new TGLabel(ChoosePar_hf, "Track parameter # ");
@@ -231,24 +232,24 @@ FitTracker::FitTracker(const TGWindow *p, const TGWindow *main, Int_t TPar) : TG
 			  sprintf(buff, "%i", i);
 			  ChoosePar_Combo->AddEntry(buff, i);
 			}
-                        ChoosePar_Combo->Resize(50, 22);
+                        ChoosePar_Combo->Resize(UIS(50), UIS(22));
                         ChoosePar_Combo->Select(TPar+1);                      
                         ChoosePar_Combo->Connect("Selected(Int_t)", "FitTracker", this, "SetTrackPar(Int_t)");
 			
 			
 			TGLabel* Sample_Label = new TGLabel(ChoosePar_hf, "Sample Length: ");
 			Sample_Label->SetTextJustify(kTextRight);
-			ChoosePar_hf->AddFrame(Sample_Label, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,20,0,0,0));
+			ChoosePar_hf->AddFrame(Sample_Label, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,UIS(20),0,0,0));
 			
 			Sample_number  = new TGNumberEntry(ChoosePar_hf, TrackLength, 1, -1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAPositive);
-                        ChoosePar_hf->AddFrame(Sample_number, new TGLayoutHints(kLHintsTop|kLHintsLeft,0,3,0,0));
-                        Sample_number->Resize(50, 20);
+                        ChoosePar_hf->AddFrame(Sample_number, new TGLayoutHints(kLHintsTop|kLHintsLeft,0,UIS(3),0,0));
+                        Sample_number->Resize(UIS(50), UIS(20));
                         Sample_number->Connect("ValueSet(Long_t)", "FitTracker", this, "SetSampleLength(Long_t)");
 		
 		//Canel-Button
 		TGTextButton *CancelButton = new TGTextButton(PlotVFrame,"Cancel Fit");
 		CancelButton->Connect("Clicked()","FitTracker",this,"CancelFit()");
-		PlotVFrame->AddFrame(CancelButton, new TGLayoutHints(kLHintsLeft | kLHintsExpandX | kLHintsBottom,5,5,5,2));
+		PlotVFrame->AddFrame(CancelButton, new TGLayoutHints(kLHintsLeft | kLHintsExpandX | kLHintsBottom,UIS(5),UIS(5),UIS(5),UIS(2)));
 		
 	FillHist();   
 	
@@ -375,7 +376,7 @@ void FitTracker::CancelFit(){
 ///....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
 
-FitStatus::FitStatus(const TGWindow *p, const TGWindow *main, Int_t n_df) : TGTransientFrame(p,main,300,150, kFixedSize){	    
+FitStatus::FitStatus(const TGWindow *p, const TGWindow *main, Int_t n_df) : TGTransientFrame(p,main,UIS(300),UIS(150), kFixedSize){	    
 	
 	Connect("CloseWindow()","FitStatus",this,"DontCallClose()");
 	
@@ -385,27 +386,27 @@ FitStatus::FitStatus(const TGWindow *p, const TGWindow *main, Int_t n_df) : TGTr
 	fManager3D = FitManager3D::getInstance();
 	sHandler = SessionHandler::getInstance();
 	
-	TGVerticalFrame *StatusVFrame = new TGVerticalFrame(this,103,78,kVerticalFrame);
+	TGVerticalFrame *StatusVFrame = new TGVerticalFrame(this,UIS(103),UIS(78),kVerticalFrame);
 	AddFrame(StatusVFrame, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY | kLHintsFillY));
 	
 		StatusLabel = new TGLabel(StatusVFrame, "waiting for first function call..");
 		StatusLabel->SetTextJustify(kTextCenterX);
-		StatusLabel->SetTextFont(fClient->GetFont("-*-helvetica-*-*-*-*-12-*-*-*-*-*-*-*")->GetFontStruct());
-		StatusVFrame->AddFrame(StatusLabel, new TGLayoutHints(kLHintsTop|kLHintsCenterX,0,0,10,0));
+		StatusLabel->SetTextFont(fClient->GetFont(UIFont("-*-helvetica-*-*-*-*-12-*-*-*-*-*-*-*"))->GetFontStruct());
+		StatusVFrame->AddFrame(StatusLabel, new TGLayoutHints(kLHintsTop|kLHintsCenterX,0,0,UIS(10),0));
 	
 	
 		//Toggle update plot
 		ShowShapeCheck = new TGCheckButton(StatusVFrame, "Update Plot");
 		if(fManager3D->GetShowShapeAtFit()) ShowShapeCheck->SetState(kButtonDown, kTRUE);
 		else ShowShapeCheck->SetState(kButtonUp, kTRUE);
-		StatusVFrame->AddFrame(ShowShapeCheck, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+		StatusVFrame->AddFrame(ShowShapeCheck, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 		ShowShapeCheck->Connect("Clicked()","FitStatus",this,"ToggleShowShape()");
 			
 		
 		//Canel-Button
 		TGTextButton *CancelButton = new TGTextButton(StatusVFrame,"Cancel Fit");
 		CancelButton->Connect("Clicked()","FitStatus",this,"CancelFit()");
-		StatusVFrame->AddFrame(CancelButton, new TGLayoutHints(kLHintsLeft | kLHintsExpandX | kLHintsBottom,5,5,5,2));
+		StatusVFrame->AddFrame(CancelButton, new TGLayoutHints(kLHintsLeft | kLHintsExpandX | kLHintsBottom,UIS(5),UIS(5),UIS(5),UIS(2)));
 	
 	
 	CenterOnParent();
@@ -476,12 +477,12 @@ void FitStatus::CancelFit(){
 ///....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
 
-ProgressWindow::ProgressWindow(const TGWindow *p, const TGWindow *main, char mess[], char IncType[], Double_t maxVal, Bool_t CanCancel) : TGTransientFrame(p,main,300,100, kFixedSize){	    
+ProgressWindow::ProgressWindow(const TGWindow *p, const TGWindow *main, char mess[], char IncType[], Double_t maxVal, Bool_t CanCancel) : TGTransientFrame(p,main,UIS(300),UIS(100), kFixedSize){	    
 	   Connect("CloseWindow()","ProgressWindow",this,"DontCallClose()");
 	   
 	mReader=MatrixReader::getInstance();
 	 
-	Resize(300,100+mReader->GetNprojections()*30);
+	Resize(UIS(300),UIS(100+mReader->GetNprojections()*30));
 	
 	ProgBar = new TGHProgressBar*[mReader->GetNprojections()];
 	   
@@ -499,13 +500,13 @@ ProgressWindow::ProgressWindow(const TGWindow *p, const TGWindow *main, char mes
 	lbl.append(IncType);
 	
 	ProgBar_frame = new TGVerticalFrame(this);
-	AddFrame(ProgBar_frame, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY|kLHintsExpandY|kLHintsExpandX,5,5,5,5));
+	AddFrame(ProgBar_frame, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY|kLHintsExpandY|kLHintsExpandX,UIS(5),UIS(5),UIS(5),UIS(5)));
 		
 	  for(int n=0; n<mReader->GetNprojections(); n++){
-	      ProgBar[n] = new TGHProgressBar(ProgBar_frame, TGProgressBar::kFancy, 300);
+	      ProgBar[n] = new TGHProgressBar(ProgBar_frame, TGProgressBar::kFancy, UIS(300));
 	      ProgBar[n]->SetBarColor("lightblue");
 	      ProgBar[n]->ShowPosition(kTRUE, kFALSE, const_cast<char*>(lbl.c_str()));	
-	      ProgBar_frame->AddFrame(ProgBar[n], new TGLayoutHints(kLHintsExpandX|kLHintsCenterY,15,15,5,5));
+	      ProgBar_frame->AddFrame(ProgBar[n], new TGLayoutHints(kLHintsExpandX|kLHintsCenterY,UIS(15),UIS(15),UIS(5),UIS(5)));
 	      
 	      ProgBar[n]->Reset();
 	      ProgBar[n]->SetMin(0.);
@@ -517,11 +518,11 @@ ProgressWindow::ProgressWindow(const TGWindow *p, const TGWindow *main, char mes
 	  ProgBar_frame->AddFrame(ETA_TextLabel, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,0,0));
 	  
 	  if(CancelB){
-	    Resize(300,150+mReader->GetNprojections()*30);
+	    Resize(UIS(300),UIS(150+mReader->GetNprojections()*30));
 	    CancelButton = new TGTextButton(ProgBar_frame, "Cancel");
-		ProgBar_frame->AddFrame(CancelButton, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,3,3,5,5));
+		ProgBar_frame->AddFrame(CancelButton, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,UIS(3),UIS(3),UIS(5),UIS(5)));
 		CancelButton->Connect("Clicked()","ProgressWindow",this,"CancelHit()");
-		CancelButton->Resize(200, CancelButton->GetDefaultHeight());	    
+		CancelButton->Resize(UIS(200), CancelButton->GetDefaultHeight());	    
 	  }
 	
 	
@@ -612,17 +613,17 @@ ProgressWindow::~ProgressWindow(){
 ///......oooOO0OOooo.Limit Parameters Window class.oooOO0OOooo..........oooOO0OOooo....
 ///......oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo....
 
-LimitPar::LimitPar(const TGWindow *p, const TGWindow *main, Int_t ParNo) : TGTransientFrame(p,main,450,125, kFixedSize){
+LimitPar::LimitPar(const TGWindow *p, const TGWindow *main, Int_t ParNo) : TGTransientFrame(p,main,UIS(450),UIS(125), kFixedSize){
     
    InitFriends();
    
    SelectedPar=ParNo;
 	    
 	   Limit_vf = new TGVerticalFrame(this);
-	   AddFrame(Limit_vf, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,5,5,5,5));
+	   AddFrame(Limit_vf, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,UIS(5),UIS(5),UIS(5),UIS(5)));
 		     
 		    Limit_hf2 = new TGHorizontalFrame(Limit_vf);
-		    Limit_vf->AddFrame(Limit_hf2, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+		    Limit_vf->AddFrame(Limit_hf2, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 				
 				Limit_HI=NULL;
 				
@@ -630,32 +631,32 @@ LimitPar::LimitPar(const TGWindow *p, const TGWindow *main, Int_t ParNo) : TGTra
 				Limit_hf2->AddFrame(Limit_TextLabel2, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,0,0));
 					  
 				Limit_LO = new TGNumberEntryField(Limit_hf2, -1, fManager3D->GetRangeLO(ParNo), TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
-				Limit_hf2->AddFrame(Limit_LO, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,5,5));
-				Limit_LO->Resize(50, 20);
+				Limit_hf2->AddFrame(Limit_LO, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,UIS(5),UIS(5)));
+				Limit_LO->Resize(UIS(50), UIS(20));
 				Limit_LO->SetAlignment(kTextLeft);
 					  
 				Limit_TextLabel3 = new TGLabel(Limit_hf2, "Upper Limit ");
-				Limit_hf2->AddFrame(Limit_TextLabel3, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,15,0,0,0));
+				Limit_hf2->AddFrame(Limit_TextLabel3, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,UIS(15),0,0,0));
 					  
 				Limit_HI = new TGNumberEntryField(Limit_hf2, -1, fManager3D->GetRangeHI(ParNo), TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
-				Limit_hf2->AddFrame(Limit_HI, new TGLayoutHints(kLHintsTop|kLHintsCenterX,0,0,5,5));
-				Limit_HI->Resize(50, 20);
+				Limit_hf2->AddFrame(Limit_HI, new TGLayoutHints(kLHintsTop|kLHintsCenterX,0,0,UIS(5),UIS(5)));
+				Limit_HI->Resize(UIS(50), UIS(20));
 				Limit_HI->SetAlignment(kTextLeft);
 				
-		    Limit_hf3 = new TGHorizontalFrame(Limit_vf, 180, 20, kFixedWidth);
+		    Limit_hf3 = new TGHorizontalFrame(Limit_vf, UIS(180), UIS(20), kFixedWidth);
 		    Limit_vf->AddFrame(Limit_hf3, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,0,0,0,0));
 						    
 				TGTextButton* Limit_apply = new TGTextButton(Limit_hf3, "Apply");
-				Limit_hf3->AddFrame(Limit_apply, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,3,3,5,5));
+				Limit_hf3->AddFrame(Limit_apply, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,UIS(3),UIS(3),UIS(5),UIS(5)));
 				Limit_apply->Connect("Clicked()","LimitPar",this, "Limit()");
-				Limit_apply->Resize(200, Limit_apply->GetDefaultHeight());
+				Limit_apply->Resize(UIS(200), Limit_apply->GetDefaultHeight());
 				
 				TGTextButton* Limit_cancel = new TGTextButton(Limit_hf3, "Cancel");
-				Limit_hf3->AddFrame(Limit_cancel, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,3,3,5,5));
+				Limit_hf3->AddFrame(Limit_cancel, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,UIS(3),UIS(3),UIS(5),UIS(5)));
 				Limit_cancel->Connect("Clicked()","LimitPar",this,"UnmapWindow()");
-				Limit_cancel->Resize(200, Limit_cancel->GetDefaultHeight());
+				Limit_cancel->Resize(UIS(200), Limit_cancel->GetDefaultHeight());
 		
-     // Resize(Limit_TextLabel->GetWidth()+50, Limit_TextLabel->GetHeight()+60);
+     // Resize(Limit_TextLabel->GetWidth()+UIS(50), Limit_TextLabel->GetHeight()+UIS(60));
 	
 	// position relative to the parent's window
 	CenterOnParent();
@@ -700,7 +701,7 @@ void LimitPar::Limit(){
 ///......oooOO0OOooo..........	 Plot Window class	  ..........oooOO0OOooo....
 ///......oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo....
 
-PlotWindow::PlotWindow(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,main,600,450, kFixedSize){
+PlotWindow::PlotWindow(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,main,UIS(600),UIS(450), kFixedSize){
   
 	// position relative to the parent's window
 	CenterOnParent();
@@ -733,7 +734,7 @@ PlotWindow::~PlotWindow(){
 ///......oooOO0OOooo..........    Load Data Window class	..........oooOO0OOooo....
 ///......oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo....
 
-LoadDataWindow::LoadDataWindow(const TGWindow *p, const TGWindow *main, bool nSession, string* fName) : TGTransientFrame(p,main,600,500, kFixedSize){
+LoadDataWindow::LoadDataWindow(const TGWindow *p, const TGWindow *main, bool nSession, string* fName) : TGTransientFrame(p,main,UIS(600),UIS(500), kFixedSize){
 	    
 	// position relative to the parent's window
 	CenterOnParent();

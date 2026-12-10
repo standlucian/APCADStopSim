@@ -7,6 +7,7 @@
 /// *****************************************************************
 
 #include "GUIplotAngDist.h"
+#include "uiscale.h"
 #include "shapeCalculator.h"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -19,18 +20,18 @@ PlotAngDistFrame::PlotAngDistFrame(TGCompositeFrame* cont) : TGVerticalFrame(con
    AngDistGraphFull=NULL;
     
    TGFont *ufont;         // will reflect user font changes
-   ufont = gClient->GetFont("-*-helvetica-bold-r-*-*-14-*-*-*-*-*-*-*");
+   ufont = gClient->GetFont(UIFont("-*-helvetica-bold-r-*-*-14-*-*-*-*-*-*-*"));
    
    cont->AddFrame(this, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillY | kLHintsFillX, 0,0,0,0));
         
-   AngDist_chooseShape_hf = new TGHorizontalFrame(this,235,26,kHorizontalFrame);
+   AngDist_chooseShape_hf = new TGHorizontalFrame(this,UIS(235),UIS(26),kHorizontalFrame);
                 
                 //Angular Distribution for what shape? (lineshape of interest / contaminant with own angular distribution)
                 AngDist_chooseShape_combo = new TGComboBox(AngDist_chooseShape_hf, " Lineshape of Interest, unfed fraction");
                         
                 char tmp_char[100];
                 AngDist_chooseShape_combo->AddEntry(" Lineshape of Interest, unfed fraction", 1);
-                AngDist_chooseShape_combo->Resize(235,22);
+                AngDist_chooseShape_combo->Resize(UIS(235),UIS(22));
                 
 		Int_t LOIcount=0;
 		for(unsigned int f=0; f<fManager3D->GetLOIFeeders()->size(); f++){
@@ -76,7 +77,7 @@ PlotAngDistFrame::PlotAngDistFrame(TGCompositeFrame* cont) : TGVerticalFrame(con
                 
                 
                 AngDist_chooseShape_combo->Connect("Selected(Int_t)", "PlotAngDistFrame", this, "UpdateAngDistPlot()");
-                AngDist_chooseShape_hf->AddFrame(AngDist_chooseShape_combo, new TGLayoutHints(kLHintsTop|kLHintsCenterX,0,0,15,0));
+                AngDist_chooseShape_hf->AddFrame(AngDist_chooseShape_combo, new TGLayoutHints(kLHintsTop|kLHintsCenterX,0,0,UIS(15),0));
 		
 		
 		
@@ -87,31 +88,31 @@ PlotAngDistFrame::PlotAngDistFrame(TGCompositeFrame* cont) : TGVerticalFrame(con
         AngDist_formula_label->SetTextJustify(36);
         AngDist_formula_label->SetMargins(0,0,0,0);
         AngDist_formula_label->SetWrapLength(-1);
-        this->AddFrame(AngDist_formula_label, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,2,2,14,2));
+        this->AddFrame(AngDist_formula_label, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(14),UIS(2)));
 
         // F2, F4
 	char buff[100];
-        AngDist_F_hf = new TGHorizontalFrame(this,90,26,kHorizontalFrame);
+        AngDist_F_hf = new TGHorizontalFrame(this,UIS(90),UIS(26),kHorizontalFrame);
 		sprintf(buff, "F2=%.2f", fManager3D->GetSCalc()->ShapeInfoLOI->AngDist->A20);
                 AngDist_F2_label = new TGLabel(AngDist_F_hf, buff);
                 AngDist_F2_label->SetTextJustify(36);
                 AngDist_F2_label->SetMargins(0,0,0,0);
                 AngDist_F2_label->SetWrapLength(-1);
-                AngDist_F_hf->AddFrame(AngDist_F2_label, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,2,2,2,2));
+                AngDist_F_hf->AddFrame(AngDist_F2_label, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
                 
 		sprintf(buff, "F4=%.2f, distribution in the emitter rest frame", fManager3D->GetSCalc()->ShapeInfoLOI->AngDist->A40);
                 AngDist_F4_label = new TGLabel(AngDist_F_hf, buff);
                 AngDist_F4_label->SetTextJustify(36);
                 AngDist_F4_label->SetMargins(0,0,0,0);
                 AngDist_F4_label->SetWrapLength(-1);
-                AngDist_F_hf->AddFrame(AngDist_F4_label, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,8,2,2,2));
+                AngDist_F_hf->AddFrame(AngDist_F4_label, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(8),UIS(2),UIS(2),UIS(2)));
                 
-        this->AddFrame(AngDist_F_hf, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,20,0));
+        this->AddFrame(AngDist_F_hf, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,UIS(20),0));
 
         
         //Plot angular distribution
-        AngDist_embcanvas = new TRootEmbeddedCanvas("AngDist-Plot",this, 200,300); 
-        this->AddFrame(AngDist_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,8,0));
+        AngDist_embcanvas = new TRootEmbeddedCanvas("AngDist-Plot",this, UIS(200),UIS(300)); 
+        this->AddFrame(AngDist_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,UIS(8),0));
        
         AngDist_canvas = AngDist_embcanvas->GetCanvas();
         AngDist_canvas->SetBorderMode(0);

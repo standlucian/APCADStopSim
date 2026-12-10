@@ -7,6 +7,7 @@
 /// *****************************************************************
 
 #include "GUIfitSetup.h"
+#include "uiscale.h"
 
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -15,7 +16,7 @@ FitSetupFrame::FitSetupFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
   
   InitFriends();
    
-  cont->AddFrame(this, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillY | kLHintsFillX, 5,5,0,0));
+  cont->AddFrame(this, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillY | kLHintsFillX, UIS(5),UIS(5),0,0));
   
 	  TGGroupFrame *FeederTreatmentGFrame = new TGGroupFrame(this,"Treatment of Feeder contributions");
 	  FeederTreatmentGFrame->SetLayoutManager(new TGHorizontalLayout(FeederTreatmentGFrame));
@@ -27,7 +28,7 @@ FitSetupFrame::FitSetupFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
 		  FeederPercentButton->SetState(kButtonUp);
 		}
 		FeederPercentButton->Connect("Clicked()","FitSetupFrame",this,"ToggleFeederContrib(=1)");
-		FeederTreatmentGFrame->AddFrame(FeederPercentButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,5,0));
+		FeederTreatmentGFrame->AddFrame(FeederPercentButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,UIS(5),0));
 
 		FeederCountsButton = new TGRadioButton(FeederTreatmentGFrame,"Feeder contribution given in counts");
 		if(sHandler->GetSInfoPointer()->FeedingInPercent){
@@ -37,41 +38,41 @@ FitSetupFrame::FitSetupFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
 		  FeederCountsButton->SetState(kButtonDown);
 		} 
 		FeederCountsButton->Connect("Clicked()","FitSetupFrame",this,"ToggleFeederContrib(=2)");
-		FeederTreatmentGFrame->AddFrame(FeederCountsButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,5,0));      
+		FeederTreatmentGFrame->AddFrame(FeederCountsButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,UIS(5),0));      
 	  
-          this->AddFrame(FeederTreatmentGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,5,5,15,5));
+          this->AddFrame(FeederTreatmentGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(5),UIS(5),UIS(15),UIS(5)));
 	  
 	  TGGroupFrame *FitOptionsGFrame = new TGGroupFrame(this,"Fit options");
 	  FitOptionsGFrame->SetLayoutManager(new TGVerticalLayout(FitOptionsGFrame));
 	  
-		TGHorizontalFrame *MachinePrecHF = new TGHorizontalFrame(FitOptionsGFrame,632,210,kHorizontalFrame);
-		FitOptionsGFrame->AddFrame(MachinePrecHF, new TGLayoutHints(kLHintsFillX | kLHintsExpandX | kLHintsTop,2,2,2,2));
+		TGHorizontalFrame *MachinePrecHF = new TGHorizontalFrame(FitOptionsGFrame,UIS(632),UIS(210),kHorizontalFrame);
+		FitOptionsGFrame->AddFrame(MachinePrecHF, new TGLayoutHints(kLHintsFillX | kLHintsExpandX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			TGLabel* MachinePrecLabel = new TGLabel(MachinePrecHF,"MINUIT machine precision");
-			MachinePrecHF->AddFrame(MachinePrecLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+			MachinePrecHF->AddFrame(MachinePrecLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			MachinePrecNumber = new TGNumberEntryField(MachinePrecHF, -1, sHandler->GetSInfoPointer()->MINUITprec , TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-			MachinePrecHF->AddFrame(MachinePrecNumber, new TGLayoutHints(kLHintsRight | kLHintsCenterY,2,2,2,2));
+			MachinePrecHF->AddFrame(MachinePrecNumber, new TGLayoutHints(kLHintsRight | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
-		TGHorizontalFrame *ErrDefHF = new TGHorizontalFrame(FitOptionsGFrame,632,210,kHorizontalFrame);
-		FitOptionsGFrame->AddFrame(ErrDefHF, new TGLayoutHints(kLHintsFillX | kLHintsExpandX | kLHintsTop,2,2,2,2));
+		TGHorizontalFrame *ErrDefHF = new TGHorizontalFrame(FitOptionsGFrame,UIS(632),UIS(210),kHorizontalFrame);
+		FitOptionsGFrame->AddFrame(ErrDefHF, new TGLayoutHints(kLHintsFillX | kLHintsExpandX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			TGLabel* ErrDefLabel = new TGLabel(ErrDefHF,"MINUIT error definition");
-			ErrDefHF->AddFrame(ErrDefLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,2,2,2,2));
+			ErrDefHF->AddFrame(ErrDefLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			ErrDefNumber = new TGNumberEntryField(ErrDefHF, -1, sHandler->GetSInfoPointer()->MINUITerrDef , TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-			ErrDefHF->AddFrame(ErrDefNumber, new TGLayoutHints(kLHintsRight | kLHintsCenterY,2,2,2,2));
+			ErrDefHF->AddFrame(ErrDefNumber, new TGLayoutHints(kLHintsRight | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 		
-		TGHorizontalFrame *TrackHF = new TGHorizontalFrame(FitOptionsGFrame,632,210,kHorizontalFrame);
-		FitOptionsGFrame->AddFrame(TrackHF, new TGLayoutHints(kLHintsFillX | kLHintsExpandX | kLHintsTop,2,2,2,2));
+		TGHorizontalFrame *TrackHF = new TGHorizontalFrame(FitOptionsGFrame,UIS(632),UIS(210),kHorizontalFrame);
+		FitOptionsGFrame->AddFrame(TrackHF, new TGLayoutHints(kLHintsFillX | kLHintsExpandX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 		
 			TrackFitCheck = new TGCheckButton(TrackHF, "During Fitting, track parameter #");
 			if(sHandler->GetSInfoPointer()->TrackFit) TrackFitCheck->SetState(kButtonDown, kTRUE);
 			else TrackFitCheck->SetState(kButtonUp, kTRUE);
-			TrackHF->AddFrame(TrackFitCheck, new TGLayoutHints(kLHintsLeft|kLHintsTop,2,2,2,2));
+			TrackHF->AddFrame(TrackFitCheck, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 		
 			TrackParCombo = new TGComboBox(TrackHF,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-			TrackParCombo->Resize(49,22);
+			TrackParCombo->Resize(UIS(49),UIS(22));
 			char numchar[5];
 			
 			//entry "auto" means tracking the lifetime of the loi transition -> entry -2, corresponding to a value of -1 in the sInfo object
@@ -80,27 +81,27 @@ FitSetupFrame::FitSetupFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
 			  sprintf(numchar, "%i", i);
 			  TrackParCombo->AddEntry(numchar, i);
 			}
-			TrackHF->AddFrame(TrackParCombo, new TGLayoutHints(kLHintsLeft |kLHintsTop,2,2,2,2));
+			TrackHF->AddFrame(TrackParCombo, new TGLayoutHints(kLHintsLeft |kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
 			TrackParCombo->Select(sHandler->GetSInfoPointer()->TrackPar+1);
 			
 		SimFitAlignCheck = new TGCheckButton(FitOptionsGFrame, "Fit the energy alignment (offsets)");
 		if(sHandler->GetSInfoPointer()->SimFitAlignment) SimFitAlignCheck->SetState(kButtonDown, kTRUE);
 		else SimFitAlignCheck->SetState(kButtonUp, kTRUE);
-		FitOptionsGFrame->AddFrame(SimFitAlignCheck, new TGLayoutHints(kLHintsLeft|kLHintsTop,2,2,2,2));
+		FitOptionsGFrame->AddFrame(SimFitAlignCheck, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
-          this->AddFrame(FitOptionsGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,5,5,10,5));
+          this->AddFrame(FitOptionsGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(5),UIS(5),UIS(10),UIS(5)));
 	  
 	  
 	  TGGroupFrame *NumThreadsGFrame = new TGGroupFrame(this,"Multi-Threading");
 	  NumThreadsGFrame->SetLayoutManager(new TGVerticalLayout(NumThreadsGFrame));
-          this->AddFrame(NumThreadsGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,5,5,0,5));
+          this->AddFrame(NumThreadsGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(5),UIS(5),0,UIS(5)));
 	  
-		TGHorizontalFrame* NumThreads_hf = new TGHorizontalFrame(NumThreadsGFrame, 220, 20, kFixedSize);
-		NumThreadsGFrame->AddFrame(NumThreads_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, 25,0,6,0));
+		TGHorizontalFrame* NumThreads_hf = new TGHorizontalFrame(NumThreadsGFrame, UIS(220), UIS(20), kFixedSize);
+		NumThreadsGFrame->AddFrame(NumThreads_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, UIS(25),0,UIS(6),0));
 		
                           TGLabel* NumThreadsGFrameLabel1 = new TGLabel(NumThreads_hf, (char*)"Number of threads for lineshape calculation: ");
-                          NumThreads_hf->AddFrame(NumThreadsGFrameLabel1, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,2,0)); 
+                          NumThreads_hf->AddFrame(NumThreadsGFrameLabel1, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,UIS(2),0)); 
 			  
                           NumThreads_combo = new TGComboBox(NumThreads_hf, -1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
                           NumThreads_hf->AddFrame(NumThreads_combo, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,0,0,0,0));
@@ -111,19 +112,19 @@ FitSetupFrame::FitSetupFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                                 sprintf(tmp, "%i", i);
                                 NumThreads_combo->AddEntry(tmp, i);
                           }
-                          NumThreads_combo->Resize(45, 22);			  
+                          NumThreads_combo->Resize(UIS(45), UIS(22));			  
                           NumThreads_combo->Select(fManager3D->GetNThreadsFit());			  
                           NumThreads_combo->Connect("Selected(Int_t)", "FitSetupFrame",this,"ApplyNumThreads(Int_t)");
 	
 	  TGGroupFrame *PGphiGFrame = new TGGroupFrame(this,"Particle-gamma azimuth-angle correlation");
 	  PGphiGFrame->SetLayoutManager(new TGVerticalLayout(PGphiGFrame));
-	  this->AddFrame(PGphiGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,5,5,0,5));
+	  this->AddFrame(PGphiGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(5),UIS(5),0,UIS(5)));
 	
-		TGHorizontalFrame* PGphi_hf = new TGHorizontalFrame(PGphiGFrame, 220, 20, kFixedSize);
-		PGphiGFrame->AddFrame(PGphi_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, 25,0,4,0));
+		TGHorizontalFrame* PGphi_hf = new TGHorizontalFrame(PGphiGFrame, UIS(220), UIS(20), kFixedSize);
+		PGphiGFrame->AddFrame(PGphi_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, UIS(25),0,UIS(4),0));
 		
 			TGLabel* PGphiLabel1 = new TGLabel(PGphi_hf, (char*)"Maximum multipole order: ");
-			PGphi_hf->AddFrame(PGphiLabel1, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,2,0)); 
+			PGphi_hf->AddFrame(PGphiLabel1, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,UIS(2),0)); 
 			
 			PGphi_combo = new TGComboBox(PGphi_hf, -1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
 			PGphi_hf->AddFrame(PGphi_combo, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,0,0,0,0));
@@ -132,7 +133,7 @@ FitSetupFrame::FitSetupFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
 			PGphi_combo->AddEntry("up to l=1", 1);
 			PGphi_combo->AddEntry("up to l=2", 2);
 			
-			PGphi_combo->Resize(95, 22);			
+			PGphi_combo->Resize(UIS(95), UIS(22));			
 			PGphi_combo->Select(fManager3D->GetPGphiOrder());	  
 			PGphi_combo->Connect("Selected(Int_t)", "FitSetupFrame",this,"ApplyPGphiOrder(Int_t)");
 	  

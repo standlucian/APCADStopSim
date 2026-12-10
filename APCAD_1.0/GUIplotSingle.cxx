@@ -8,6 +8,7 @@
 /// *****************************************************************
 
 #include "GUIplotSingle.h"
+#include "uiscale.h"
 #include "shapeCalculator.h"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -62,7 +63,7 @@ PlotSingleFrame::PlotSingleFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont)
    
   cont->AddFrame(this, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillY | kLHintsFillX, 0,0,0,0));
   
-        Plot_single_embcanvas = new TRootEmbeddedCanvas("Data-Plot",this, 200,400); 
+        Plot_single_embcanvas = new TRootEmbeddedCanvas("Data-Plot",this, UIS(200),UIS(400)); 
         AddFrame(Plot_single_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,0));
         
         Plot_single_canvas = Plot_single_embcanvas->GetCanvas();
@@ -77,7 +78,7 @@ PlotSingleFrame::PlotSingleFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont)
 	    Hslider->SetRange(0,fManager3D->GetEBins());
             Hslider->SetPosition(0,fManager3D->GetEBins());
 	    
-	AddFrame(Hslider, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop,5,5,0,0));
+	AddFrame(Hslider, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop,UIS(5),UIS(5),0,0));
 	
         // horizontal frame
         Plot_single_hf = new TGHorizontalFrame(this,kHorizontalFrame);
@@ -113,13 +114,13 @@ PlotSingleFrame::PlotSingleFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont)
                  Plot_single_GoThetaBack_button->SetTextJustify(36);
                  Plot_single_GoThetaBack_button->SetMargins(0,0,0,0);
                  Plot_single_GoThetaBack_button->SetWrapLength(-1);
-                 Plot_single_GoThetaBack_button->Resize(15,22);
+                 Plot_single_GoThetaBack_button->Resize(UIS(15),UIS(22));
                  Plot_single_GoThetaBack_button->Connect("Clicked()","PlotSingleFrame",this,"SelectAngle(=-2)");
-                 Plot_single_hf->AddFrame(Plot_single_GoThetaBack_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,0));
+                 Plot_single_hf->AddFrame(Plot_single_GoThetaBack_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),0));
                 
                  // combo box
                  Plot_single_Combo = new TGComboBox(Plot_single_hf,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-                 Plot_single_Combo->Resize(120,22);
+                 Plot_single_Combo->Resize(UIS(120),UIS(22));
                  Int_t firstActive=0;
 		 while(fManager3D->IsExcluded(firstActive) && firstActive<fManager3D->GetThetaBins()){
 		   firstActive++;		   
@@ -139,63 +140,63 @@ PlotSingleFrame::PlotSingleFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont)
 		    Plot_single_Combo->Select(firstActive);
 		 } 
                  Plot_single_Combo->Connect("Selected(Int_t)", "PlotSingleFrame", this, "SelectAngle(Int_t)");
-                 Plot_single_hf->AddFrame(Plot_single_Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,4,4,1,0));
+                 Plot_single_hf->AddFrame(Plot_single_Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(4),UIS(4),UIS(1),0));
                  
                  // one angle forward button
                  Plot_single_GoThetaForward_button = new TGTextButton(Plot_single_hf,">");
                  Plot_single_GoThetaForward_button->SetTextJustify(36);
                  Plot_single_GoThetaForward_button->SetMargins(0,0,0,0);
                  Plot_single_GoThetaForward_button->SetWrapLength(-1);
-                 Plot_single_GoThetaForward_button->Resize(15,22);
+                 Plot_single_GoThetaForward_button->Resize(UIS(15),UIS(22));
                  Plot_single_GoThetaForward_button->Connect("Clicked()","PlotSingleFrame",this,"SelectAngle(=-3)");
-                 Plot_single_hf->AddFrame(Plot_single_GoThetaForward_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,1,0,1,0));
+                 Plot_single_hf->AddFrame(Plot_single_GoThetaForward_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,UIS(1),0,UIS(1),0));
                  
                  P3D_pRes = new TGCheckButton(Plot_single_hf, "Residuals");
                  P3D_pRes->SetState(kButtonUp, kTRUE);
-                 Plot_single_hf->AddFrame(P3D_pRes, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,20,0,0,0));
+                 Plot_single_hf->AddFrame(P3D_pRes, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,UIS(20),0,0,0));
                  P3D_pRes->Connect("Clicked()","PlotSingleFrame",this,"ToggleResidual()");
                  P3D_pRes->Connect("Clicked()","PlotSingleFrame",this,"SelectAngle(=0)");
 		 
-           AddFrame(Plot_single_hf, new TGLayoutHints(kLHintsCenterX,2,2,0,2));
+           AddFrame(Plot_single_hf, new TGLayoutHints(kLHintsCenterX,UIS(2),UIS(2),0,UIS(2)));
         
 	// horizontal frame
-        Status_hf = new TGHorizontalFrame(this,206,202,kHorizontalFrame | kSunkenFrame);
+        Status_hf = new TGHorizontalFrame(this,UIS(206),UIS(202),kHorizontalFrame | kSunkenFrame);
 	    
 	    CountsOverBGlabel1 = new TGLabel(Status_hf,"Counts over the Background");
 	    CountsOverBGlabel1->SetTextJustify(36);
 	    CountsOverBGlabel1->SetMargins(0,0,0,0);
 	    CountsOverBGlabel1->SetWrapLength(-1);
-	    Status_hf->AddFrame(CountsOverBGlabel1, new TGLayoutHints(kLHintsLeft | kLHintsBottom,2,2,2,2));
+	    Status_hf->AddFrame(CountsOverBGlabel1, new TGLayoutHints(kLHintsLeft | kLHintsBottom,UIS(2),UIS(2),UIS(2),UIS(2)));
 	    
 	    CountsOverBGlabel2 = new TGLabel(Status_hf,"0");
 	    CountsOverBGlabel2->SetTextJustify(36);
 	    CountsOverBGlabel2->SetMargins(0,0,0,0);
 	    CountsOverBGlabel2->SetWrapLength(-1);
-	    Status_hf->AddFrame(CountsOverBGlabel2, new TGLayoutHints(kLHintsLeft | kLHintsBottom,2,2,2,2));
+	    Status_hf->AddFrame(CountsOverBGlabel2, new TGLayoutHints(kLHintsLeft | kLHintsBottom,UIS(2),UIS(2),UIS(2),UIS(2)));
 	    
 	    PosYlabel2 = new TGLabel(Status_hf,"n0");
 	    PosYlabel2->SetTextJustify(36);
 	    PosYlabel2->SetMargins(0,0,0,0);
 	    PosYlabel2->SetWrapLength(-1);
-	    Status_hf->AddFrame(PosYlabel2, new TGLayoutHints(kLHintsRight | kLHintsBottom,0,12,2,2));	
+	    Status_hf->AddFrame(PosYlabel2, new TGLayoutHints(kLHintsRight | kLHintsBottom,0,UIS(12),UIS(2),UIS(2)));	
 	    
 	    PosYlabel1 = new TGLabel(Status_hf,"N=");
 	    PosYlabel1->SetTextJustify(36);
 	    PosYlabel1->SetMargins(0,0,0,0);
 	    PosYlabel1->SetWrapLength(-1);
-	    Status_hf->AddFrame(PosYlabel1, new TGLayoutHints(kLHintsRight | kLHintsBottom,7,0,2,2));  
+	    Status_hf->AddFrame(PosYlabel1, new TGLayoutHints(kLHintsRight | kLHintsBottom,UIS(7),0,UIS(2),UIS(2)));  
 	    
 	    PosXlabel2 = new TGLabel(Status_hf,"e0");
 	    PosXlabel2->SetTextJustify(36);
 	    PosXlabel2->SetMargins(0,0,0,0);
 	    PosXlabel2->SetWrapLength(-1);
-	    Status_hf->AddFrame(PosXlabel2, new TGLayoutHints(kLHintsRight | kLHintsBottom,0,0,2,2));
+	    Status_hf->AddFrame(PosXlabel2, new TGLayoutHints(kLHintsRight | kLHintsBottom,0,0,UIS(2),UIS(2)));
 	    
 	    PosXlabel1 = new TGLabel(Status_hf,"E=");
 	    PosXlabel1->SetTextJustify(36);
 	    PosXlabel1->SetMargins(0,0,0,0);
 	    PosXlabel1->SetWrapLength(-1);
-	    Status_hf->AddFrame(PosXlabel1, new TGLayoutHints(kLHintsRight | kLHintsBottom,0,0,2,2));
+	    Status_hf->AddFrame(PosXlabel1, new TGLayoutHints(kLHintsRight | kLHintsBottom,0,0,UIS(2),UIS(2)));
 	
         AddFrame(Status_hf, new TGLayoutHints(kLHintsBottom | kLHintsFillX | kLHintsExpandX,0,0,0,0));
            

@@ -7,14 +7,15 @@
 /// *****************************************************************
 
 #include "GUIsessionWindow.h"
+#include "uiscale.h"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
-SessionWindow::SessionWindow(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,main,850,650, kFixedSize){
+SessionWindow::SessionWindow(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,main,UIS(850),UIS(650), kFixedSize){
     
     rApp=reinterpret_cast<RootApp*>(const_cast<TGWindow*>(main));
     
-    par_bar_width=220;
+    par_bar_width=UIS(220);
     cur_cont = NULL;
     
     InitFriends();
@@ -29,8 +30,8 @@ SessionWindow::SessionWindow(const TGWindow *p, const TGWindow *main) : TGTransi
     this->AddFrame(h_divider, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsFillY,0,0,0,0));
     
     /// Shutter: Frame on the left
-    shutter_frame = new TGVerticalFrame(h_divider, par_bar_width+34, kFixedWidth);      
-    h_divider->AddFrame(shutter_frame, new TGLayoutHints(kLHintsLeft|kLHintsExpandY|kLHintsFillY,10,0,5,10));
+    shutter_frame = new TGVerticalFrame(h_divider, par_bar_width+UIS(34), kFixedWidth);      
+    h_divider->AddFrame(shutter_frame, new TGLayoutHints(kLHintsLeft|kLHintsExpandY|kLHintsFillY,UIS(10),0,UIS(5),UIS(10)));
 
     ULong_t ucolor;        // will reflect user color changes
     gClient->GetColorByName("#727272",ucolor);
@@ -43,17 +44,17 @@ SessionWindow::SessionWindow(const TGWindow *p, const TGWindow *main) : TGTransi
     Data_Shutter_container = (TGCompositeFrame *)Data_Shutter->GetContainer();
 
         // vertical frame
-        DataVFrame = new TGVerticalFrame(Data_Shutter_container,240,150,kVerticalFrame, ucolor);
+        DataVFrame = new TGVerticalFrame(Data_Shutter_container,UIS(240),UIS(150),kVerticalFrame, ucolor);
         
                 //data file
                 datafile_gf = new TGGroupFrame(DataVFrame, new TGString("Data File"),kVerticalFrame,TGGroupFrame::GetDefaultGC()(),TGGroupFrame::GetDefaultFontStruct(),ucolor);
-                DataVFrame->AddFrame(datafile_gf, new TGLayoutHints(kLHintsNormal, 2,2,5,0));
+                DataVFrame->AddFrame(datafile_gf, new TGLayoutHints(kLHintsNormal, UIS(2),UIS(2),UIS(5),0));
                 
-                        datafile_hf = new TGHorizontalFrame(datafile_gf, par_bar_width-15, 30, kFixedSize, ucolor);
+                        datafile_hf = new TGHorizontalFrame(datafile_gf, par_bar_width-UIS(15), UIS(30), kFixedSize, ucolor);
                         datafile_gf->AddFrame(datafile_hf, new TGLayoutHints(kLHintsLeft | kLHintsCenterY | kLHintsExpandX | kLHintsExpandY, 0,0,0,0));
                         datafile_gf->SetTextColor(0xFFFFFF);
                         
-                                TGCompositeFrame* datafile_cf = new TGCompositeFrame(datafile_hf, 165, 30, kSunkenFrame| kFixedSize, ucolor);
+                                TGCompositeFrame* datafile_cf = new TGCompositeFrame(datafile_hf, UIS(165), UIS(30), kSunkenFrame| kFixedSize, ucolor);
                                 datafile_hf->AddFrame(datafile_cf);
                                         
                                         //show data filename without the path
@@ -67,20 +68,20 @@ SessionWindow::SessionWindow(const TGWindow *p, const TGWindow *main) : TGTransi
                                         datafile_cf->AddFrame(datafile_TextLabel, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsFillY,0,0,0,0));
                                         
                                 datafile_button = new TGTextButton(datafile_hf, "Set");
-                                datafile_hf->AddFrame(datafile_button, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,5,0,3,0));
+                                datafile_hf->AddFrame(datafile_button, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,UIS(5),0,UIS(3),0));
                                 datafile_button->Connect("Clicked()","SessionWindow",this,"SetDataFile()");
-                                datafile_button->Resize(175, 40);
+                                datafile_button->Resize(UIS(175), UIS(40));
                 
                 
                 //stop file
                 stopfile_gf = new TGGroupFrame(DataVFrame, new TGString("Stop File"),kVerticalFrame,TGGroupFrame::GetDefaultGC()(),TGGroupFrame::GetDefaultFontStruct(),ucolor);
-                DataVFrame->AddFrame(stopfile_gf, new TGLayoutHints(kLHintsNormal, 2,2,0,0));
+                DataVFrame->AddFrame(stopfile_gf, new TGLayoutHints(kLHintsNormal, UIS(2),UIS(2),0,0));
                 
-                        stopfile_hf = new TGHorizontalFrame(stopfile_gf, par_bar_width-15, 30, kFixedSize, ucolor);
+                        stopfile_hf = new TGHorizontalFrame(stopfile_gf, par_bar_width-UIS(15), UIS(30), kFixedSize, ucolor);
                         stopfile_gf->AddFrame(stopfile_hf, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY | kLHintsExpandX | kLHintsExpandY, 0,0,0,0));
                         stopfile_gf->SetTextColor(0xFFFFFF);
                         
-                                stopfile_cf = new TGCompositeFrame(stopfile_hf, 165, 30, kSunkenFrame| kFixedSize, ucolor);
+                                stopfile_cf = new TGCompositeFrame(stopfile_hf, UIS(165), UIS(30), kSunkenFrame| kFixedSize, ucolor);
                                 stopfile_hf->AddFrame(stopfile_cf, new TGLayoutHints(kLHintsLeft| kLHintsCenterY | kLHintsExpandY, 0,0,0,0));
                                         
                                         //show stop filename without the path
@@ -96,19 +97,19 @@ SessionWindow::SessionWindow(const TGWindow *p, const TGWindow *main) : TGTransi
                                         stopfile_cf->AddFrame(stopfile_TextLabel, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsFillY,0,0,0,0));
                                         
                                 stopfile_button = new TGTextButton(stopfile_hf, "Set");
-                                stopfile_hf->AddFrame(stopfile_button, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,5,0,3,0));
+                                stopfile_hf->AddFrame(stopfile_button, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,UIS(5),0,UIS(3),0));
                                 stopfile_button->Connect("Clicked()","SessionWindow",this,"SetStopFile()");
-                                stopfile_button->Resize(175, 40); 
+                                stopfile_button->Resize(UIS(175), UIS(40)); 
                 
 		//Projected stopping matrix
                 proj_gf = new TGGroupFrame(DataVFrame, new TGString("Projection"),kVerticalFrame,TGGroupFrame::GetDefaultGC()(),TGGroupFrame::GetDefaultFontStruct(),ucolor);
-                DataVFrame->AddFrame(proj_gf, new TGLayoutHints(kLHintsNormal, 2,2,0,0));
+                DataVFrame->AddFrame(proj_gf, new TGLayoutHints(kLHintsNormal, UIS(2),UIS(2),0,0));
                 
-                        proj_hf = new TGHorizontalFrame(proj_gf, par_bar_width-15, 30, kFixedSize, ucolor);
+                        proj_hf = new TGHorizontalFrame(proj_gf, par_bar_width-UIS(15), UIS(30), kFixedSize, ucolor);
                         proj_gf->AddFrame(proj_hf, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY | kLHintsExpandX | kLHintsExpandY, 0,0,0,0));
                         proj_gf->SetTextColor(0xFFFFFF);
                         
-                                proj_cf = new TGCompositeFrame(proj_hf, 150, 30, kSunkenFrame| kFixedSize, ucolor);
+                                proj_cf = new TGCompositeFrame(proj_hf, UIS(150), UIS(30), kSunkenFrame| kFixedSize, ucolor);
                                 proj_hf->AddFrame(proj_cf, new TGLayoutHints(kLHintsLeft| kLHintsCenterY | kLHintsExpandY, 0,0,0,0));
                                         
                                         //show stop filename without the path
@@ -124,26 +125,26 @@ SessionWindow::SessionWindow(const TGWindow *p, const TGWindow *main) : TGTransi
                                         proj_cf->AddFrame(proj_TextLabel, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsFillY,0,0,0,0));
                                         
                                 proj_button = new TGTextButton(proj_hf, "Set");
-                                proj_hf->AddFrame(proj_button, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,5,0,3,0));
+                                proj_hf->AddFrame(proj_button, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,UIS(5),0,UIS(3),0));
                                 proj_button->Connect("Clicked()","SessionWindow",this,"ImportProj()");
-                                proj_button->Resize(155, 40); 
+                                proj_button->Resize(UIS(155), UIS(40)); 
                 
                 TGTextButton *export_button = new TGTextButton(DataVFrame,"Export Spectrum");
-                DataVFrame->AddFrame(export_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,25,25,14,2));
+                DataVFrame->AddFrame(export_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,UIS(25),UIS(25),UIS(14),UIS(2)));
                 export_button->Connect("Clicked()","SessionWindow",this,"ExportSpec()");
-                export_button->Resize(200,25);
+                export_button->Resize(UIS(200),UIS(25));
 		
 		TGTextButton *proj_button = new TGTextButton(DataVFrame,"Export Projection");
-                DataVFrame->AddFrame(proj_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,25,25,14,2));
+                DataVFrame->AddFrame(proj_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,UIS(25),UIS(25),UIS(14),UIS(2)));
                 proj_button->Connect("Clicked()","SessionWindow",this,"ExportProj()");
-                proj_button->Resize(200,25);
+                proj_button->Resize(UIS(200),UIS(25));
 		
 		TGTextButton *align_button = new TGTextButton(DataVFrame,"Align Spectra");
-                DataVFrame->AddFrame(align_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,25,25,14,2));
+                DataVFrame->AddFrame(align_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,UIS(25),UIS(25),UIS(14),UIS(2)));
                 align_button->Connect("Clicked()","SessionWindow",this,"AlignSpectra()");
-                align_button->Resize(200,25);
+                align_button->Resize(UIS(200),UIS(25));
 
-        Data_Shutter_container->AddFrame(DataVFrame, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillX | kLHintsFillY,2,2,2,2));
+        Data_Shutter_container->AddFrame(DataVFrame, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillX | kLHintsFillY,UIS(2),UIS(2),UIS(2),UIS(2)));
         MenuShutter->AddItem(Data_Shutter);
 
    // "Detectors Setup" shutter item 
@@ -152,58 +153,58 @@ SessionWindow::SessionWindow(const TGWindow *p, const TGWindow *main) : TGTransi
    DetSetup_Shutter_container = (TGCompositeFrame *)DetSetup_Shutter->GetContainer();
 
         // vertical frame
-        DetVFrame = new TGVerticalFrame(DetSetup_Shutter_container,242,150,kVerticalFrame,ucolor);
+        DetVFrame = new TGVerticalFrame(DetSetup_Shutter_container,UIS(242),UIS(150),kVerticalFrame,ucolor);
         DetVFrame->SetLayoutBroken(kTRUE);
         
         TGTextButton *add_recoil_det_button = new TGTextButton(DetVFrame,"Add Recoil Detectors");
         add_recoil_det_button->SetTextJustify(36);
         add_recoil_det_button->SetMargins(0,0,0,0);
         add_recoil_det_button->SetWrapLength(-1);
-        DetVFrame->AddFrame(add_recoil_det_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        add_recoil_det_button->MoveResize(20,15,200,25);
+        DetVFrame->AddFrame(add_recoil_det_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        add_recoil_det_button->MoveResize(UIS(20),UIS(15),UIS(200),UIS(25));
         add_recoil_det_button->Connect("Clicked()","SessionWindow",this,"SetRecoilCond()");
                 
         TGTextButton *remove_recoil_det_button = new TGTextButton(DetVFrame,"Manage Recoil Detectors");
         remove_recoil_det_button->SetTextJustify(36);
         remove_recoil_det_button->SetMargins(0,0,0,0);
         remove_recoil_det_button->SetWrapLength(-1);
-        DetVFrame->AddFrame(remove_recoil_det_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        remove_recoil_det_button->MoveResize(20,50,200,25);
+        DetVFrame->AddFrame(remove_recoil_det_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        remove_recoil_det_button->MoveResize(UIS(20),UIS(50),UIS(200),UIS(25));
         remove_recoil_det_button->Connect("Clicked()","SessionWindow",this,"ManageRecoilCond()");
         
         TGTextButton *gamma_det_button = new TGTextButton(DetVFrame,"Gamma Detectors Setup");
         gamma_det_button->SetTextJustify(36);
         gamma_det_button->SetMargins(0,0,0,0);
         gamma_det_button->SetWrapLength(-1);
-        DetVFrame->AddFrame(gamma_det_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        gamma_det_button->MoveResize(20,85,200,25);
+        DetVFrame->AddFrame(gamma_det_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        gamma_det_button->MoveResize(UIS(20),UIS(85),UIS(200),UIS(25));
         gamma_det_button->Connect("Clicked()","SessionWindow",this,"SetGammaSolid()");
                 
         TGTextButton *gamma_resp_button = new TGTextButton(DetVFrame,"Gamma Detector Response");
         gamma_resp_button->SetTextJustify(36);
         gamma_resp_button->SetMargins(0,0,0,0);
         gamma_resp_button->SetWrapLength(-1);
-        DetVFrame->AddFrame(gamma_resp_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        gamma_resp_button->MoveResize(20,120,200,25);
+        DetVFrame->AddFrame(gamma_resp_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        gamma_resp_button->MoveResize(UIS(20),UIS(120),UIS(200),UIS(25));
         gamma_resp_button->Connect("Clicked()","SessionWindow",this,"GammaResp()");
                 
         TGTextButton *Project_opt_button = new TGTextButton(DetVFrame,"Trace Projection options");
         Project_opt_button->SetTextJustify(36);
         Project_opt_button->SetMargins(0,0,0,0);
         Project_opt_button->SetWrapLength(-1);
-        DetVFrame->AddFrame(Project_opt_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        Project_opt_button->MoveResize(20,155,200,25);
+        DetVFrame->AddFrame(Project_opt_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        Project_opt_button->MoveResize(UIS(20),UIS(155),UIS(200),UIS(25));
         Project_opt_button->Connect("Clicked()","SessionWindow",this,"ProjectOptions()");
                 
         TGTextButton *Project_now_button = new TGTextButton(DetVFrame,"Project Ion Traces now");
         Project_now_button->SetTextJustify(36);
         Project_now_button->SetMargins(0,0,0,0);
         Project_now_button->SetWrapLength(-1);
-        DetVFrame->AddFrame(Project_now_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        Project_now_button->MoveResize(20,190,200,25);
+        DetVFrame->AddFrame(Project_now_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        Project_now_button->MoveResize(UIS(20),UIS(190),UIS(200),UIS(25));
         Project_now_button->Connect("Clicked()","SessionWindow",this,"ProjectAllNow()");
         
-        DetSetup_Shutter_container->AddFrame(DetVFrame, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillX | kLHintsFillY,2,2,2,2));
+        DetSetup_Shutter_container->AddFrame(DetVFrame, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillX | kLHintsFillY,UIS(2),UIS(2),UIS(2),UIS(2)));
         MenuShutter->AddItem(DetSetup_Shutter);
 
    // "Fit" shutter item 
@@ -212,73 +213,73 @@ SessionWindow::SessionWindow(const TGWindow *p, const TGWindow *main) : TGTransi
    Fit_Shutter_container = (TGCompositeFrame *)Fit_Shutter->GetContainer();
 
         // vertical frame
-        FitVFrame = new TGVerticalFrame(Fit_Shutter_container,242,150,kVerticalFrame,ucolor);
+        FitVFrame = new TGVerticalFrame(Fit_Shutter_container,UIS(242),UIS(150),kVerticalFrame,ucolor);
         FitVFrame->SetLayoutBroken(kTRUE);
         TGTextButton *FitBG_button = new TGTextButton(FitVFrame,"Fit Background");
         FitBG_button->SetTextJustify(36);
         FitBG_button->SetMargins(0,0,0,0);
         FitBG_button->SetWrapLength(-1);
-        FitVFrame->AddFrame(FitBG_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        FitBG_button->MoveResize(20,15,200,25);
+        FitVFrame->AddFrame(FitBG_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        FitBG_button->MoveResize(UIS(20),UIS(15),UIS(200),UIS(25));
         FitBG_button->Connect("Clicked()","SessionWindow",this,"FitBG()");
         
         Contaminants_button = new TGTextButton(FitVFrame,"Add Contaminants");
         Contaminants_button->SetTextJustify(36);
         Contaminants_button->SetMargins(0,0,0,0);
         Contaminants_button->SetWrapLength(-1);
-        FitVFrame->AddFrame(Contaminants_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        Contaminants_button->MoveResize(20,50,200,25);
+        FitVFrame->AddFrame(Contaminants_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        Contaminants_button->MoveResize(UIS(20),UIS(50),UIS(200),UIS(25));
         Contaminants_button->Connect("Clicked()","SessionWindow",this,"SetContaminants()");        
         
         Remove_Contaminants_button = new TGTextButton(FitVFrame,"Remove Contaminants");
         Remove_Contaminants_button->SetTextJustify(36);
         Remove_Contaminants_button->SetMargins(0,0,0,0);
         Remove_Contaminants_button->SetWrapLength(-1);
-        FitVFrame->AddFrame(Remove_Contaminants_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        Remove_Contaminants_button->MoveResize(20,85,200,25);
+        FitVFrame->AddFrame(Remove_Contaminants_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        Remove_Contaminants_button->MoveResize(UIS(20),UIS(85),UIS(200),UIS(25));
         Remove_Contaminants_button->Connect("Clicked()","SessionWindow",this,"RemoveContaminants()");   
         
         FitRegions_button = new TGTextButton(FitVFrame,"Set Fit Regions");
         FitRegions_button->SetTextJustify(36);
         FitRegions_button->SetMargins(0,0,0,0);
         FitRegions_button->SetWrapLength(-1);
-        FitVFrame->AddFrame(FitRegions_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        FitRegions_button->MoveResize(20,120,200,25);
+        FitVFrame->AddFrame(FitRegions_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        FitRegions_button->MoveResize(UIS(20),UIS(120),UIS(200),UIS(25));
         FitRegions_button->Connect("Clicked()","SessionWindow",this,"SetFitRegions()");       
         
         Feeder_button = new TGTextButton(FitVFrame,"Set Feeding");
         Feeder_button->SetTextJustify(36);
         Feeder_button->SetMargins(0,0,0,0);
         Feeder_button->SetWrapLength(-1);
-        FitVFrame->AddFrame(Feeder_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        Feeder_button->MoveResize(20,155,200,25);
+        FitVFrame->AddFrame(Feeder_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        Feeder_button->MoveResize(UIS(20),UIS(155),UIS(200),UIS(25));
         Feeder_button->Connect("Clicked()","SessionWindow",this,"SetFeeders()");
         
         call_exclude_button = new TGTextButton(FitVFrame,"Exclude Polar Angles");
         call_exclude_button->SetTextJustify(36);
         call_exclude_button->SetMargins(0,0,0,0);
         call_exclude_button->SetWrapLength(-1);
-        FitVFrame->AddFrame(call_exclude_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        call_exclude_button->MoveResize(20,190,200,25);
+        FitVFrame->AddFrame(call_exclude_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        call_exclude_button->MoveResize(UIS(20),UIS(190),UIS(200),UIS(25));
         call_exclude_button->Connect("Clicked()","SessionWindow",this,"ExcludePolarAngles()");
         
         fit_settings_button = new TGTextButton(FitVFrame,"Fit Settings");
         fit_settings_button->SetTextJustify(36);
         fit_settings_button->SetMargins(0,0,0,0);
         fit_settings_button->SetWrapLength(-1);
-        FitVFrame->AddFrame(fit_settings_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        fit_settings_button->MoveResize(20,225,200,25);
+        FitVFrame->AddFrame(fit_settings_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        fit_settings_button->MoveResize(UIS(20),UIS(225),UIS(200),UIS(25));
         fit_settings_button->Connect("Clicked()","SessionWindow",this,"SetupFit()");
         
         performfit_button = new TGTextButton(FitVFrame,"Perform Fit");
         performfit_button->SetTextJustify(36);
         performfit_button->SetMargins(0,0,0,0);
         performfit_button->SetWrapLength(-1);
-        FitVFrame->AddFrame(performfit_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        performfit_button->MoveResize(20,260,200,35);
+        FitVFrame->AddFrame(performfit_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        performfit_button->MoveResize(UIS(20),UIS(260),UIS(200),UIS(35));
         performfit_button->Connect("Clicked()","SessionWindow",this,"Fit3D()");
         
-        Fit_Shutter_container->AddFrame(FitVFrame, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillX | kLHintsFillY,2,2,2,2));
+        Fit_Shutter_container->AddFrame(FitVFrame, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillX | kLHintsFillY,UIS(2),UIS(2),UIS(2),UIS(2)));
         MenuShutter->AddItem(Fit_Shutter);
         
    // "Plot" shutter item 
@@ -287,7 +288,7 @@ SessionWindow::SessionWindow(const TGWindow *p, const TGWindow *main) : TGTransi
    Plot_Shutter_container = (TGCompositeFrame *)Plot_Shutter->GetContainer();
         
         // vertical frame
-        PlotVFrame = new TGVerticalFrame(Plot_Shutter_container,242,150,kVerticalFrame,ucolor);
+        PlotVFrame = new TGVerticalFrame(Plot_Shutter_container,UIS(242),UIS(150),kVerticalFrame,ucolor);
         PlotVFrame->SetLayoutBroken(kTRUE);
 	int ButtonCount=0;
         
@@ -295,118 +296,118 @@ SessionWindow::SessionWindow(const TGWindow *p, const TGWindow *main) : TGTransi
         plot_single_button->SetTextJustify(36);
         plot_single_button->SetMargins(0,0,0,0);
         plot_single_button->SetWrapLength(-1);
-        PlotVFrame->AddFrame(plot_single_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        plot_single_button->MoveResize(20,15+(ButtonCount++)*35,200,25);
+        PlotVFrame->AddFrame(plot_single_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        plot_single_button->MoveResize(UIS(20),15+(ButtonCount++)*35,UIS(200),UIS(25));
         plot_single_button->Connect("Clicked()","SessionWindow",this,"PlotSingleAngle()");
         
         TGTextButton *plot_3D_button = new TGTextButton(PlotVFrame,"Plot 3D Spectrum");
         plot_3D_button->SetTextJustify(36);
         plot_3D_button->SetMargins(0,0,0,0);
         plot_3D_button->SetWrapLength(-1);
-        PlotVFrame->AddFrame(plot_3D_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        plot_3D_button->MoveResize(20,15+(ButtonCount++)*35,200,25);
+        PlotVFrame->AddFrame(plot_3D_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        plot_3D_button->MoveResize(UIS(20),15+(ButtonCount++)*35,UIS(200),UIS(25));
         plot_3D_button->Connect("Clicked()","SessionWindow",this,"Plot3DSpec()");
         
         TGTextButton *plot_AngDist_button = new TGTextButton(PlotVFrame,"Plot Angular Distributions");
         plot_AngDist_button->SetTextJustify(36);
         plot_AngDist_button->SetMargins(0,0,0,0);
         plot_AngDist_button->SetWrapLength(-1);
-        PlotVFrame->AddFrame(plot_AngDist_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        plot_AngDist_button->MoveResize(20,15+(ButtonCount++)*35,200,25);
+        PlotVFrame->AddFrame(plot_AngDist_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        plot_AngDist_button->MoveResize(UIS(20),15+(ButtonCount++)*35,UIS(200),UIS(25));
         plot_AngDist_button->Connect("Clicked()","SessionWindow",this,"PlotAngularDist()");
         
         TGTextButton *plot_stop_button = new TGTextButton(PlotVFrame,"Plot Stopping Matrix");
         plot_stop_button->SetTextJustify(36);
         plot_stop_button->SetMargins(0,0,0,0);
         plot_stop_button->SetWrapLength(-1);
-        PlotVFrame->AddFrame(plot_stop_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        plot_stop_button->MoveResize(20,15+(ButtonCount++)*35,200,25);
+        PlotVFrame->AddFrame(plot_stop_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        plot_stop_button->MoveResize(UIS(20),15+(ButtonCount++)*35,UIS(200),UIS(25));
         plot_stop_button->Connect("Clicked()","SessionWindow",this,"PlotStoppingMat()");
         
         TGTextButton *plot_shift_button = new TGTextButton(PlotVFrame,"Plot projected Stopping Matrix");
         plot_shift_button->SetTextJustify(36);
         plot_shift_button->SetMargins(0,0,0,0);
         plot_shift_button->SetWrapLength(-1);
-        PlotVFrame->AddFrame(plot_shift_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        plot_shift_button->MoveResize(20,15+(ButtonCount++)*35,200,25);
+        PlotVFrame->AddFrame(plot_shift_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        plot_shift_button->MoveResize(UIS(20),15+(ButtonCount++)*35,UIS(200),UIS(25));
         plot_shift_button->Connect("Clicked()","SessionWindow",this,"PlotProjection()");
         
         TGTextButton *plot_xsec_button = new TGTextButton(PlotVFrame,"Plot excitation cross-section");
         plot_xsec_button->SetTextJustify(36);
         plot_xsec_button->SetMargins(0,0,0,0);
         plot_xsec_button->SetWrapLength(-1);
-        PlotVFrame->AddFrame(plot_xsec_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        plot_xsec_button->MoveResize(20,15+(ButtonCount++)*35,200,25);
+        PlotVFrame->AddFrame(plot_xsec_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        plot_xsec_button->MoveResize(UIS(20),15+(ButtonCount++)*35,UIS(200),UIS(25));
         plot_xsec_button->Connect("Clicked()","SessionWindow",this,"PlotXSection()");
 	
         TGTextButton *plot_dEdx_button = new TGTextButton(PlotVFrame,"Plot Stopping-Powers");
         plot_dEdx_button->SetTextJustify(36);
         plot_dEdx_button->SetMargins(0,0,0,0);
         plot_dEdx_button->SetWrapLength(-1);
-        PlotVFrame->AddFrame(plot_dEdx_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        plot_dEdx_button->MoveResize(20,15+(ButtonCount++)*35,200,25);
+        PlotVFrame->AddFrame(plot_dEdx_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        plot_dEdx_button->MoveResize(UIS(20),15+(ButtonCount++)*35,UIS(200),UIS(25));
         plot_dEdx_button->Connect("Clicked()","SessionWindow",this,"PlotDEDXHist()");
         
         TGTextButton *plot_geom_button = new TGTextButton(PlotVFrame,"Plot Setup Geometry");
         plot_geom_button->SetTextJustify(36);
         plot_geom_button->SetMargins(0,0,0,0);
         plot_geom_button->SetWrapLength(-1);
-        PlotVFrame->AddFrame(plot_geom_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        plot_geom_button->MoveResize(20,15+(ButtonCount++)*35,200,25);
+        PlotVFrame->AddFrame(plot_geom_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        plot_geom_button->MoveResize(UIS(20),15+(ButtonCount++)*35,UIS(200),UIS(25));
         plot_geom_button->Connect("Clicked()","SessionWindow",this,"PlotGeometry()");
 	
 	TGTextButton *plot_layer_button = new TGTextButton(PlotVFrame,"Plot Target Layer Distribution");
         plot_layer_button->SetTextJustify(36);
         plot_layer_button->SetMargins(0,0,0,0);
         plot_layer_button->SetWrapLength(-1);
-        PlotVFrame->AddFrame(plot_layer_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        plot_layer_button->MoveResize(20,15+(ButtonCount++)*35,200,25);
+        PlotVFrame->AddFrame(plot_layer_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        plot_layer_button->MoveResize(UIS(20),15+(ButtonCount++)*35,UIS(200),UIS(25));
         plot_layer_button->Connect("Clicked()","SessionWindow",this,"PlotLayerDist()");
 	
 	TGTextButton *plot_P2P4_button = new TGTextButton(PlotVFrame,"Plot Legendre Polynomials");
         plot_P2P4_button->SetTextJustify(36);
         plot_P2P4_button->SetMargins(0,0,0,0);
         plot_P2P4_button->SetWrapLength(-1);
-        PlotVFrame->AddFrame(plot_P2P4_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        plot_P2P4_button->MoveResize(20,15+(ButtonCount++)*35,200,25);
+        PlotVFrame->AddFrame(plot_P2P4_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        plot_P2P4_button->MoveResize(UIS(20),15+(ButtonCount++)*35,UIS(200),UIS(25));
         plot_P2P4_button->Connect("Clicked()","SessionWindow",this,"PlotP2P4Dist()");
         
         TGTextButton *plot_decay_button = new TGTextButton(PlotVFrame,"Plot Decay Function");
         plot_decay_button->SetTextJustify(36);
         plot_decay_button->SetMargins(0,0,0,0);
         plot_decay_button->SetWrapLength(-1);
-        PlotVFrame->AddFrame(plot_decay_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        plot_decay_button->MoveResize(20,15+(ButtonCount++)*35,200,25);
+        PlotVFrame->AddFrame(plot_decay_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        plot_decay_button->MoveResize(UIS(20),15+(ButtonCount++)*35,UIS(200),UIS(25));
         plot_decay_button->Connect("Clicked()","SessionWindow",this,"PlotDecayFunc()");
         
         TGTextButton *plot_shiftdist_button = new TGTextButton(PlotVFrame,"Plot Doppler-Shift Distribution");
         plot_shiftdist_button->SetTextJustify(36);
         plot_shiftdist_button->SetMargins(0,0,0,0);
         plot_shiftdist_button->SetWrapLength(-1);
-        PlotVFrame->AddFrame(plot_shiftdist_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        plot_shiftdist_button->MoveResize(20,15+(ButtonCount++)*35,200,25);
+        PlotVFrame->AddFrame(plot_shiftdist_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        plot_shiftdist_button->MoveResize(UIS(20),15+(ButtonCount++)*35,UIS(200),UIS(25));
         plot_shiftdist_button->Connect("Clicked()","SessionWindow",this,"PlotShiftDist()");
         
         TGTextButton *plot_hitDist_button = new TGTextButton(PlotVFrame,"Plot particle hit-pattern");
         plot_hitDist_button->SetTextJustify(36);
         plot_hitDist_button->SetMargins(0,0,0,0);
         plot_hitDist_button->SetWrapLength(-1);
-        PlotVFrame->AddFrame(plot_hitDist_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
-        plot_hitDist_button->MoveResize(20,15+(ButtonCount++)*35,200,25);
+        PlotVFrame->AddFrame(plot_hitDist_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+        plot_hitDist_button->MoveResize(UIS(20),15+(ButtonCount++)*35,UIS(200),UIS(25));
         plot_hitDist_button->Connect("Clicked()","SessionWindow",this,"PlotHitPatHist()");
         
-        Plot_Shutter_container->AddFrame(PlotVFrame, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillX | kLHintsFillY,2,2,2,2));
+        Plot_Shutter_container->AddFrame(PlotVFrame, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillX | kLHintsFillY,UIS(2),UIS(2),UIS(2),UIS(2)));
         MenuShutter->AddItem(Plot_Shutter);
 
     MenuShutter->SetSelectedItem(Data_Shutter);
-    MenuShutter->Resize(par_bar_width+30,544);
+    MenuShutter->Resize(par_bar_width+UIS(30),UIS(544));
   
-    shutter_frame->AddFrame(MenuShutter, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillX | kLHintsFillY,2,2,8,2));
-   // MenuShutter->MoveResize(5,101,par_bar_width+30,544);
+    shutter_frame->AddFrame(MenuShutter, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillX | kLHintsFillY,UIS(2),UIS(2),UIS(8),UIS(2)));
+   // MenuShutter->MoveResize(UIS(5),UIS(101),par_bar_width+UIS(30),UIS(544));
      
     /// Action Frame: right part of the window where fits, plots, etc are set up and shown
-    container = new TGCompositeFrame(h_divider, 200, 200,kSunkenFrame);
-    h_divider->AddFrame(container, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillY | kLHintsFillX,5,5,13,11));
+    container = new TGCompositeFrame(h_divider, UIS(200), UIS(200),kSunkenFrame);
+    h_divider->AddFrame(container, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillY | kLHintsFillX,UIS(5),UIS(5),UIS(13),UIS(11)));
 
   //show information on startup
   D3DInfo();
@@ -460,19 +461,19 @@ void SessionWindow::D3DInfo(){
   cur_cont = &info;
   
         info_Text = new TGLabel(info, "A nalysis\nP rogram for\nC ontinuous\nA ngle\nD SAM");
-	info_Text->SetTextFont(fClient->GetFont("-*-courier-bold-r-*-*-22-*-*-*-*-*-*-*")->GetFontStruct());
+	info_Text->SetTextFont(fClient->GetFont(UIFont("-*-courier-bold-r-*-*-22-*-*-*-*-*-*-*"))->GetFontStruct());
 	info_Text->SetTextColor(0x700000);
-        info->AddFrame(info_Text, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,0,0,0,10));
+        info->AddFrame(info_Text, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,0,0,0,UIS(10)));
 	
 	
         info_Text2 = new TGLabel(info, "Version 1.0, 2016");
-	info_Text2->SetTextFont(fClient->GetFont("-*-*-bold-*-*-*-*-*-*-*-*-*-*-*")->GetFontStruct());
+	info_Text2->SetTextFont(fClient->GetFont(UIFont("-*-*-bold-*-*-*-*-*-*-*-*-*-*-*"))->GetFontStruct());
         info_Text2->SetTextJustify(kTextCenterX);
-	info->AddFrame(info_Text2, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,0,0,10,0)); 
+	info->AddFrame(info_Text2, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,0,0,UIS(10),0)); 
 	
 	info_Text3 = new TGLabel(info, "written by Christian Stahl");
         info_Text3->SetTextJustify(kTextCenterX);
-	info->AddFrame(info_Text3, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,0,0,10,0));
+	info->AddFrame(info_Text3, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,0,0,UIS(10),0));
 	
 	info_Text4 = new TGLabel(info, "Institute for nuclear physics");
         info_Text4->SetTextJustify(kTextCenterX);
@@ -482,7 +483,7 @@ void SessionWindow::D3DInfo(){
 	info->AddFrame(info_Text5, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,0,0,0,0));
 	info_Text6 = new TGLabel(info, "stahl@ikp.tu-darmstadt.de");
         info_Text6->SetTextJustify(kTextCenterX);
-	info->AddFrame(info_Text6, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,0,0,5,0));
+	info->AddFrame(info_Text6, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,0,0,UIS(5),0));
   
   MapSubwindows();  
   Layout();

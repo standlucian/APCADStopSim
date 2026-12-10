@@ -7,6 +7,7 @@
 /// *****************************************************************
 
 #include "GUIaddCont.h"
+#include "uiscale.h"
 #include "shapeCalculator.h"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -30,7 +31,7 @@ AddContFrame::AddContFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
  
         // horizontal frame
         cont_upper_hf = new TGHorizontalFrame(this,kHorizontalFrame);
-        AddFrame(cont_upper_hf, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+        AddFrame(cont_upper_hf, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
         
                 // vertical frame
                 TGVerticalFrame *cont_choice_vf = new TGVerticalFrame(cont_upper_hf, kVerticalFrame);
@@ -52,18 +53,18 @@ AddContFrame::AddContFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                                   LongLivedRadio->SetState(kButtonDown);
                         
                         TGHorizontalFrame *cont_button_hf = new TGHorizontalFrame(cont_choice_vf,kHorizontalFrame);
-                        cont_choice_vf->AddFrame(cont_button_hf, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+                        cont_choice_vf->AddFrame(cont_button_hf, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
                         
                                 TGTextButton *cont_check_button = new TGTextButton(cont_button_hf,"Check shape");
-                                cont_button_hf->AddFrame(cont_check_button, new TGLayoutHints(kLHintsTop,2,2,0,2));
+                                cont_button_hf->AddFrame(cont_check_button, new TGLayoutHints(kLHintsTop,UIS(2),UIS(2),0,UIS(2)));
                                 cont_check_button->Connect("Clicked()","AddContFrame",this,"SetContaminants(=kFALSE)");
                                 
                                 TGTextButton *cont_add_button = new TGTextButton(cont_button_hf,"Add");
-                                cont_button_hf->AddFrame(cont_add_button, new TGLayoutHints(kLHintsTop,2,2,0,2));
+                                cont_button_hf->AddFrame(cont_add_button, new TGLayoutHints(kLHintsTop,UIS(2),UIS(2),0,UIS(2)));
                                 cont_add_button->Connect("Clicked()","AddContFrame",this,"SetContaminants(=kTRUE)");
                                 
-                                cont_check_button->Resize(90,25);
-                                cont_add_button->Resize(90,25);
+                                cont_check_button->Resize(UIS(90),UIS(25));
+                                cont_add_button->Resize(UIS(90),UIS(25));
                                 
                 cont_parameter_hf.clear();
                 cont_parameter_label.clear();
@@ -72,27 +73,27 @@ AddContFrame::AddContFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                 
                 // Parameters for contaminant lineshape
                 cont_parameter_vf = new TGVerticalFrame(cont_upper_hf,kVerticalFrame);
-                cont_upper_hf->AddFrame(cont_parameter_vf, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,20));
+                cont_upper_hf->AddFrame(cont_parameter_vf, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(20)));
                 
                         for(int i=0; i<fManager3D->GetNParsShapeShortLived() + fManager3D->GetNParsAngDist(); i++){
                                 cont_parameter_hf.push_back(new TGHorizontalFrame(cont_parameter_vf,kHorizontalFrame));
                                     cont_parameter_label.push_back(new TGLabel(cont_parameter_hf[i],""));
                                     cont_parameter_label[i]->SetTextJustify(36);
                                     cont_parameter_label[i]->SetMargins(0,0,0,0);
-                                 cont_parameter_hf[i]->AddFrame(cont_parameter_label[i], new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+                                 cont_parameter_hf[i]->AddFrame(cont_parameter_label[i], new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 
                                     cont_parameter_number.push_back(new TGNumberEntryField(cont_parameter_hf[i], -1, 0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive));
-                                    cont_parameter_number[i]->Resize(90, 20);
+                                    cont_parameter_number[i]->Resize(UIS(90), UIS(20));
                                     cont_parameter_number[i]->SetAlignment(kTextLeft);
-                                 cont_parameter_hf[i]->AddFrame(cont_parameter_number[i], new TGLayoutHints(kLHintsRight | kLHintsTop,8,2,2,2));
+                                 cont_parameter_hf[i]->AddFrame(cont_parameter_number[i], new TGLayoutHints(kLHintsRight | kLHintsTop,UIS(8),UIS(2),UIS(2),UIS(2)));
 
                                  cont_par_show.push_back(false);
                         }
                         
                ChooseContShortLived(1);
                 
-        cont_embcanvas = new TRootEmbeddedCanvas("Data-Plot",this, 200,400); 
-        AddFrame(cont_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,5));
+        cont_embcanvas = new TRootEmbeddedCanvas("Data-Plot",this, UIS(200),UIS(400)); 
+        AddFrame(cont_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,UIS(5)));
         
         //slider
         Hslider = new TGDoubleHSlider(this, 190, kDoubleScaleNo, -1,
@@ -101,7 +102,7 @@ AddContFrame::AddContFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                 Hslider->SetRange(0,fManager3D->GetEBins());
                 Hslider->SetPosition(0,fManager3D->GetEBins());
           
-        AddFrame(Hslider, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop,5,5,0,0));
+        AddFrame(Hslider, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop,UIS(5),UIS(5),0,0));
 
         cont_canvas = cont_embcanvas->GetCanvas();
         cont_canvas->SetBorderMode(0);
@@ -116,13 +117,13 @@ AddContFrame::AddContFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                  cont_GoThetaBack_button->SetTextJustify(36);
                  cont_GoThetaBack_button->SetMargins(0,0,0,0);
                  cont_GoThetaBack_button->SetWrapLength(-1);
-                 cont_GoThetaBack_button->Resize(15,22);
+                 cont_GoThetaBack_button->Resize(UIS(15),UIS(22));
                  cont_GoThetaBack_button->Connect("Clicked()","AddContFrame",this,"ContSelectAngle(=-1)");
-                 cont_anglechoice_hf->AddFrame(cont_GoThetaBack_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,0));
+                 cont_anglechoice_hf->AddFrame(cont_GoThetaBack_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),0));
                 
                  // combo box
                  cont_Combo = new TGComboBox(cont_anglechoice_hf,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-                 cont_Combo->Resize(120,22);
+                 cont_Combo->Resize(UIS(120),UIS(22));
 		 
 		 Int_t firstActive=0;
 		 while(fManager3D->IsExcluded(firstActive) && firstActive<fManager3D->GetThetaBins()){
@@ -142,18 +143,18 @@ AddContFrame::AddContFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                  }         
                  cont_Combo->Select(firstActive);
                  cont_Combo->Connect("Selected(Int_t)", "AddContFrame", this, "ContSelectAngle(Int_t)");
-                 cont_anglechoice_hf->AddFrame(cont_Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,4,4,1,0));
+                 cont_anglechoice_hf->AddFrame(cont_Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(4),UIS(4),UIS(1),0));
          
                  // one angle forward button
                  cont_GoThetaForward_button = new TGTextButton(cont_anglechoice_hf,">");
                  cont_GoThetaForward_button->SetTextJustify(36);
                  cont_GoThetaForward_button->SetMargins(0,0,0,0);
                  cont_GoThetaForward_button->SetWrapLength(-1);
-                 cont_GoThetaForward_button->Resize(15,22);
+                 cont_GoThetaForward_button->Resize(UIS(15),UIS(22));
                  cont_GoThetaForward_button->Connect("Clicked()","AddContFrame",this,"ContSelectAngle(=-2)");
-                 cont_anglechoice_hf->AddFrame(cont_GoThetaForward_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,1,0,1,0));
+                 cont_anglechoice_hf->AddFrame(cont_GoThetaForward_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,UIS(1),0,UIS(1),0));
  
-           AddFrame(cont_anglechoice_hf, new TGLayoutHints(kLHintsCenterX,2,2,2,5));
+           AddFrame(cont_anglechoice_hf, new TGLayoutHints(kLHintsCenterX,UIS(2),UIS(2),UIS(2),UIS(5)));
            
            ContSelectAngle(firstActive);
                         
@@ -215,7 +216,7 @@ void AddContFrame::ChooseContShortLived(Int_t sel){
     for(int i=0; i<nParas; i++){
 		cont_parameter_label[i]->SetText(fManager3D->GetParDescriptionShortLived(i));
 		cont_par_show[i]=true;
-		cont_parameter_vf->AddFrame(cont_parameter_hf[i], new TGLayoutHints(kLHintsRight | kLHintsTop,30,2,2,2));
+		cont_parameter_vf->AddFrame(cont_parameter_hf[i], new TGLayoutHints(kLHintsRight | kLHintsTop,UIS(30),UIS(2),UIS(2),UIS(2)));
 		cont_parameter_number[i]->SetFormat(TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
     }
     
@@ -223,7 +224,7 @@ void AddContFrame::ChooseContShortLived(Int_t sel){
     for(int i=0; i<fManager3D->GetNParsAngDist(); i++){
 		cont_parameter_label[nParas+i]->SetText(fManager3D->GetParDescriptionAngDist(i));
 		cont_par_show[nParas+i]=true;
-		cont_parameter_vf->AddFrame(cont_parameter_hf[nParas+i], new TGLayoutHints(kLHintsRight | kLHintsTop,30,2,2,2));
+		cont_parameter_vf->AddFrame(cont_parameter_hf[nParas+i], new TGLayoutHints(kLHintsRight | kLHintsTop,UIS(30),UIS(2),UIS(2),UIS(2)));
 		cont_parameter_number[nParas+i]->SetFormat(TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
     }
  }else if(sel==1){ /// long-lived contaminant
@@ -233,7 +234,7 @@ void AddContFrame::ChooseContShortLived(Int_t sel){
     for(int i=0; i<nParas; i++){
 		cont_parameter_label[i]->SetText(fManager3D->GetParDescriptionLongLived(i));
 		cont_par_show[i]=true;
-		cont_parameter_vf->AddFrame(cont_parameter_hf[i], new TGLayoutHints(kLHintsRight | kLHintsTop,30,2,2,2));
+		cont_parameter_vf->AddFrame(cont_parameter_hf[i], new TGLayoutHints(kLHintsRight | kLHintsTop,UIS(30),UIS(2),UIS(2),UIS(2)));
 		cont_parameter_number[i]->SetFormat(TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
     }
     
@@ -241,7 +242,7 @@ void AddContFrame::ChooseContShortLived(Int_t sel){
     for(int i=0; i<fManager3D->GetNParsAngDist(); i++){
 		cont_parameter_label[nParas+i]->SetText(fManager3D->GetParDescriptionAngDist(i));
 		cont_par_show[nParas+i]=true;
-		cont_parameter_vf->AddFrame(cont_parameter_hf[nParas+i], new TGLayoutHints(kLHintsRight | kLHintsTop,30,2,2,2));
+		cont_parameter_vf->AddFrame(cont_parameter_hf[nParas+i], new TGLayoutHints(kLHintsRight | kLHintsTop,UIS(30),UIS(2),UIS(2),UIS(2)));
 		cont_parameter_number[nParas+i]->SetFormat(TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
     }
  }else if(sel==2){ /// stopped contaminant
@@ -251,7 +252,7 @@ void AddContFrame::ChooseContShortLived(Int_t sel){
     for(int i=0; i<nParas; i++){
 		cont_parameter_label[i]->SetText(fManager3D->GetParDescriptionStopped(i));
 		cont_par_show[i]=true;
-		cont_parameter_vf->AddFrame(cont_parameter_hf[i], new TGLayoutHints(kLHintsRight | kLHintsTop,30,2,2,2));
+		cont_parameter_vf->AddFrame(cont_parameter_hf[i], new TGLayoutHints(kLHintsRight | kLHintsTop,UIS(30),UIS(2),UIS(2),UIS(2)));
 		cont_parameter_number[i]->SetFormat(TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
     }
     
@@ -259,7 +260,7 @@ void AddContFrame::ChooseContShortLived(Int_t sel){
     for(int i=0; i<fManager3D->GetNParsAngDist(); i++){
 		cont_parameter_label[nParas+i]->SetText(fManager3D->GetParDescriptionAngDist(i));
 		cont_par_show[nParas+i]=true;
-		cont_parameter_vf->AddFrame(cont_parameter_hf[nParas+i], new TGLayoutHints(kLHintsRight | kLHintsTop,30,2,2,2));
+		cont_parameter_vf->AddFrame(cont_parameter_hf[nParas+i], new TGLayoutHints(kLHintsRight | kLHintsTop,UIS(30),UIS(2),UIS(2),UIS(2)));
 		cont_parameter_number[nParas+i]->SetFormat(TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
     }
  }

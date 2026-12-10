@@ -7,6 +7,7 @@
 /// *****************************************************************
 
 #include "GUIbgFit.h"
+#include "uiscale.h"
 #include "shapeCalculator.h"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -23,7 +24,7 @@ BGfitFrame::BGfitFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
    
   cont->AddFrame(this, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillY | kLHintsFillX, 0,0,0,0));
             
-          FitBGaction_embcanvas = new TRootEmbeddedCanvas("3D-Plot",this, 200,400); 
+          FitBGaction_embcanvas = new TRootEmbeddedCanvas("3D-Plot",this, UIS(200),UIS(400)); 
           AddFrame(FitBGaction_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,0));
           
           FitBGaction_canvas = FitBGaction_embcanvas->GetCanvas();
@@ -41,7 +42,7 @@ BGfitFrame::BGfitFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                 Hslider->SetRange(0,fManager3D->GetEBins());
                 Hslider->SetPosition(0,fManager3D->GetEBins());
           
-          AddFrame(Hslider, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop,5,5,0,0));
+          AddFrame(Hslider, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop,UIS(5),UIS(5),0,0));
   
 	  Int_t firstActive=0;
 	  while(fManager3D->IsExcluded(firstActive) && firstActive<fManager3D->GetThetaBins()){
@@ -66,7 +67,7 @@ BGfitFrame::BGfitFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
 	  TGGroupFrame *BGregionsGFrame = new TGGroupFrame(this,"Background Regions");
 	  BGregionsGFrame->SetLayoutManager(new TGVerticalLayout(BGregionsGFrame));
 	  
-	      TGHorizontalFrame *BGregionsHFrame = new TGHorizontalFrame(BGregionsGFrame,612,23,kHorizontalFrame);
+	      TGHorizontalFrame *BGregionsHFrame = new TGHorizontalFrame(BGregionsGFrame,UIS(612),UIS(23),kHorizontalFrame);
 	      BGregionsGFrame->AddFrame(BGregionsHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,0,0,0,0));
 	      
 			  TGLabel* BGRegionLabel = new TGLabel(BGregionsHFrame, "BG region: ");
@@ -77,14 +78,14 @@ BGfitFrame::BGfitFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                           GoRegionBack_button->SetTextJustify(36);
                           GoRegionBack_button->SetMargins(0,0,0,0);
                           GoRegionBack_button->SetWrapLength(-1);
-                          GoRegionBack_button->Resize(15,22);
+                          GoRegionBack_button->Resize(UIS(15),UIS(22));
                           GoRegionBack_button->Connect("Clicked()", "BGfitFrame", this, "BGregionChange(=1)");
-                          BGregionsHFrame->AddFrame(GoRegionBack_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,0));
+                          BGregionsHFrame->AddFrame(GoRegionBack_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),0));
 			  
                           BG_AngleSel = 0;              
 			  BGregionsSel = new TGComboBox(BGregionsHFrame, -1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
                           BGregionsHFrame->AddFrame(BGregionsSel, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,0,0,0,0));
-                          BGregionsSel->Resize(48, 22);
+                          BGregionsSel->Resize(UIS(48), UIS(22));
 			  UpdateBGregionCombo();
 			  
 			  // one region forward button
@@ -92,31 +93,31 @@ BGfitFrame::BGfitFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                           GoRegionForward_button->SetTextJustify(36);
                           GoRegionForward_button->SetMargins(0,0,0,0);
                           GoRegionForward_button->SetWrapLength(-1);
-                          GoRegionForward_button->Resize(15,22);
+                          GoRegionForward_button->Resize(UIS(15),UIS(22));
                           GoRegionForward_button->Connect("Clicked()", "BGfitFrame", this, "BGregionChange(=2)");
-                          BGregionsHFrame->AddFrame(GoRegionForward_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,12,2,0));
+                          BGregionsHFrame->AddFrame(GoRegionForward_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(12),UIS(2),0));
 			  
 			  TGTextButton* BGregionsAddButton = new TGTextButton(BGregionsHFrame, "Add BG region");
-                          BGregionsHFrame->AddFrame( BGregionsAddButton, new TGLayoutHints(kLHintsTop|kLHintsFillX|kLHintsExpandX,0,5,0,0));
+                          BGregionsHFrame->AddFrame( BGregionsAddButton, new TGLayoutHints(kLHintsTop|kLHintsFillX|kLHintsExpandX,0,UIS(5),0,0));
                           BGregionsAddButton->Connect("Clicked()","BGfitFrame",this,"AddBGregion()");
-                          BGregionsAddButton->Resize(100, BGregionsAddButton->GetDefaultHeight());
+                          BGregionsAddButton->Resize(UIS(100), BGregionsAddButton->GetDefaultHeight());
 			  
 			  TGTextButton* BGregionsRemButton = new TGTextButton(BGregionsHFrame, "Rem BG region");
-                          BGregionsHFrame->AddFrame( BGregionsRemButton, new TGLayoutHints(kLHintsTop|kLHintsFillX|kLHintsExpandX,0,5,0,0));
+                          BGregionsHFrame->AddFrame( BGregionsRemButton, new TGLayoutHints(kLHintsTop|kLHintsFillX|kLHintsExpandX,0,UIS(5),0,0));
                           BGregionsRemButton->Connect("Clicked()","BGfitFrame",this,"RemoveBGregionButton()");
-                          BGregionsRemButton->Resize(100, BGregionsRemButton->GetDefaultHeight());
+                          BGregionsRemButton->Resize(UIS(100), BGregionsRemButton->GetDefaultHeight());
 			  
 			  TGTextButton* BGregionsUseForAllButton = new TGTextButton(BGregionsHFrame, "Use r. for all angles");
                           BGregionsHFrame->AddFrame( BGregionsUseForAllButton, new TGLayoutHints(kLHintsTop|kLHintsFillX|kLHintsExpandX,0,0,0,0));
                           BGregionsUseForAllButton->Connect("Clicked()","BGfitFrame",this,"CopyBGregions()");
-                          BGregionsUseForAllButton->Resize(150, BGregionsUseForAllButton->GetDefaultHeight());
+                          BGregionsUseForAllButton->Resize(UIS(150), BGregionsUseForAllButton->GetDefaultHeight());
 	      
-	  this->AddFrame(BGregionsGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,5,5,0,0));
+	  this->AddFrame(BGregionsGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(5),UIS(5),0,0));
 	  
 	  TGGroupFrame *BGfitRegionsGFrame = new TGGroupFrame(this,"Fit Regions");
 	  BGfitRegionsGFrame->SetLayoutManager(new TGVerticalLayout(BGfitRegionsGFrame));
 	  
-	      TGHorizontalFrame *BGfitRegionsHFrame = new TGHorizontalFrame(BGfitRegionsGFrame,612,23,kHorizontalFrame);
+	      TGHorizontalFrame *BGfitRegionsHFrame = new TGHorizontalFrame(BGfitRegionsGFrame,UIS(612),UIS(23),kHorizontalFrame);
 	      BGfitRegionsGFrame->AddFrame(BGfitRegionsHFrame, new TGLayoutHints(kLHintsTop |  kLHintsFillX | kLHintsExpandX,0,0,0,0));
 			  
 			  FitBGaction_LabelAngle = new TGLabel(BGfitRegionsHFrame, "Polar Angle Theta: ");
@@ -127,9 +128,9 @@ BGfitFrame::BGfitFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                           FitBGaction_GoThetaBack_button->SetTextJustify(36);
                           FitBGaction_GoThetaBack_button->SetMargins(0,0,0,0);
                           FitBGaction_GoThetaBack_button->SetWrapLength(-1);
-                          FitBGaction_GoThetaBack_button->Resize(15,22);
+                          FitBGaction_GoThetaBack_button->Resize(UIS(15),UIS(22));
                           FitBGaction_GoThetaBack_button->Connect("Clicked()", "BGfitFrame", this, "SetBGangle(=-1)");
-                          BGfitRegionsHFrame->AddFrame(FitBGaction_GoThetaBack_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,0));
+                          BGfitRegionsHFrame->AddFrame(FitBGaction_GoThetaBack_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),0));
                                   
                           // Combo Box
 			  char tmp[20];
@@ -145,7 +146,7 @@ BGfitFrame::BGfitFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                                 sprintf(tmp, "%i) %.2f deg", i+1, fManager3D->GetTheta(i));
                                 FitBGaction_selAngle->AddEntry(tmp, i);
                           }
-                          FitBGaction_selAngle->Resize(88, 22);
+                          FitBGaction_selAngle->Resize(UIS(88), UIS(22));
 			  
 			  if(firstActive<fManager3D->GetThetaBins()){
 			      FitBGaction_selAngle->Select(firstActive);
@@ -159,12 +160,12 @@ BGfitFrame::BGfitFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                           FitBGaction_GoThetaForward_button->SetTextJustify(36);
                           FitBGaction_GoThetaForward_button->SetMargins(0,0,0,0);
                           FitBGaction_GoThetaForward_button->SetWrapLength(-1);
-                          FitBGaction_GoThetaForward_button->Resize(15,22);
+                          FitBGaction_GoThetaForward_button->Resize(UIS(15),UIS(22));
                           FitBGaction_GoThetaForward_button->Connect("Clicked()", "BGfitFrame", this, "SetBGangle(=-2)");
                           BGfitRegionsHFrame->AddFrame(FitBGaction_GoThetaForward_button, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,0,0,0,0));
 				  
                           FitBGaction_CopyFitRegionsButton = new TGTextButton(BGfitRegionsHFrame, "Use R. for all angles");
-                          BGfitRegionsHFrame->AddFrame(FitBGaction_CopyFitRegionsButton, new TGLayoutHints(kLHintsCenterY|kLHintsFillX|kLHintsExpandX,10,10,0,0));
+                          BGfitRegionsHFrame->AddFrame(FitBGaction_CopyFitRegionsButton, new TGLayoutHints(kLHintsCenterY|kLHintsFillX|kLHintsExpandX,UIS(10),UIS(10),0,0));
                           FitBGaction_CopyFitRegionsButton->Connect("Clicked()","BGfitFrame",this,"CopyFitRegions()");
 	      
                           FitBGaction_DeleteFitRegionsButton = new TGTextButton(BGfitRegionsHFrame, "Remove all regions");
@@ -172,7 +173,7 @@ BGfitFrame::BGfitFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                           FitBGaction_DeleteFitRegionsButton->Connect("Clicked()","BGfitFrame",this,"DeleteFitRegions()");
 	  
 	  
-	  this->AddFrame(BGfitRegionsGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,5,5,0,0));
+	  this->AddFrame(BGfitRegionsGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(5),UIS(5),0,0));
 	  
 	  TGGroupFrame *BGfitGFrame = new TGGroupFrame(this,"Background Fit");
 	  BGfitGFrame->SetLayoutManager(new TGVerticalLayout(BGfitGFrame));
@@ -183,18 +184,18 @@ BGfitFrame::BGfitFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
 		FitBGaction_FitButton = new TGTextButton(FitBGaction_hf, "Fit");
                 FitBGaction_hf->AddFrame(FitBGaction_FitButton, new TGLayoutHints(kLHintsCenterY|kLHintsFillX|kLHintsExpandX,0,0,0,0));
                 FitBGaction_FitButton->Connect("Clicked()","BGfitFrame",this,"FitBG()");
-                FitBGaction_FitButton->Resize(100, FitBGaction_FitButton->GetDefaultHeight());
+                FitBGaction_FitButton->Resize(UIS(100), FitBGaction_FitButton->GetDefaultHeight());
 		
 		FitBGaction_EstimateButton = new TGTextButton(FitBGaction_hf, "Estimate Start Values");
-                FitBGaction_hf->AddFrame(FitBGaction_EstimateButton, new TGLayoutHints(kLHintsCenterY|kLHintsFillX|kLHintsExpandX,10,0,0,0));
+                FitBGaction_hf->AddFrame(FitBGaction_EstimateButton, new TGLayoutHints(kLHintsCenterY|kLHintsFillX|kLHintsExpandX,UIS(10),0,0,0));
                 FitBGaction_EstimateButton->Connect("Clicked()","BGfitFrame",this,"EstimateStartVals()");
-                FitBGaction_EstimateButton->Resize(150, FitBGaction_EstimateButton->GetDefaultHeight());
+                FitBGaction_EstimateButton->Resize(UIS(150), FitBGaction_EstimateButton->GetDefaultHeight());
 		
 		SimFitBGcheck=new TGCheckButton(FitBGaction_hf, "Fit simultaneously\nwith Lineshape");
                 if(sHandler->GetSInfoPointer()->SimFitBG) SimFitBGcheck->SetState(kButtonDown, kTRUE);
                 else SimFitBGcheck->SetState(kButtonUp, kTRUE);
                 SimFitBGcheck->Connect("Clicked()","BGfitFrame",this,"ToggleSimFit()");
-                FitBGaction_hf->AddFrame(SimFitBGcheck, new TGLayoutHints(kLHintsCenterY|kLHintsFillX|kLHintsExpandX,10,0,0,0));
+                FitBGaction_hf->AddFrame(SimFitBGcheck, new TGLayoutHints(kLHintsCenterY|kLHintsFillX|kLHintsExpandX,UIS(10),0,0,0));
 		
 		
 	  
@@ -204,14 +205,14 @@ BGfitFrame::BGfitFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
 		FitBGaction_FitAllRegionsButton = new TGTextButton(FitBGaction_hf2, "Fit all regions for this angle");
                 FitBGaction_hf2->AddFrame(FitBGaction_FitAllRegionsButton, new TGLayoutHints(kLHintsCenterY|kLHintsFillX|kLHintsExpandX,0,0,0,0));
                 FitBGaction_FitAllRegionsButton->Connect("Clicked()","BGfitFrame",this,"FitBGallRegions()");
-                FitBGaction_FitAllRegionsButton->Resize(100, FitBGaction_FitAllRegionsButton->GetDefaultHeight());
+                FitBGaction_FitAllRegionsButton->Resize(UIS(100), FitBGaction_FitAllRegionsButton->GetDefaultHeight());
 		
 		FitBGaction_FitAllRegionsAllAnglesButton = new TGTextButton(FitBGaction_hf2, "Fit all regions for all angles");
-                FitBGaction_hf2->AddFrame(FitBGaction_FitAllRegionsAllAnglesButton, new TGLayoutHints(kLHintsCenterY|kLHintsFillX|kLHintsExpandX,10,0,0,0));
+                FitBGaction_hf2->AddFrame(FitBGaction_FitAllRegionsAllAnglesButton, new TGLayoutHints(kLHintsCenterY|kLHintsFillX|kLHintsExpandX,UIS(10),0,0,0));
                 FitBGaction_FitAllRegionsAllAnglesButton->Connect("Clicked()","BGfitFrame",this,"FitBGallRegionsAllAngles()");
-                FitBGaction_FitAllRegionsAllAnglesButton->Resize(150, FitBGaction_FitAllRegionsAllAnglesButton->GetDefaultHeight());
+                FitBGaction_FitAllRegionsAllAnglesButton->Resize(UIS(150), FitBGaction_FitAllRegionsAllAnglesButton->GetDefaultHeight());
                   
-          this->AddFrame(BGfitGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,5,5,0,0));
+          this->AddFrame(BGfitGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(5),UIS(5),0,0));
 	  
 	  BGfitFunctionGFrame = new TGGroupFrame(this,"Background Function");
 	  BGfitFunctionGFrame->SetLayoutManager(new TGVerticalLayout(BGfitFunctionGFrame));
@@ -226,22 +227,22 @@ BGfitFrame::BGfitFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                      TGNumberFormat::kNESInteger,
                      TGNumberFormat::kNEANonNegative,
                      TGNumberFormat::kNELLimitMinMax, 0,15);
-                  FitBGaction_bgo->Resize(35, 20);
+                  FitBGaction_bgo->Resize(UIS(35), UIS(20));
                   FitBGaction_hf2->AddFrame(FitBGaction_bgo, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,0,0,0,0));
 		  
                   FitBGaction_ApplyButton = new TGTextButton(FitBGaction_hf2, "Apply");
-                  FitBGaction_hf2->AddFrame(FitBGaction_ApplyButton, new TGLayoutHints(kLHintsCenterY | kLHintsFillX | kLHintsExpandX,10,0,0,0));
+                  FitBGaction_hf2->AddFrame(FitBGaction_ApplyButton, new TGLayoutHints(kLHintsCenterY | kLHintsFillX | kLHintsExpandX,UIS(10),0,0,0));
                   FitBGaction_ApplyButton->Connect("Clicked()","BGfitFrame",this,"ApplyBGpars()");
-                  FitBGaction_ApplyButton->Resize(100, FitBGaction_ApplyButton->GetDefaultHeight());
+                  FitBGaction_ApplyButton->Resize(UIS(100), FitBGaction_ApplyButton->GetDefaultHeight());
                   FitBGaction_ApplyButton->SetToolTipText("Take these values");
                           
                   FitBGaction_SetForAllButton = new TGTextButton(FitBGaction_hf2, "Set this BG for all Angles");
-                  FitBGaction_hf2->AddFrame(FitBGaction_SetForAllButton, new TGLayoutHints(kLHintsCenterY | kLHintsFillX | kLHintsExpandX,5,0,0,0));
+                  FitBGaction_hf2->AddFrame(FitBGaction_SetForAllButton, new TGLayoutHints(kLHintsCenterY | kLHintsFillX | kLHintsExpandX,UIS(5),0,0,0));
                   FitBGaction_SetForAllButton->Connect("Clicked()","BGfitFrame",this,"SetBGallAngles(");
-                  FitBGaction_SetForAllButton->Resize(150, FitBGaction_SetForAllButton->GetDefaultHeight());
+                  FitBGaction_SetForAllButton->Resize(UIS(150), FitBGaction_SetForAllButton->GetDefaultHeight());
 	      
 	      FitBGaction_hf3 = new TGHorizontalFrame(BGfitFunctionGFrame);
-	      BGfitFunctionGFrame->AddFrame(FitBGaction_hf3, new TGLayoutHints(kLHintsFillX | kLHintsExpandX|kLHintsTop,0,0,8,0));
+	      BGfitFunctionGFrame->AddFrame(FitBGaction_hf3, new TGLayoutHints(kLHintsFillX | kLHintsExpandX|kLHintsTop,0,0,UIS(8),0));
                   
                   FitBGaction_LabelFFunc = new TGLabel(FitBGaction_hf3, "bg(E) = ");
                   FitBGaction_hf3->AddFrame(FitBGaction_LabelFFunc, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,0,0,0,0));
@@ -251,7 +252,7 @@ BGfitFrame::BGfitFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                   for(int i =0; i < fManager3D->GetBGorder(0, BG_RegionSel)+1; i++){
                             FitBGaction_BGpars.push_back(new TGNumberEntryField(FitBGaction_hf3, -1, (fManager3D->GetBGstartpars(0, BG_RegionSel))[i], TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber));
                             FitBGaction_hf3->AddFrame(FitBGaction_BGpars[i], new TGLayoutHints(kLHintsLeft|kLHintsCenterY,0,0,0,0));
-                            FitBGaction_BGpars[i]->Resize(50, 20);
+                            FitBGaction_BGpars[i]->Resize(UIS(50), UIS(20));
                             FitBGaction_BGpars[i]->SetAlignment(kTextLeft);
                             tmp_string=" *E^";
                             tmp_string+=stringify(i);
@@ -261,7 +262,7 @@ BGfitFrame::BGfitFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                             FitBGaction_hf3->AddFrame(FitBGaction_BGparsText[i], new TGLayoutHints(kLHintsLeft | kLHintsCenterY,0,0,0,0));
                   }
 	      
-	  this->AddFrame(BGfitFunctionGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,5,5,0,0));
+	  this->AddFrame(BGfitFunctionGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(5),UIS(5),0,0));
 	  
 	  BGregionsSel->Connect("Selected(Int_t)","BGfitFrame",this,"UpdateGUIvalues()");
                   
@@ -420,7 +421,7 @@ void BGfitFrame::UpdateGUIvalues(){
         delete FitBGaction_hf3;
         
         FitBGaction_hf3 = new TGHorizontalFrame(BGfitFunctionGFrame);
-	BGfitFunctionGFrame->AddFrame(FitBGaction_hf3, new TGLayoutHints(kLHintsFillX | kLHintsExpandX|kLHintsTop,0,0,8,0));
+	BGfitFunctionGFrame->AddFrame(FitBGaction_hf3, new TGLayoutHints(kLHintsFillX | kLHintsExpandX|kLHintsTop,0,0,UIS(8),0));
 	      
         FitBGaction_LabelFFunc = new TGLabel(FitBGaction_hf3, "bg(E) = ");
 	FitBGaction_hf3->AddFrame(FitBGaction_LabelFFunc, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,0,0,0,0));
@@ -431,7 +432,7 @@ void BGfitFrame::UpdateGUIvalues(){
 	for(int i =0; i < fManager3D->GetBGorder(t, BG_RegionSel)+1; i++){
 		FitBGaction_BGpars.push_back(new TGNumberEntryField(FitBGaction_hf3, -1, (fManager3D->GetBGstartpars(t, BG_RegionSel))[i], TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber));
 		FitBGaction_hf3->AddFrame(FitBGaction_BGpars[i], new TGLayoutHints(kLHintsLeft|kLHintsCenterY,0,0,0,0));
-		FitBGaction_BGpars[i]->Resize(50, 20);
+		FitBGaction_BGpars[i]->Resize(UIS(50), UIS(20));
 		FitBGaction_BGpars[i]->SetAlignment(kTextLeft);
 		tmp_string=" *E^";
 		tmp_string+=stringify(i);

@@ -7,6 +7,7 @@
 /// *****************************************************************
 
 #include "GUIplotVarious.h"
+#include "uiscale.h"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
@@ -30,7 +31,7 @@ Plot3DFrame::Plot3DFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
    
   cont->AddFrame(this, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillY | kLHintsFillX, 0,0,0,0)); 
           
-        P3D_embcanvas = new TRootEmbeddedCanvas("3D-Plot",this, 200,400); 
+        P3D_embcanvas = new TRootEmbeddedCanvas("3D-Plot",this, UIS(200),UIS(400)); 
         AddFrame(P3D_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,0));
    
         P3D_canvas = P3D_embcanvas->GetCanvas();
@@ -45,7 +46,7 @@ Plot3DFrame::Plot3DFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
 	      }
 	}
 	
-	choose_histo_hf = new TGHorizontalFrame(this,200,25,kHorizontalFrame | kFixedHeight);
+	choose_histo_hf = new TGHorizontalFrame(this,UIS(200),UIS(25),kHorizontalFrame | kFixedHeight);
 	 
    			FitButton = new TGRadioButton(choose_histo_hf,"Fit");
    			FitButton->SetState(kButtonDown);
@@ -269,7 +270,7 @@ PlotDEDXFrame::PlotDEDXFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
   
   if(haveHistos){  
   
-        Pphi_embcanvas = new TRootEmbeddedCanvas("StoppingPower-Plot",this, 200,400); 
+        Pphi_embcanvas = new TRootEmbeddedCanvas("StoppingPower-Plot",this, UIS(200),UIS(400)); 
         AddFrame(Pphi_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,0));
 	
 	gStyle = new TStyle();
@@ -286,16 +287,16 @@ PlotDEDXFrame::PlotDEDXFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                                 
                  // combo box
                  Plot_DEDX_Combo = new TGComboBox(Plot_DEDX_hf,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-                 Plot_DEDX_Combo->Resize(350,22);
+                 Plot_DEDX_Combo->Resize(UIS(350),UIS(22));
                  for (int i = 0; i < int(NamesVec.size()); i++) {
                     Plot_DEDX_Combo->AddEntry(const_cast<char*>(NamesVec[i].c_str()), i);
                  }         
                  Plot_DEDX_Combo->Select(0);
                  Plot_DEDX_Combo->Connect("Selected(Int_t)", "PlotDEDXFrame", this, "PlotDEDX(Int_t)");
-                 Plot_DEDX_hf->AddFrame(Plot_DEDX_Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,4,4,1,0));
+                 Plot_DEDX_hf->AddFrame(Plot_DEDX_Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(4),UIS(4),UIS(1),0));
                  
  
-           AddFrame(Plot_DEDX_hf, new TGLayoutHints(kLHintsCenterX,2,2,2,5));
+           AddFrame(Plot_DEDX_hf, new TGLayoutHints(kLHintsCenterX,UIS(2),UIS(2),UIS(2),UIS(5)));
 	    
 	    
 	PlotDEDX(0);
@@ -373,8 +374,8 @@ PlotProjFrame::PlotProjFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
   
   if((*sInfo).stop_file && string((*sInfo).stop_file)!="---"){	// stopping file set    
       
-        Plot_ShiftProj_embcanvas = new TRootEmbeddedCanvas("Data-Plot",this, 200,400); 
-        AddFrame(Plot_ShiftProj_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,5));
+        Plot_ShiftProj_embcanvas = new TRootEmbeddedCanvas("Data-Plot",this, UIS(200),UIS(400)); 
+        AddFrame(Plot_ShiftProj_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,UIS(5)));
         
         Plot_ShiftProj_canvas = Plot_ShiftProj_embcanvas->GetCanvas();
         Plot_ShiftProj_canvas->Connect("RangeAxisChanged()", "PlotProjFrame", this, "GetSize()");
@@ -388,20 +389,20 @@ PlotProjFrame::PlotProjFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
 		 ///gamma-ray Polar angle
 		 //label
 		 TGLabel* thetaLabel = new TGLabel(Plot_ShiftProj_hf, "Polar angle: ");
-		 Plot_ShiftProj_hf->AddFrame(thetaLabel, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,0));
+		 Plot_ShiftProj_hf->AddFrame(thetaLabel, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),0));
 		 
                  // one angle back button
                  Plot_ShiftProj_GoThetaBack_button = new TGTextButton(Plot_ShiftProj_hf,"<");
                  Plot_ShiftProj_GoThetaBack_button->SetTextJustify(36);
                  Plot_ShiftProj_GoThetaBack_button->SetMargins(0,0,0,0);
                  Plot_ShiftProj_GoThetaBack_button->SetWrapLength(-1);
-                 Plot_ShiftProj_GoThetaBack_button->Resize(15,22);
+                 Plot_ShiftProj_GoThetaBack_button->Resize(UIS(15),UIS(22));
                  Plot_ShiftProj_GoThetaBack_button->Connect("Clicked()","PlotProjFrame",this,"PlotShiftProj(=-1)");
-                 Plot_ShiftProj_hf->AddFrame(Plot_ShiftProj_GoThetaBack_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,0));
+                 Plot_ShiftProj_hf->AddFrame(Plot_ShiftProj_GoThetaBack_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),0));
                 
                  // combo box
                  Plot_ShiftProj_Combo = new TGComboBox(Plot_ShiftProj_hf,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-                 Plot_ShiftProj_Combo->Resize(120,22);
+                 Plot_ShiftProj_Combo->Resize(UIS(120),UIS(22));
                  for (int i = 0; i < fManager3D->GetThetaBins(); i++) {
                     char tmp[20];
                     sprintf(tmp, "%i) %.2f deg",i+1, fManager3D->GetTheta(i));
@@ -409,36 +410,36 @@ PlotProjFrame::PlotProjFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                  }         
                  Plot_ShiftProj_Combo->Select(0);
                  Plot_ShiftProj_Combo->Connect("Selected(Int_t)", "PlotProjFrame", this, "PlotShiftProj(Int_t)");
-                 Plot_ShiftProj_hf->AddFrame(Plot_ShiftProj_Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,4,4,1,0));
+                 Plot_ShiftProj_hf->AddFrame(Plot_ShiftProj_Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(4),UIS(4),UIS(1),0));
                  
                  // one angle forward button
                  Plot_ShiftProj_GoThetaForward_button = new TGTextButton(Plot_ShiftProj_hf,">");
                  Plot_ShiftProj_GoThetaForward_button->SetTextJustify(36);
                  Plot_ShiftProj_GoThetaForward_button->SetMargins(0,0,0,0);
                  Plot_ShiftProj_GoThetaForward_button->SetWrapLength(-1);
-                 Plot_ShiftProj_GoThetaForward_button->Resize(15,22);
+                 Plot_ShiftProj_GoThetaForward_button->Resize(UIS(15),UIS(22));
                  Plot_ShiftProj_GoThetaForward_button->Connect("Clicked()","PlotProjFrame",this,"PlotShiftProj(=-2)");
-                 Plot_ShiftProj_hf->AddFrame(Plot_ShiftProj_GoThetaForward_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,1,0,1,0));
+                 Plot_ShiftProj_hf->AddFrame(Plot_ShiftProj_GoThetaForward_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,UIS(1),0,UIS(1),0));
 		 
 		 
 		///Phi-weighting component
 		 //label
 		 TGLabel* phiLabel = new TGLabel(Plot_ShiftProj_hf, "Azimuthal component: ");
-		 Plot_ShiftProj_hf->AddFrame(phiLabel, new TGLayoutHints(kLHintsCenterX | kLHintsTop,8,2,2,0));
+		 Plot_ShiftProj_hf->AddFrame(phiLabel, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(8),UIS(2),UIS(2),0));
 		 
 		// one component back button
                  Plot_ShiftProj_GoPhiCompBack_button = new TGTextButton(Plot_ShiftProj_hf,"<");
                  Plot_ShiftProj_GoPhiCompBack_button->SetTextJustify(36);
                  Plot_ShiftProj_GoPhiCompBack_button->SetMargins(0,0,0,0);
                  Plot_ShiftProj_GoPhiCompBack_button->SetWrapLength(-1);
-                 Plot_ShiftProj_GoPhiCompBack_button->Resize(15,22);
+                 Plot_ShiftProj_GoPhiCompBack_button->Resize(UIS(15),UIS(22));
                  Plot_ShiftProj_GoPhiCompBack_button->Connect("Clicked()","PlotProjFrame",this,"PlotPhiCompProj(=-1)");
-                 Plot_ShiftProj_hf->AddFrame(Plot_ShiftProj_GoPhiCompBack_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,0));
+                 Plot_ShiftProj_hf->AddFrame(Plot_ShiftProj_GoPhiCompBack_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),0));
 		 if(mReader->GetNprojections()==1) Plot_ShiftProj_GoPhiCompBack_button->SetEnabled(kFALSE);
                 
                  // combo box
                  Plot_ShiftProjPhiComp_Combo = new TGComboBox(Plot_ShiftProj_hf,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-                 Plot_ShiftProjPhiComp_Combo->Resize(100,22);
+                 Plot_ShiftProjPhiComp_Combo->Resize(UIS(100),UIS(22));
 		 string CompLabels[7] = {"q=0", "k=2, q=1", "k=2, q=2", "k=4, q=1", "k=4, q=2", "k=4, q=3", "k=4, q=4"};
                  for (int i = 0; i < mReader->GetNprojections(); i++) {
                     char tmp[20];
@@ -447,7 +448,7 @@ PlotProjFrame::PlotProjFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                  }         
                  Plot_ShiftProjPhiComp_Combo->Select(0);
                  Plot_ShiftProjPhiComp_Combo->Connect("Selected(Int_t)", "PlotProjFrame", this, "PlotPhiCompProj(Int_t)");
-                 Plot_ShiftProj_hf->AddFrame(Plot_ShiftProjPhiComp_Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,4,4,1,0));
+                 Plot_ShiftProj_hf->AddFrame(Plot_ShiftProjPhiComp_Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(4),UIS(4),UIS(1),0));
 		 if(mReader->GetNprojections()==1) Plot_ShiftProjPhiComp_Combo->SetEnabled(kFALSE);
                  
                  // one component forward button
@@ -455,12 +456,12 @@ PlotProjFrame::PlotProjFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                  Plot_ShiftProj_GoPhiCompForward_button->SetTextJustify(36);
                  Plot_ShiftProj_GoPhiCompForward_button->SetMargins(0,0,0,0);
                  Plot_ShiftProj_GoPhiCompForward_button->SetWrapLength(-1);
-                 Plot_ShiftProj_GoPhiCompForward_button->Resize(15,22);
+                 Plot_ShiftProj_GoPhiCompForward_button->Resize(UIS(15),UIS(22));
                  Plot_ShiftProj_GoPhiCompForward_button->Connect("Clicked()","PlotProjFrame",this,"PlotPhiCompProj(=-2)");
-                 Plot_ShiftProj_hf->AddFrame(Plot_ShiftProj_GoPhiCompForward_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,1,30,1,0));
+                 Plot_ShiftProj_hf->AddFrame(Plot_ShiftProj_GoPhiCompForward_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,UIS(1),UIS(30),UIS(1),0));
 		 if(mReader->GetNprojections()==1) Plot_ShiftProj_GoPhiCompForward_button->SetEnabled(kFALSE);
  
-           AddFrame(Plot_ShiftProj_hf, new TGLayoutHints(kLHintsCenterX,2,2,2,5));
+           AddFrame(Plot_ShiftProj_hf, new TGLayoutHints(kLHintsCenterX,UIS(2),UIS(2),UIS(2),UIS(5)));
 	    
 	Plot_ShiftProj_canvas->cd();
 	
@@ -603,8 +604,8 @@ PlotShiftDistFrame::PlotShiftDistFrame(TGCompositeFrame* cont) : TGVerticalFrame
   
   if((*sInfo).stop_file && string((*sInfo).stop_file)!="---"){
 
-        Plot_ShiftDist_embcanvas = new TRootEmbeddedCanvas("Data-Plot",this, 200,400); 
-        AddFrame(Plot_ShiftDist_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,5));
+        Plot_ShiftDist_embcanvas = new TRootEmbeddedCanvas("Data-Plot",this, UIS(200),UIS(400)); 
+        AddFrame(Plot_ShiftDist_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,UIS(5)));
         
         Plot_ShiftDist_canvas = Plot_ShiftDist_embcanvas->GetCanvas();
         Plot_ShiftDist_canvas->Connect("RangeAxisChanged()", "PlotShiftDistFrame", this, "GetSize()");
@@ -621,13 +622,13 @@ PlotShiftDistFrame::PlotShiftDistFrame(TGCompositeFrame* cont) : TGVerticalFrame
 	    Plot_ShiftDist_GoThetaBack_button->SetTextJustify(36);
 	    Plot_ShiftDist_GoThetaBack_button->SetMargins(0,0,0,0);
 	    Plot_ShiftDist_GoThetaBack_button->SetWrapLength(-1);
-	    Plot_ShiftDist_GoThetaBack_button->Resize(15,22);
+	    Plot_ShiftDist_GoThetaBack_button->Resize(UIS(15),UIS(22));
 	    Plot_ShiftDist_GoThetaBack_button->Connect("Clicked()","PlotShiftDistFrame",this,"PlotShiftDist(=-1)");
-	    Plot_ShiftDist_hf->AddFrame(Plot_ShiftDist_GoThetaBack_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,0));
+	    Plot_ShiftDist_hf->AddFrame(Plot_ShiftDist_GoThetaBack_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),0));
 	  
 	    // combo box
 	    Plot_ShiftDist_Combo = new TGComboBox(Plot_ShiftDist_hf,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-	    Plot_ShiftDist_Combo->Resize(120,22);
+	    Plot_ShiftDist_Combo->Resize(UIS(120),UIS(22));
 	    for (int i = 0; i < fManager3D->GetThetaBins(); i++) {
 	      char tmp[20];
 	      sprintf(tmp, "%i) %.2f deg",i+1, fManager3D->GetTheta(i));
@@ -635,18 +636,18 @@ PlotShiftDistFrame::PlotShiftDistFrame(TGCompositeFrame* cont) : TGVerticalFrame
 	    }         
 	    Plot_ShiftDist_Combo->Select(0);
 	    Plot_ShiftDist_Combo->Connect("Selected(Int_t)", "PlotShiftDistFrame", this, "PlotShiftDist(Int_t)");
-	    Plot_ShiftDist_hf->AddFrame(Plot_ShiftDist_Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,4,4,1,0));
+	    Plot_ShiftDist_hf->AddFrame(Plot_ShiftDist_Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(4),UIS(4),UIS(1),0));
 	    
 	    // one angle forward button
 	    Plot_ShiftDist_GoThetaForward_button = new TGTextButton(Plot_ShiftDist_hf,">");
 	    Plot_ShiftDist_GoThetaForward_button->SetTextJustify(36);
 	    Plot_ShiftDist_GoThetaForward_button->SetMargins(0,0,0,0);
 	    Plot_ShiftDist_GoThetaForward_button->SetWrapLength(-1);
-	    Plot_ShiftDist_GoThetaForward_button->Resize(15,22);
+	    Plot_ShiftDist_GoThetaForward_button->Resize(UIS(15),UIS(22));
 	    Plot_ShiftDist_GoThetaForward_button->Connect("Clicked()","PlotShiftDistFrame",this,"PlotShiftDist(=-2)");
-	    Plot_ShiftDist_hf->AddFrame(Plot_ShiftDist_GoThetaForward_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,1,0,1,0));
+	    Plot_ShiftDist_hf->AddFrame(Plot_ShiftDist_GoThetaForward_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,UIS(1),0,UIS(1),0));
 
-	AddFrame(Plot_ShiftDist_hf, new TGLayoutHints(kLHintsCenterX,2,2,2,5));
+	AddFrame(Plot_ShiftDist_hf, new TGLayoutHints(kLHintsCenterX,UIS(2),UIS(2),UIS(2),UIS(5)));
 
 	PlotShiftDist(0);
 	   
@@ -746,7 +747,7 @@ PlotStopmatFrame::PlotStopmatFrame(TGCompositeFrame* cont) : TGVerticalFrame(con
   
   if((*sInfo).stop_file && string((*sInfo).stop_file)!="---"){
          
-        Plot_stop_embcanvas = new TRootEmbeddedCanvas("Stopping Matrix",this, 200,400); 
+        Plot_stop_embcanvas = new TRootEmbeddedCanvas("Stopping Matrix",this, UIS(200),UIS(400)); 
         AddFrame(Plot_stop_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,0));
    
         Plot_stop_canvas = Plot_stop_embcanvas->GetCanvas();
@@ -848,7 +849,7 @@ PlotXSecFrame::PlotXSecFrame(TGCompositeFrame* cont, bool HaveXSecs) : TGVertica
 	  "Md","No","Lr","Rf","Db","Sg","Bh","Hs","Mt","UN"
 	};
          
-        Plot_xsec_embcanvas = new TRootEmbeddedCanvas("Excitation cross section",this, 200,400); 
+        Plot_xsec_embcanvas = new TRootEmbeddedCanvas("Excitation cross section",this, UIS(200),UIS(400)); 
         AddFrame(Plot_xsec_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,0));
    
         Plot_xsec_canvas = Plot_xsec_embcanvas->GetCanvas();
@@ -969,9 +970,9 @@ PlotXSecFrame::PlotXSecFrame(TGCompositeFrame* cont, bool HaveXSecs) : TGVertica
 	  }
 	}
                 
-	choose_reaction_hf = new TGHorizontalFrame(this,200,50,kHorizontalFrame | kFixedHeight);
+	choose_reaction_hf = new TGHorizontalFrame(this,UIS(200),UIS(50),kHorizontalFrame | kFixedHeight);
 	 
-		choose_reaction_vf = new TGVerticalFrame(choose_reaction_hf,200,50,kVerticalFrame | kFixedHeight);
+		choose_reaction_vf = new TGVerticalFrame(choose_reaction_hf,UIS(200),UIS(50),kVerticalFrame | kFixedHeight);
    			DiffButton = new TGRadioButton(choose_reaction_vf,"Differential");
    			DiffButton->SetState(kButtonDown);
 			DiffButton->Connect("Clicked()","PlotXSecFrame",this,"ToggleDiffTotal(=1)");
@@ -988,7 +989,7 @@ PlotXSecFrame::PlotXSecFrame(TGCompositeFrame* cont, bool HaveXSecs) : TGVertica
 		    CombinedButton = new TGRadioButton(choose_reaction_hf,"Combined");
 		    CombinedButton->SetState(kButtonDown);
 		    CombinedButton->Connect("Clicked()","PlotXSecFrame",this,"ToggleCode(=1)");
-		    choose_reaction_hf->AddFrame(CombinedButton, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,30,0,0,0));
+		    choose_reaction_hf->AddFrame(CombinedButton, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(30),0,0,0));
 			    
 		    clxButton = new TGRadioButton(choose_reaction_hf,"CLX");
 		    clxButton->Connect("Clicked()","PlotXSecFrame",this,"ToggleCode(=2)");
@@ -1001,11 +1002,11 @@ PlotXSecFrame::PlotXSecFrame(TGCompositeFrame* cont, bool HaveXSecs) : TGVertica
           
 	
 	TGLabel* isoLabel = new TGLabel(choose_reaction_hf, "Target nucleus ");
-	choose_reaction_hf->AddFrame(isoLabel, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,30,0,0,0));
+	choose_reaction_hf->AddFrame(isoLabel, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY,UIS(30),0,0,0));
 	
 	// combo box
                  Plot_Target_Combo = new TGComboBox(choose_reaction_hf,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-                 Plot_Target_Combo->Resize(70,22);
+                 Plot_Target_Combo->Resize(UIS(70),UIS(22));
                  for (unsigned int i = 0; i < Z_list.size(); i++) {
                     char tmp[20];
                     sprintf(tmp, "%i-%s",A_list[i], const_cast<char*>(ElSymbol[Z_list[i]].c_str()));
@@ -1179,15 +1180,15 @@ PlotTargetLayerFrame::PlotTargetLayerFrame(TGCompositeFrame* cont) : TGVerticalF
 	LayerLabel.back()->SetBorderSize(0);
 	LayerLabel.back()->SetTextAlign(12);
 
-        Plot_layer_embcanvas = new TRootEmbeddedCanvas("Layer-Plot",this, 200,400); 
-        AddFrame(Plot_layer_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,5));
+        Plot_layer_embcanvas = new TRootEmbeddedCanvas("Layer-Plot",this, UIS(200),UIS(400)); 
+        AddFrame(Plot_layer_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,UIS(5)));
         
         Plot_layer_canvas = Plot_layer_embcanvas->GetCanvas();
         Plot_layer_canvas->SetBorderMode(0);
         Plot_layer_canvas->SetGridy();
         
         // horizontal frame
-        choose_histo_hf = new TGHorizontalFrame(this,200,25,kHorizontalFrame | kFixedHeight);
+        choose_histo_hf = new TGHorizontalFrame(this,UIS(200),UIS(25),kHorizontalFrame | kFixedHeight);
 	 
    			Dist3DButton = new TGRadioButton(choose_histo_hf,"3D Distribution");
    			Dist3DButton->SetState(kButtonDown);
@@ -1338,7 +1339,7 @@ PlotP2P4Frame::PlotP2P4Frame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
   gStyle = new TStyle();
   gStyle->SetOptStat(0);
   
-  Plot_P2P4_embcanvas = new TRootEmbeddedCanvas("Polynome",this, 200,400); 
+  Plot_P2P4_embcanvas = new TRootEmbeddedCanvas("Polynome",this, UIS(200),UIS(400)); 
   AddFrame(Plot_P2P4_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,0));
     
   Plot_P2P4_canvas = Plot_P2P4_embcanvas->GetCanvas();
@@ -1351,13 +1352,13 @@ PlotP2P4Frame::PlotP2P4Frame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
 	Plot_P2P4_GoThetaBack_button->SetTextJustify(36);
 	Plot_P2P4_GoThetaBack_button->SetMargins(0,0,0,0);
 	Plot_P2P4_GoThetaBack_button->SetWrapLength(-1);
-	Plot_P2P4_GoThetaBack_button->Resize(15,22);
+	Plot_P2P4_GoThetaBack_button->Resize(UIS(15),UIS(22));
 	Plot_P2P4_GoThetaBack_button->Connect("Clicked()","PlotP2P4Frame",this,"PlotPoly(=-1)");
-	Plot_P2P4_hf->AddFrame(Plot_P2P4_GoThetaBack_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,0));
+	Plot_P2P4_hf->AddFrame(Plot_P2P4_GoThetaBack_button, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),0));
       
 	// combo box
 	Plot_P2P4_Combo = new TGComboBox(Plot_P2P4_hf,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-	Plot_P2P4_Combo->Resize(120,22);
+	Plot_P2P4_Combo->Resize(UIS(120),UIS(22));
 	for (int i = 0; i < fManager3D->GetThetaBins(); i++) {
 	  char tmp[20];
 	  sprintf(tmp, "%i) %.2f deg",i+1, fManager3D->GetTheta(i));
@@ -1365,18 +1366,18 @@ PlotP2P4Frame::PlotP2P4Frame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
 	}         
 	Plot_P2P4_Combo->Select(0);
 	Plot_P2P4_Combo->Connect("Selected(Int_t)", "PlotP2P4Frame", this, "PlotPoly(Int_t)");
-	Plot_P2P4_hf->AddFrame(Plot_P2P4_Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,4,4,1,0));
+	Plot_P2P4_hf->AddFrame(Plot_P2P4_Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(4),UIS(4),UIS(1),0));
 	
 	// one angle forward button
 	Plot_P2P4_GoThetaForward_button = new TGTextButton(Plot_P2P4_hf,">");
 	Plot_P2P4_GoThetaForward_button->SetTextJustify(36);
 	Plot_P2P4_GoThetaForward_button->SetMargins(0,0,0,0);
 	Plot_P2P4_GoThetaForward_button->SetWrapLength(-1);
-	Plot_P2P4_GoThetaForward_button->Resize(15,22);
+	Plot_P2P4_GoThetaForward_button->Resize(UIS(15),UIS(22));
 	Plot_P2P4_GoThetaForward_button->Connect("Clicked()","PlotP2P4Frame",this,"PlotPoly(=-2)");
-	Plot_P2P4_hf->AddFrame(Plot_P2P4_GoThetaForward_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,1,0,1,0));
+	Plot_P2P4_hf->AddFrame(Plot_P2P4_GoThetaForward_button, new TGLayoutHints(kLHintsLeft | kLHintsCenterX | kLHintsTop,UIS(1),0,UIS(1),0));
 
-  AddFrame(Plot_P2P4_hf, new TGLayoutHints(kLHintsCenterX,2,2,2,5));
+  AddFrame(Plot_P2P4_hf, new TGLayoutHints(kLHintsCenterX,UIS(2),UIS(2),UIS(2),UIS(5)));
 
   yMax.clear();
   yMin.clear();
@@ -1502,13 +1503,13 @@ PlotDFuncFrame::PlotDFuncFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
    
   cont->AddFrame(this, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillY | kLHintsFillX, 0,0,0,0)); 
         
-        Plot_decay_embcanvas = new TRootEmbeddedCanvas("3D-Plot",this, 200,400); 
+        Plot_decay_embcanvas = new TRootEmbeddedCanvas("3D-Plot",this, UIS(200),UIS(400)); 
         AddFrame(Plot_decay_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,0));
    
         Plot_decay_canvas = Plot_decay_embcanvas->GetCanvas();
         Plot_decay_canvas->SetBorderMode(0);
 	
-	TGHorizontalFrame* Plot_decay_chooseShape_hf = new TGHorizontalFrame(this,200,30,kHorizontalFrame | kFixedHeight);
+	TGHorizontalFrame* Plot_decay_chooseShape_hf = new TGHorizontalFrame(this,UIS(200),UIS(30),kHorizontalFrame | kFixedHeight);
 	AddFrame(Plot_decay_chooseShape_hf, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop,0,0,0,0));
 	
 	//Decay function for what shape? (lineshape of interest / contaminant / ...)
@@ -1516,7 +1517,7 @@ PlotDFuncFrame::PlotDFuncFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                         
                 char tmp_char[100];
                 Plot_decay_chooseShape_combo->AddEntry(" Lineshape of Interest, unfed fraction", 1);
-                Plot_decay_chooseShape_combo->Resize(235,22);
+                Plot_decay_chooseShape_combo->Resize(UIS(235),UIS(22));
                 
 		Int_t LOIcount=0;
 		for(unsigned int f=0; f<fManager3D->GetLOIFeeders()->size(); f++){
@@ -1558,7 +1559,7 @@ PlotDFuncFrame::PlotDFuncFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont){
                 }       
                 
                 Plot_decay_chooseShape_combo->Connect("Selected(Int_t)", "PlotDFuncFrame", this, "UpdateDFuncPlot()");
-                Plot_decay_chooseShape_hf->AddFrame(Plot_decay_chooseShape_combo, new TGLayoutHints(kLHintsTop|kLHintsCenterX,0,0,5,0));
+                Plot_decay_chooseShape_hf->AddFrame(Plot_decay_chooseShape_combo, new TGLayoutHints(kLHintsTop|kLHintsCenterX,0,0,UIS(5),0));
                     
   MapSubwindows();    
   Layout();
@@ -1732,7 +1733,7 @@ PlotHitPatFrame::PlotHitPatFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont)
 	
 	if(mReader->GetRecoilCondInfo()->size()){ // particle detectors defined
   
-	    Plot_HitPat_embcanvas = new TRootEmbeddedCanvas("HitPattern",this, 200,400); 
+	    Plot_HitPat_embcanvas = new TRootEmbeddedCanvas("HitPattern",this, UIS(200),UIS(400)); 
 	    AddFrame(Plot_HitPat_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsExpandY,0,0,0,0));
 	
 		Plot_HitPat_canvas = Plot_HitPat_embcanvas->GetCanvas();
@@ -1748,7 +1749,7 @@ PlotHitPatFrame::PlotHitPatFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont)
              
 	    // combo box
 	    Choose_recoilDet_Combo = new TGComboBox(Choose_recoilDet_hf,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-	    Choose_recoilDet_Combo->Resize(160,22);
+	    Choose_recoilDet_Combo->Resize(UIS(160),UIS(22));
 	    
 	    for (int i = 0; i < (int) mReader->GetRecoilCondInfo()->size(); i++) {
 	      char tmp[200];
@@ -1764,7 +1765,7 @@ PlotHitPatFrame::PlotHitPatFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont)
 	    }
 	      
 	    Choose_recoilDet_Combo->Connect("Selected(Int_t)", "PlotHitPatFrame", this, "SelectDet(Int_t)");
-	    Choose_recoilDet_hf->AddFrame(Choose_recoilDet_Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,4,4,1,0));
+	    Choose_recoilDet_hf->AddFrame(Choose_recoilDet_Combo, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(4),UIS(4),UIS(1),0));
 	    
 	    ExpButton = new TGRadioButton(Choose_recoilDet_hf,"Exp. Hit-Pattern");
 	    ExpButton->SetState(kButtonUp);
@@ -1772,7 +1773,7 @@ PlotHitPatFrame::PlotHitPatFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont)
 	    if(mReader->GetRecoilCondInfo()->size()==0){ // no particle detectors defined
 	      ExpButton->SetEnabled(kFALSE);
 	    }
-	    Choose_recoilDet_hf->AddFrame(ExpButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop,20,0,0,0));
+	    Choose_recoilDet_hf->AddFrame(ExpButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(20),0,0,0));
 		    
 	    SelectedButton = new TGRadioButton(Choose_recoilDet_hf,"Selected Traces Hit-Pattern");
 	    SelectedButton->SetState(kButtonDown);
@@ -1783,7 +1784,7 @@ PlotHitPatFrame::PlotHitPatFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont)
 	    Choose_recoilDet_hf->AddFrame(SelectedButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop,0,0,0,0));
 	    
 	    
-      AddFrame(Choose_recoilDet_hf, new TGLayoutHints(kLHintsCenterX | kLHintsBottom,2,2,0,2));
+      AddFrame(Choose_recoilDet_hf, new TGLayoutHints(kLHintsCenterX | kLHintsBottom,UIS(2),UIS(2),0,UIS(2)));
       
       Choose_recoilDet_Combo->Select(0);
       

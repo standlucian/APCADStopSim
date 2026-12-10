@@ -7,6 +7,7 @@
 /// *****************************************************************
 
 #include "GUIdataFrame.h"
+#include "uiscale.h"
 #include "TKey.h"
 #include "TObjString.h"
 #include "TFolder.h"
@@ -51,12 +52,12 @@ LoadDataFrame::LoadDataFrame(TGCompositeFrame* cont, bool nSession, string* fNam
   
   InitFriends();
   
-  cont->AddFrame(this, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillY | kLHintsFillX, 4,4,0,0));  
+  cont->AddFrame(this, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY | kLHintsFillY | kLHintsFillX, UIS(4),UIS(4),0,0));  
   
    // "Use ASCII file" group frame
    TGGroupFrame *ASCIIgFrame = new TGGroupFrame(this,"Use ASCII file",kHorizontalFrame);
    ASCIIgFrame->SetLayoutManager(new TGHorizontalLayout(ASCIIgFrame));
-   AddFrame(ASCIIgFrame, new TGLayoutHints(kLHintsTop | kLHintsExpandX,2,2,2,2));
+   AddFrame(ASCIIgFrame, new TGLayoutHints(kLHintsTop | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(2)));
    
         string tmp_string;
 	      
@@ -71,164 +72,164 @@ LoadDataFrame::LoadDataFrame(TGCompositeFrame* cont, bool nSession, string* fNam
 	}
            
 	TGLabel *ASCIIlabel = new TGLabel(ASCIIgFrame,const_cast<char*>(tmp_string.c_str()));   
-	ASCIIgFrame->AddFrame(ASCIIlabel, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,8,0));
+	ASCIIgFrame->AddFrame(ASCIIlabel, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(8),0));
 	      
-	TGHorizontalFrame *ASCIIHFrame = new TGHorizontalFrame(ASCIIgFrame,60,26,kHorizontalFrame|kFixedWidth);
-	ASCIIgFrame->AddFrame(ASCIIHFrame, new TGLayoutHints(kLHintsTop | kLHintsRight,0,5,0,0));
+	TGHorizontalFrame *ASCIIHFrame = new TGHorizontalFrame(ASCIIgFrame,UIS(60),UIS(26),kHorizontalFrame|kFixedWidth);
+	ASCIIgFrame->AddFrame(ASCIIHFrame, new TGLayoutHints(kLHintsTop | kLHintsRight,0,UIS(5),0,0));
 	      
 	      TGTextButton *ASCIIloadButton = new TGTextButton(ASCIIHFrame,"Load");
  	      ASCIIloadButton->Connect("Clicked()","LoadDataFrame",this,"LoadFullASCII()");
-	      ASCIIHFrame->AddFrame(ASCIIloadButton, new TGLayoutHints(kLHintsLeft | kLHintsExpandX | kLHintsTop,5,0,5,0));
+	      ASCIIHFrame->AddFrame(ASCIIloadButton, new TGLayoutHints(kLHintsLeft | kLHintsExpandX | kLHintsTop,UIS(5),0,UIS(5),0));
 
    // "Compose experimental spectrum" group frame
    TGGroupFrame *ComposeGFrame = new TGGroupFrame(this,"Compose experimental spectrum",kHorizontalFrame);
    ComposeGFrame->SetLayoutManager(new TGVerticalLayout(ComposeGFrame));
-   AddFrame(ComposeGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandY | kLHintsExpandX,2,2,0,0));
+   AddFrame(ComposeGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandY | kLHintsExpandX,UIS(2),UIS(2),0,0));
 	
 	// horizontal frame
-	TGHorizontalFrame *ComposeHFrame = new TGHorizontalFrame(ComposeGFrame,294,78,kHorizontalFrame);
+	TGHorizontalFrame *ComposeHFrame = new TGHorizontalFrame(ComposeGFrame,UIS(294),UIS(78),kHorizontalFrame);
 	ComposeGFrame->AddFrame(ComposeHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandY | kLHintsExpandX,0,0,0,0));
    
 		// "Polar angle bins" group frame
 		TGGroupFrame *AngleGFrame = new TGGroupFrame(ComposeHFrame,"Polar angle bins",kFixedWidth);
 		AngleGFrame->SetLayoutManager(new TGVerticalLayout(AngleGFrame));
-		AngleGFrame->Resize(150,563);
-		ComposeHFrame->AddFrame(AngleGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandY,2,2,7,0));
+		AngleGFrame->Resize(UIS(150),UIS(563));
+		ComposeHFrame->AddFrame(AngleGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandY,UIS(2),UIS(2),UIS(7),0));
 
 			// horizontal frame
-			TGHorizontalFrame *PolarButtonHFrame = new TGHorizontalFrame(AngleGFrame,100,26,kHorizontalFrame|kFixedWidth);
-			AngleGFrame->AddFrame(PolarButtonHFrame, new TGLayoutHints(kLHintsTop | kLHintsExpandX,0,0,2,0));
+			TGHorizontalFrame *PolarButtonHFrame = new TGHorizontalFrame(AngleGFrame,UIS(100),UIS(26),kHorizontalFrame|kFixedWidth);
+			AngleGFrame->AddFrame(PolarButtonHFrame, new TGLayoutHints(kLHintsTop | kLHintsExpandX,0,0,UIS(2),0));
 			
 				TGTextButton *PolarAddButton = new TGTextButton(PolarButtonHFrame,"Add");	
 				PolarAddButton->Connect("Clicked()","LoadDataFrame",this,"AddAngle()");		
-				PolarButtonHFrame->AddFrame(PolarAddButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,2,2,2,2));
+				PolarButtonHFrame->AddFrame(PolarAddButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(2)));
 				
 				PolarRemoveButton = new TGTextButton(PolarButtonHFrame,"Remove");	
 				PolarRemoveButton->Connect("Clicked()","LoadDataFrame",this,"RemoveAngle()");		
-				PolarButtonHFrame->AddFrame(PolarRemoveButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,2,2,2,2));	
+				PolarButtonHFrame->AddFrame(PolarRemoveButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(2)));	
 				PolarRemoveButton->SetEnabled(kFALSE);
 				
-			TGHorizontalFrame *PolarAngleHFrame = new TGHorizontalFrame(AngleGFrame,100,26,kHorizontalFrame|kFixedWidth);
+			TGHorizontalFrame *PolarAngleHFrame = new TGHorizontalFrame(AngleGFrame,UIS(100),UIS(26),kHorizontalFrame|kFixedWidth);
 			AngleGFrame->AddFrame(PolarAngleHFrame, new TGLayoutHints(kLHintsTop | kLHintsExpandX,0,0,0,0));
 			
 				SetThetaButton = new TGTextButton(PolarAngleHFrame,"Set angle");
 				SetThetaButton->Connect("Clicked()","LoadDataFrame",this,"SetAngle()");	
-				PolarAngleHFrame->AddFrame(SetThetaButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,2,2,2,2));	
+				PolarAngleHFrame->AddFrame(SetThetaButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(2)));	
 				
 				SetThetaButton->SetEnabled(kFALSE);
 				
 				AngleVal = new TGTextEntry(PolarAngleHFrame, new TGTextBuffer(15),-1);
-				PolarAngleHFrame->AddFrame(AngleVal, new TGLayoutHints(kLHintsRight|kLHintsCenterY,0,0,5,0));
+				PolarAngleHFrame->AddFrame(AngleVal, new TGLayoutHints(kLHintsRight|kLHintsCenterY,0,0,UIS(5),0));
 				AngleVal->SetText("???");
-				AngleVal->Resize(50, 20);
+				AngleVal->Resize(UIS(50), UIS(20));
 				AngleVal->SetAlignment(kTextLeft);
 				
 			PlotSelectedButton = new TGTextButton(AngleGFrame,"Plot selected");
 			PlotSelectedButton->Connect("Clicked()","LoadDataFrame",this,"PlotAngleSpec()");	
-			AngleGFrame->AddFrame(PlotSelectedButton, new TGLayoutHints(kLHintsTop | kLHintsExpandX,2,2,2,2));	
+			AngleGFrame->AddFrame(PlotSelectedButton, new TGLayoutHints(kLHintsTop | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(2)));	
 			PlotSelectedButton->SetEnabled(kFALSE);
 
 			// list box
 			PolarListBox = new TGListBox(AngleGFrame);
-			AngleGFrame->AddFrame(PolarListBox, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandY | kLHintsExpandX,0,0,5,0));
+			AngleGFrame->AddFrame(PolarListBox, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandY | kLHintsExpandX,0,0,UIS(5),0));
 			PolarListBox->Connect("Selected(Int_t)", "LoadDataFrame", this, "AngleSelected(Int_t)");
 
 		// "Gamma-ray spectra" group frame
 		TGGroupFrame *SpectraGFrame = new TGGroupFrame(ComposeHFrame,"Gamma-ray spectra");
 		SpectraGFrame->SetLayoutManager(new TGVerticalLayout(SpectraGFrame));
-		ComposeHFrame->AddFrame(SpectraGFrame, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY,5,0,7,0));
+		ComposeHFrame->AddFrame(SpectraGFrame, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY,UIS(5),0,UIS(7),0));
 
 
 		      // horizontal frame
-		      TGHorizontalFrame *SpecTopHFrame = new TGHorizontalFrame(SpectraGFrame,294,78,kHorizontalFrame);
-		      SpectraGFrame->AddFrame(SpecTopHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,6,2));
+		      TGHorizontalFrame *SpecTopHFrame = new TGHorizontalFrame(SpectraGFrame,UIS(294),UIS(78),kHorizontalFrame);
+		      SpectraGFrame->AddFrame(SpecTopHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(6),UIS(2)));
 
 			      // vertical frame
-			      TGVerticalFrame *SpecButtonVFrame = new TGVerticalFrame(SpecTopHFrame,103,78,kVerticalFrame);
+			      TGVerticalFrame *SpecButtonVFrame = new TGVerticalFrame(SpecTopHFrame,UIS(103),UIS(78),kVerticalFrame);
 			      SpecTopHFrame->AddFrame(SpecButtonVFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY));
 				
 				      SpecASCIIButton = new TGTextButton(SpecButtonVFrame,"Load from ASCII");
 				      SpecASCIIButton->Connect("Clicked()","LoadDataFrame",this,"OpenASCII()");
-				      SpecButtonVFrame->AddFrame(SpecASCIIButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,2,2,2,2));
+				      SpecButtonVFrame->AddFrame(SpecASCIIButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(2)));
 				      
 				      LoadSPEButton = new TGTextButton(SpecButtonVFrame,"Load from .spe");
 				      LoadSPEButton->Connect("Clicked()","LoadDataFrame",this,"OpenSPE()");
-				      SpecButtonVFrame->AddFrame(LoadSPEButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,2,2,2,2));
+				      SpecButtonVFrame->AddFrame(LoadSPEButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(2)));
 			      
 				      SpecRootButton = new TGTextButton(SpecButtonVFrame,"Load from .root");
 				      SpecRootButton->Connect("Clicked()","LoadDataFrame",this,"OpenROOT()");
-				      SpecButtonVFrame->AddFrame(SpecRootButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,2,2,2,2));
+				      SpecButtonVFrame->AddFrame(SpecRootButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(2)));
 				      
 			      // vertical frame
-			      TGVerticalFrame *SpecCheckVFrame = new TGVerticalFrame(SpecTopHFrame,177,63,kVerticalFrame);
-			      SpecTopHFrame->AddFrame(SpecCheckVFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,12,2,2,2));
+			      TGVerticalFrame *SpecCheckVFrame = new TGVerticalFrame(SpecTopHFrame,UIS(177),UIS(63),kVerticalFrame);
+			      SpecTopHFrame->AddFrame(SpecCheckVFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(12),UIS(2),UIS(2),UIS(2)));
 				      
 				      dNfromFileCheck = new TGRadioButton(SpecCheckVFrame,"dN from data file");
-				      SpecCheckVFrame->AddFrame(dNfromFileCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+				      SpecCheckVFrame->AddFrame(dNfromFileCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 				      dNfromFileCheck->Connect("Clicked()","LoadDataFrame",this,"ToggleDN()");
 				      dNfromFileCheck->SetState(kButtonDown);
 				      dNfromFileCheck->SetEnabled(kFALSE);
 				      
 				      dNfromNCheck = new TGRadioButton(SpecCheckVFrame,"dN from sqrt(N)");
-				      SpecCheckVFrame->AddFrame(dNfromNCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,2,2,2));
+				      SpecCheckVFrame->AddFrame(dNfromNCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 				      dNfromNCheck->Connect("Clicked()","LoadDataFrame",this,"ToggleDN()");
 				      dNfromNCheck->SetState(kButtonUp);
 				      dNfromNCheck->SetEnabled(kFALSE);
 				
 				      UseAngleButton = new TGTextButton(SpecCheckVFrame,"Use angle from Data");
 				      UseAngleButton->Connect("Clicked()","LoadDataFrame",this,"UseDataAngles()");	
-				      SpecCheckVFrame->AddFrame(UseAngleButton, new TGLayoutHints(kLHintsTop | kLHintsExpandX,2,2,7,2));	
+				      SpecCheckVFrame->AddFrame(UseAngleButton, new TGLayoutHints(kLHintsTop | kLHintsExpandX,UIS(2),UIS(2),UIS(7),UIS(2)));	
 				      UseAngleButton->SetEnabled(kFALSE);
 
-			SpecList_Can = new TGCanvas(SpectraGFrame, 100, 100, kFixedSize);
+			SpecList_Can = new TGCanvas(SpectraGFrame, UIS(100), UIS(100), kFixedSize);
 			SpectraGFrame->AddFrame(SpecList_Can, new TGLayoutHints(kLHintsExpandY | kLHintsExpandX));
 			SpecListContainer  = new TGVerticalFrame(SpecList_Can->GetViewPort(),kVerticalFrame | kSunkenFrame,whiteBGcolor);
 			SpecList_Can->SetContainer(SpecListContainer);
 			
 			// vertical frame
- 			SpecListVFrame = new TGVerticalFrame(SpecListContainer ,504,435,kVerticalFrame | kSunkenFrame,whiteBGcolor);
- 			SpecListContainer ->AddFrame(SpecListVFrame, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY,2,2,2,0));
+ 			SpecListVFrame = new TGVerticalFrame(SpecListContainer ,UIS(504),UIS(435),kVerticalFrame | kSunkenFrame,whiteBGcolor);
+ 			SpecListContainer ->AddFrame(SpecListVFrame, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY,UIS(2),UIS(2),UIS(2),0));
 			
 			// horizontal frame
-			TGHorizontalFrame *DataActionHFrame = new TGHorizontalFrame(SpectraGFrame,294,78,kHorizontalFrame);
-			SpectraGFrame->AddFrame(DataActionHFrame, new TGLayoutHints(kLHintsExpandX |  kLHintsTop,2,2,1,0));
+			TGHorizontalFrame *DataActionHFrame = new TGHorizontalFrame(SpectraGFrame,UIS(294),UIS(78),kHorizontalFrame);
+			SpectraGFrame->AddFrame(DataActionHFrame, new TGLayoutHints(kLHintsExpandX |  kLHintsTop,UIS(2),UIS(2),UIS(1),0));
 			
 			      TGTextButton *DeleteMarkedButton = new TGTextButton(DataActionHFrame,"Delete marked spectra");
 			      DeleteMarkedButton->Connect("Clicked()","LoadDataFrame",this,"DeleteMarkedData()");
-			      DataActionHFrame->AddFrame(DeleteMarkedButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,2,2,2,2));
+			      DataActionHFrame->AddFrame(DeleteMarkedButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(2)));
 			      
 			      TGTextButton *DeleteAllButton = new TGTextButton(DataActionHFrame,"Delete All spectra");
 			      DeleteAllButton->Connect("Clicked()","LoadDataFrame",this,"DeleteAllData()");
-			      DataActionHFrame->AddFrame(DeleteAllButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,2,2,2,2));
+			      DataActionHFrame->AddFrame(DeleteAllButton, new TGLayoutHints(kLHintsCenterX | kLHintsTop | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(2)));
 		
 	// horizontal frame
-	TGHorizontalFrame *ButtonHFrame = new TGHorizontalFrame(ComposeGFrame,893,26,kHorizontalFrame);
-	ComposeGFrame->AddFrame(ButtonHFrame, new TGLayoutHints(kLHintsLeft | kLHintsBottom | kLHintsExpandX,2,2,2,5));
+	TGHorizontalFrame *ButtonHFrame = new TGHorizontalFrame(ComposeGFrame,UIS(893),UIS(26),kHorizontalFrame);
+	ComposeGFrame->AddFrame(ButtonHFrame, new TGLayoutHints(kLHintsLeft | kLHintsBottom | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(5)));
 	
 		TGLabel *RebinLabel = new TGLabel(ButtonHFrame, "Re-Binning:");
 		RebinLabel->SetTextJustify(kTextCenterX);
-		ButtonHFrame->AddFrame(RebinLabel, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,0,0,2,2));
+		ButtonHFrame->AddFrame(RebinLabel, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,0,0,UIS(2),UIS(2)));
 		
 		RebinVal = new TGNumberEntryField(ButtonHFrame, -1, 1, TGNumberFormat::kNESInteger,TGNumberFormat::kNEAPositive);
-		ButtonHFrame->AddFrame(RebinVal, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,4,8,0,0));
-		RebinVal->Resize(20, 20);
+		ButtonHFrame->AddFrame(RebinVal, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,UIS(4),UIS(8),0,0));
+		RebinVal->Resize(UIS(20), UIS(20));
 		RebinVal->SetAlignment(kTextCenterX);
 	
 		TGTextButton *OKButton = new TGTextButton(ButtonHFrame,"Export composition to ASCII and continue");
 		OKButton->Connect("Clicked()","LoadDataFrame",this,"ComposeAndClose()");
-		ButtonHFrame->AddFrame(OKButton, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY | kLHintsExpandX,2,2,2,2));
+		ButtonHFrame->AddFrame(OKButton, new TGLayoutHints(kLHintsCenterX | kLHintsCenterY | kLHintsExpandX,UIS(2),UIS(2),UIS(2),UIS(2)));
 	      	
 	// horizontal frame
-	TGHorizontalFrame *ERangeHFrame = new TGHorizontalFrame(ComposeGFrame,893,26,kHorizontalFrame);
-	ComposeGFrame->AddFrame(ERangeHFrame, new TGLayoutHints(kLHintsCenterX | kLHintsBottom,2,2,2,5));
+	TGHorizontalFrame *ERangeHFrame = new TGHorizontalFrame(ComposeGFrame,UIS(893),UIS(26),kHorizontalFrame);
+	ComposeGFrame->AddFrame(ERangeHFrame, new TGLayoutHints(kLHintsCenterX | kLHintsBottom,UIS(2),UIS(2),UIS(2),UIS(5)));
 		
 		TGLabel *lowerElabel = new TGLabel(ERangeHFrame, "Lower Energy for composed Spectrum:");
 		lowerElabel->SetTextJustify(kTextCenterX);
 		ERangeHFrame->AddFrame(lowerElabel, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX|kLHintsFillY,0,0,0,0));
 		
 		lowerEval = new TGNumberEntryField(ERangeHFrame, -1, 0., TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
-		ERangeHFrame->AddFrame(lowerEval, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,4,4,0,0));
-		lowerEval->Resize(50, 20);
+		ERangeHFrame->AddFrame(lowerEval, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,UIS(4),UIS(4),0,0));
+		lowerEval->Resize(UIS(50), UIS(20));
 		lowerEval->SetAlignment(kTextLeft);
 		
 		TGLabel *upperElabel = new TGLabel(ERangeHFrame, "keV, Upper Energy:");
@@ -236,8 +237,8 @@ LoadDataFrame::LoadDataFrame(TGCompositeFrame* cont, bool nSession, string* fNam
 		ERangeHFrame->AddFrame(upperElabel, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX|kLHintsFillY,0,0,0,0));
 		
 		upperEval = new TGNumberEntryField(ERangeHFrame, -1, 0., TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
-		ERangeHFrame->AddFrame(upperEval, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,4,4,0,0));
-		upperEval->Resize(50, 20);
+		ERangeHFrame->AddFrame(upperEval, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,UIS(4),UIS(4),0,0));
+		upperEval->Resize(UIS(50), UIS(20));
 		upperEval->SetAlignment(kTextLeft);
 		
 		TGLabel *upperElabel2 = new TGLabel(ERangeHFrame, "keV");
@@ -424,8 +425,8 @@ void LoadDataFrame::UpdateDataEntry(){
   DataFileDelList.clear(); 
   DataFilePlotList.clear();
   
-  SpecListVFrame = new TGVerticalFrame(SpecListContainer ,504,435,kVerticalFrame | kSunkenFrame,whiteBGcolor);
-  SpecListContainer ->AddFrame(SpecListVFrame, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY,2,2,2,8));
+  SpecListVFrame = new TGVerticalFrame(SpecListContainer ,UIS(504),UIS(435),kVerticalFrame | kSunkenFrame,whiteBGcolor);
+  SpecListContainer ->AddFrame(SpecListVFrame, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY,UIS(2),UIS(2),UIS(2),UIS(8)));
   
   if(sel!=-1){	//any angle defined already?
       if(TheBinList.size() && TheBinList[sel].dNfromN){
@@ -458,11 +459,11 @@ void LoadDataFrame::UpdateDataEntry(){
 	    label_string=filename_string+" "+angle_string+" "+DatFiles[i].content;
 	    
 	    // create entry for the data file in the list
-	    DataFileHFList.push_back(new TGHorizontalFrame(SpecListVFrame,504,15,kHorizontalFrame,whiteBGcolor));
-	    SpecListVFrame->AddFrame(DataFileHFList.back(), new TGLayoutHints(kLHintsFillX|kLHintsExpandX|kLHintsTop,3,3,2,0));
+	    DataFileHFList.push_back(new TGHorizontalFrame(SpecListVFrame,UIS(504),UIS(15),kHorizontalFrame,whiteBGcolor));
+	    SpecListVFrame->AddFrame(DataFileHFList.back(), new TGLayoutHints(kLHintsFillX|kLHintsExpandX|kLHintsTop,UIS(3),UIS(3),UIS(2),0));
 	    
 	    DataFileOPList.push_back(new TGTextButton(DataFileHFList.back(), " "));
-	    DataFileHFList.back()->AddFrame(DataFileOPList.back(), new TGLayoutHints(kLHintsLeft,0,3,0,0));
+	    DataFileHFList.back()->AddFrame(DataFileOPList.back(), new TGLayoutHints(kLHintsLeft,0,UIS(3),0,0));
 	    
 	    sprintf(command, "ToggleOperation(=%i, %i)", i, t);
 	    DataFileOPList.back()->Connect("Clicked()","LoadDataFrame",this, command);
@@ -486,20 +487,20 @@ void LoadDataFrame::UpdateDataEntry(){
 	    
 	    if(i>0){ //not for the "empty spectrum" entry
 	      DataFileDelList.push_back(new TGCheckButton(DataFileHFList.back(), "X"));
-	      DataFileHFList.back()->AddFrame(DataFileDelList.back(), new TGLayoutHints(kLHintsRight,0,3,0,0));
+	      DataFileHFList.back()->AddFrame(DataFileDelList.back(), new TGLayoutHints(kLHintsRight,0,UIS(3),0,0));
 	    
 	      DataFilePlotList.push_back(new TGTextButton(DataFileHFList.back(), "plot"));
-	      DataFileHFList.back()->AddFrame(DataFilePlotList.back(), new TGLayoutHints(kLHintsLeft,0,3,0,0));
+	      DataFileHFList.back()->AddFrame(DataFilePlotList.back(), new TGLayoutHints(kLHintsLeft,0,UIS(3),0,0));
 	      sprintf(command, "PlotOneSpec(=%i, %i)", i, t);
 	      DataFilePlotList.back()->Connect("Clicked()","LoadDataFrame",this, command);
 	    }else{	//"define" button for the empty spectrum	      
 	      TGTextButton* EmptySpecDefineButton(new TGTextButton(DataFileHFList.back(), "define"));
-	      DataFileHFList.back()->AddFrame(EmptySpecDefineButton, new TGLayoutHints(kLHintsLeft,0,3,0,0));
+	      DataFileHFList.back()->AddFrame(EmptySpecDefineButton, new TGLayoutHints(kLHintsLeft,0,UIS(3),0,0));
 	      EmptySpecDefineButton->Connect("Clicked()","LoadDataFrame",this, "DefineEmpty()");
 	    }
 	    
 	    DataFileLBList.push_back(new TGLabel(DataFileHFList.back(),const_cast<char*>(label_string.c_str()),TGLabel::GetDefaultGC()(),TGLabel::GetDefaultFontStruct(),kChildFrame,whiteBGcolor));
-	    DataFileHFList.back()->AddFrame(DataFileLBList.back(), new TGLayoutHints(kLHintsLeft,0,0,4,0));
+	    DataFileHFList.back()->AddFrame(DataFileLBList.back(), new TGLayoutHints(kLHintsLeft,0,0,UIS(4),0));
 		
 	}
   }
@@ -2056,7 +2057,7 @@ void LoadDataFrame::PlotOneSpec(Int_t datafile, Int_t tBin){
 ///......oooOO0OO.Empty spec definition Window class.oOO0OOooo..........oooOO0OOooo....
 ///......oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo....
 
-DefineEmptyWindow::DefineEmptyWindow(const TGWindow *p, const TGWindow *main, const vector<dataFile> *dFiles, vector<vector<vector<SpecEntry> > > *sV, bool *ch) : TGTransientFrame(p,main,550,330, kFixedSize){
+DefineEmptyWindow::DefineEmptyWindow(const TGWindow *p, const TGWindow *main, const vector<dataFile> *dFiles, vector<vector<vector<SpecEntry> > > *sV, bool *ch) : TGTransientFrame(p,main,UIS(550),UIS(330), kFixedSize){
 
   //private copy of spectrum vector and change flag
   sVec = sV;
@@ -2070,66 +2071,66 @@ DefineEmptyWindow::DefineEmptyWindow(const TGWindow *p, const TGWindow *main, co
     AddFrame(EmptyDef_hf, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsFillY,0,0,0,0));
     
 	TGVerticalFrame* EmptyDef_vf1 = new TGVerticalFrame(EmptyDef_hf);         
-	EmptyDef_hf->AddFrame(EmptyDef_vf1, new TGLayoutHints(kLHintsLeft|kLHintsExpandY|kLHintsFillY,10,0,2,0));
+	EmptyDef_hf->AddFrame(EmptyDef_vf1, new TGLayoutHints(kLHintsLeft|kLHintsExpandY|kLHintsFillY,UIS(10),0,UIS(2),0));
 	
 	      TGHorizontalFrame* EmptyDef_hf1_1 = new TGHorizontalFrame(EmptyDef_vf1);
-	      EmptyDef_vf1->AddFrame(EmptyDef_hf1_1, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,150,0));	 
+	      EmptyDef_vf1->AddFrame(EmptyDef_hf1_1, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(150),0));	 
 	      
 		      TGLabel* EmptyDef_Emin = new TGLabel(EmptyDef_hf1_1, "E min.: ");
 		      EmptyDef_hf1_1->AddFrame(EmptyDef_Emin, new TGLayoutHints(kLHintsCenterY|kLHintsLeft,0,0,0,0));
 		      
 		      emptyEminVal = new TGNumberEntryField(EmptyDef_hf1_1, -1, 0, TGNumberFormat::kNESReal,TGNumberFormat::kNEANonNegative);
-		      EmptyDef_hf1_1->AddFrame(emptyEminVal, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,5,8,0,0));
-		      emptyEminVal->Resize(60, 20);
+		      EmptyDef_hf1_1->AddFrame(emptyEminVal, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,UIS(5),UIS(8),0,0));
+		      emptyEminVal->Resize(UIS(60), UIS(20));
 		      emptyEminVal->SetAlignment(kTextLeft);
 	
 	      TGHorizontalFrame* EmptyDef_hf1_2 = new TGHorizontalFrame(EmptyDef_vf1);
-	      EmptyDef_vf1->AddFrame(EmptyDef_hf1_2, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));	 
+	      EmptyDef_vf1->AddFrame(EmptyDef_hf1_2, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));	 
 	      
 		      TGLabel* EmptyDef_Emax = new TGLabel(EmptyDef_hf1_2, "E max.: ");
 		      EmptyDef_hf1_2->AddFrame(EmptyDef_Emax, new TGLayoutHints(kLHintsCenterY|kLHintsLeft,0,0,0,0));
 		      
 		      emptyEmaxVal = new TGNumberEntryField(EmptyDef_hf1_2, -1, 4096, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-		      EmptyDef_hf1_2->AddFrame(emptyEmaxVal, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,4,8,0,0));
-		      emptyEmaxVal->Resize(60, 20);
+		      EmptyDef_hf1_2->AddFrame(emptyEmaxVal, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,UIS(4),UIS(8),0,0));
+		      emptyEmaxVal->Resize(UIS(60), UIS(20));
 		      emptyEmaxVal->SetAlignment(kTextLeft);
 	
 	      TGHorizontalFrame* EmptyDef_hf1_3 = new TGHorizontalFrame(EmptyDef_vf1);
-	      EmptyDef_vf1->AddFrame(EmptyDef_hf1_3, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));	 
+	      EmptyDef_vf1->AddFrame(EmptyDef_hf1_3, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));	 
 	      
 		      TGLabel* EmptyDef_Eres = new TGLabel(EmptyDef_hf1_3, "E res.: ");
 		      EmptyDef_hf1_3->AddFrame(EmptyDef_Eres, new TGLayoutHints(kLHintsCenterY|kLHintsLeft,0,0,0,0));
 		      
 		      emptyEresVal = new TGNumberEntryField(EmptyDef_hf1_3, -1, 1, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
-		      EmptyDef_hf1_3->AddFrame(emptyEresVal, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,5,8,0,0));
-		      emptyEresVal->Resize(60, 20);
+		      EmptyDef_hf1_3->AddFrame(emptyEresVal, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,UIS(5),UIS(8),0,0));
+		      emptyEresVal->Resize(UIS(60), UIS(20));
 		      emptyEresVal->SetAlignment(kTextLeft);
 	
 	      TGHorizontalFrame* EmptyDef_hf1_4 = new TGHorizontalFrame(EmptyDef_vf1);
-	      EmptyDef_vf1->AddFrame(EmptyDef_hf1_4, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsBottom,0,0,10,0));	 
+	      EmptyDef_vf1->AddFrame(EmptyDef_hf1_4, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsBottom,0,0,UIS(10),0));	 
 		      
 		    TGTextButton* EmptyDef_apply = new TGTextButton(EmptyDef_hf1_4, "OK");
-		    EmptyDef_hf1_4->AddFrame(EmptyDef_apply, new TGLayoutHints(kLHintsBottom|kLHintsExpandX|kLHintsFillX,0,2,5,5));
+		    EmptyDef_hf1_4->AddFrame(EmptyDef_apply, new TGLayoutHints(kLHintsBottom|kLHintsExpandX|kLHintsFillX,0,UIS(2),UIS(5),UIS(5)));
 		    EmptyDef_apply->Connect("Clicked()","DefineEmptyWindow",this, "Apply()");
 			  
 		    TGTextButton* EmptyDef_cancel = new TGTextButton(EmptyDef_hf1_4, "Cancel");
-		    EmptyDef_hf1_4->AddFrame(EmptyDef_cancel, new TGLayoutHints(kLHintsBottom|kLHintsExpandX|kLHintsFillX,0,0,5,5));
+		    EmptyDef_hf1_4->AddFrame(EmptyDef_cancel, new TGLayoutHints(kLHintsBottom|kLHintsExpandX|kLHintsFillX,0,0,UIS(5),UIS(5)));
 		    EmptyDef_cancel->Connect("Clicked()","DefineEmptyWindow",this, "Cancel()");
 				           
 	TGVerticalFrame* EmptyDef_vf2 = new TGVerticalFrame(EmptyDef_hf, kSunkenFrame);         
-	EmptyDef_hf->AddFrame(EmptyDef_vf2, new TGLayoutHints(kLHintsLeft | kLHintsExpandY | kLHintsFillY,2,2,2,2));
+	EmptyDef_hf->AddFrame(EmptyDef_vf2, new TGLayoutHints(kLHintsLeft | kLHintsExpandY | kLHintsFillY,UIS(2),UIS(2),UIS(2),UIS(2)));
 		      
 		TGLabel* EmptyDef_Hints = new TGLabel(EmptyDef_vf2, "  Set minimum, maximum\n   energy and resultion\n    via the fields (left)\n\n                or\n\n    copy from existing\n     histogram (right)");
 		EmptyDef_Hints->SetTextJustify(kTextCenterX);
 		EmptyDef_vf2->AddFrame(EmptyDef_Hints, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,0,0));
 				           
-	TGVerticalFrame* EmptyDef_vf3 = new TGVerticalFrame(EmptyDef_hf,294);         
-	EmptyDef_hf->AddFrame(EmptyDef_vf3, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY | kLHintsFillY,2,2,2,2));
+	TGVerticalFrame* EmptyDef_vf3 = new TGVerticalFrame(EmptyDef_hf,UIS(294));         
+	EmptyDef_hf->AddFrame(EmptyDef_vf3, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY | kLHintsFillY,UIS(2),UIS(2),UIS(2),UIS(2)));
 	
 		// list box with loaded spectra
 		selHist_list = new TGListBox(EmptyDef_vf3);
 		selHist_list->Connect("Selected(Int_t)", "DefineEmptyWindow", this, "ChooseCopySpec(Int_t)");
-		EmptyDef_vf3->AddFrame(selHist_list, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY | kLHintsFillY,0,2,2,2));
+		EmptyDef_vf3->AddFrame(selHist_list, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY | kLHintsFillY,0,UIS(2),UIS(2),UIS(2)));
 		
 		Int_t sCounter=0;
 		for(unsigned int i=1; i<dFiles->size(); i++){
@@ -2236,7 +2237,7 @@ DefineEmptyWindow::~DefineEmptyWindow(){
 ///......oooOO0OOooo.ASCII definition Window class.oooOO0OOooo..........oooOO0OOooo....
 ///......oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo....
 
-ASCIIdefWindow::ASCIIdefWindow(const TGWindow *p, const TGWindow *main, Int_t* C1, Int_t* C2, Int_t* C3, Int_t* C4) : TGTransientFrame(p,main,300,230, kFixedSize){
+ASCIIdefWindow::ASCIIdefWindow(const TGWindow *p, const TGWindow *main, Int_t* C1, Int_t* C2, Int_t* C3, Int_t* C4) : TGTransientFrame(p,main,UIS(300),UIS(230), kFixedSize){
    
    C1choice=C1;
    C2choice=C2;
@@ -2244,16 +2245,16 @@ ASCIIdefWindow::ASCIIdefWindow(const TGWindow *p, const TGWindow *main, Int_t* C
    C4choice=C4;
           
          TGVerticalFrame* ASCIIdef_vf = new TGVerticalFrame(this);
-         AddFrame(ASCIIdef_vf, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,5,5,5,5));
+         AddFrame(ASCIIdef_vf, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,UIS(5),UIS(5),UIS(5),UIS(5)));
 		 
 		TGHorizontalFrame* ASCIIdef_hf2 = new TGHorizontalFrame(ASCIIdef_vf);
-		ASCIIdef_vf->AddFrame(ASCIIdef_hf2, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+		ASCIIdef_vf->AddFrame(ASCIIdef_hf2, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 						
 			TGLabel* ASCIIdef_TextLabel2 = new TGLabel(ASCIIdef_hf2, "Column 1: ");
 		        ASCIIdef_hf2->AddFrame(ASCIIdef_TextLabel2, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,0,0));
 				
 			C1Combo = new TGComboBox(ASCIIdef_hf2,-1);
-			  C1Combo->Resize(80,22);
+			  C1Combo->Resize(UIS(80),UIS(22));
 			  C1Combo->AddEntry(" --- ", 0);
 			  C1Combo->AddEntry("Angle", 1);
 			  C1Combo->AddEntry("Energy", 2);
@@ -2262,17 +2263,17 @@ ASCIIdefWindow::ASCIIdefWindow(const TGWindow *p, const TGWindow *main, Int_t* C
 			  C1Combo->AddEntry("dN^2", 5);
 			  if(*C1>=0 && *C1<=4) C1Combo->Select(*C1);
 			  else C1Combo->Select(0);
-			ASCIIdef_hf2->AddFrame(C1Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,5,0));
+			ASCIIdef_hf2->AddFrame(C1Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,UIS(5),0));
 				           
 			
 		TGHorizontalFrame* ASCIIdef_hf3 = new TGHorizontalFrame(ASCIIdef_vf);
-		ASCIIdef_vf->AddFrame(ASCIIdef_hf3, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+		ASCIIdef_vf->AddFrame(ASCIIdef_hf3, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 						
 			TGLabel* ASCIIdef_TextLabel3 = new TGLabel(ASCIIdef_hf3, "Column 2: ");
 		        ASCIIdef_hf3->AddFrame(ASCIIdef_TextLabel3, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,0,0));
 				
 			C2Combo = new TGComboBox(ASCIIdef_hf3,-1);
-			  C2Combo->Resize(80,22);
+			  C2Combo->Resize(UIS(80),UIS(22));
 			  C2Combo->AddEntry(" --- ", 0);
 			  C2Combo->AddEntry("Angle", 1);
 			  C2Combo->AddEntry("Energy", 2);
@@ -2281,17 +2282,17 @@ ASCIIdefWindow::ASCIIdefWindow(const TGWindow *p, const TGWindow *main, Int_t* C
 			  C2Combo->AddEntry("dN^2", 5);
 			  if(*C2>=0 && *C2<=5) C2Combo->Select(*C2);
 			  else C2Combo->Select(0);
-			ASCIIdef_hf3->AddFrame(C2Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,5,0));
+			ASCIIdef_hf3->AddFrame(C2Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,UIS(5),0));
 			      
 			
 		TGHorizontalFrame* ASCIIdef_hf4 = new TGHorizontalFrame(ASCIIdef_vf);
-		ASCIIdef_vf->AddFrame(ASCIIdef_hf4, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+		ASCIIdef_vf->AddFrame(ASCIIdef_hf4, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 						
 			TGLabel* ASCIIdef_TextLabel4 = new TGLabel(ASCIIdef_hf4, "Column 3: ");
 		        ASCIIdef_hf4->AddFrame(ASCIIdef_TextLabel4, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,0,0));
 				
 			C3Combo = new TGComboBox(ASCIIdef_hf4,-1);
-			  C3Combo->Resize(80,22);
+			  C3Combo->Resize(UIS(80),UIS(22));
 			  C3Combo->AddEntry(" --- ", 0);
 			  C3Combo->AddEntry("Angle", 1);
 			  C3Combo->AddEntry("Energy", 2);
@@ -2300,17 +2301,17 @@ ASCIIdefWindow::ASCIIdefWindow(const TGWindow *p, const TGWindow *main, Int_t* C
 			  C3Combo->AddEntry("dN^2", 5);
 			  if(*C3>=0 && *C3<=5) C3Combo->Select(*C3);
 			  else C3Combo->Select(0);
-			ASCIIdef_hf4->AddFrame(C3Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,5,0));
+			ASCIIdef_hf4->AddFrame(C3Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,UIS(5),0));
 			       
 			
 		TGHorizontalFrame* ASCIIdef_hf5 = new TGHorizontalFrame(ASCIIdef_vf);
-		ASCIIdef_vf->AddFrame(ASCIIdef_hf5, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+		ASCIIdef_vf->AddFrame(ASCIIdef_hf5, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 						
 			TGLabel* ASCIIdef_TextLabel5 = new TGLabel(ASCIIdef_hf5, "Column 4: ");
 		        ASCIIdef_hf5->AddFrame(ASCIIdef_TextLabel5, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,0,0));
 				
 			C4Combo = new TGComboBox(ASCIIdef_hf5,-1);
-			  C4Combo->Resize(80,22);
+			  C4Combo->Resize(UIS(80),UIS(22));
 			  C4Combo->AddEntry(" --- ", 0);
 			  C4Combo->AddEntry("Angle", 1);
 			  C4Combo->AddEntry("Energy", 2);
@@ -2319,20 +2320,20 @@ ASCIIdefWindow::ASCIIdefWindow(const TGWindow *p, const TGWindow *main, Int_t* C
 			  C4Combo->AddEntry("dN^2", 5);
 			  if(*C4>=0 && *C4<=5) C4Combo->Select(*C4);
 			  else C4Combo->Select(0);
-			ASCIIdef_hf5->AddFrame(C4Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,5,0));
+			ASCIIdef_hf5->AddFrame(C4Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,UIS(5),0));
 		        
-		TGHorizontalFrame* ASCIIdef_hf6 = new TGHorizontalFrame(ASCIIdef_vf, 180, 20, kFixedWidth);
-		ASCIIdef_vf->AddFrame(ASCIIdef_hf6, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+		TGHorizontalFrame* ASCIIdef_hf6 = new TGHorizontalFrame(ASCIIdef_vf, UIS(180), UIS(20), kFixedWidth);
+		ASCIIdef_vf->AddFrame(ASCIIdef_hf6, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 				        
 		        TGTextButton* ASCIIdef_apply = new TGTextButton(ASCIIdef_hf6, "OK");
-		        ASCIIdef_hf6->AddFrame(ASCIIdef_apply, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,3,3,5,5));
+		        ASCIIdef_hf6->AddFrame(ASCIIdef_apply, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,UIS(3),UIS(3),UIS(5),UIS(5)));
 		        ASCIIdef_apply->Connect("Clicked()","ASCIIdefWindow",this, "ReadCombos()");
-		        ASCIIdef_apply->Resize(200, ASCIIdef_apply->GetDefaultHeight());
+		        ASCIIdef_apply->Resize(UIS(200), ASCIIdef_apply->GetDefaultHeight());
 		        
 		        TGTextButton* ASCIIdef_cancel = new TGTextButton(ASCIIdef_hf6, "Cancel");
-		        ASCIIdef_hf6->AddFrame(ASCIIdef_cancel, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,3,3,5,5));
+		        ASCIIdef_hf6->AddFrame(ASCIIdef_cancel, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,UIS(3),UIS(3),UIS(5),UIS(5)));
 		        ASCIIdef_cancel->Connect("Clicked()","ASCIIdefWindow",this,"Cancel()");
-		        ASCIIdef_cancel->Resize(200, ASCIIdef_cancel->GetDefaultHeight());
+		        ASCIIdef_cancel->Resize(UIS(200), ASCIIdef_cancel->GetDefaultHeight());
 			
      // Resize(ASCIIdef_TextLabel->GetWidth()+50, ASCIIdef_TextLabel->GetHeight()+60);
       
@@ -2383,22 +2384,22 @@ ASCIIdefWindow::~ASCIIdefWindow(){
 ///......oooOO0OOooo.TV definition Window class.oooOO0OOooo..........oooOO0OOooo....
 ///......oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo....
 
-TVdefWindow::TVdefWindow(const TGWindow *p, const TGWindow *main, Int_t* C1, Int_t* C2) : TGTransientFrame(p,main,250,155, kFixedSize){
+TVdefWindow::TVdefWindow(const TGWindow *p, const TGWindow *main, Int_t* C1, Int_t* C2) : TGTransientFrame(p,main,UIS(250),UIS(155), kFixedSize){
    
    C1choice=C1;
    C2choice=C2;
           
          TGVerticalFrame* TVdef_vf = new TGVerticalFrame(this);
-         AddFrame(TVdef_vf, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,5,5,5,5));
+         AddFrame(TVdef_vf, new TGLayoutHints(kLHintsCenterX|kLHintsCenterY,UIS(5),UIS(5),UIS(5),UIS(5)));
 		 
 		TGHorizontalFrame* TVdef_hf2 = new TGHorizontalFrame(TVdef_vf);
-		TVdef_vf->AddFrame(TVdef_hf2, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+		TVdef_vf->AddFrame(TVdef_hf2, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 						
 			TGLabel* TVdef_TextLabel2 = new TGLabel(TVdef_hf2, "X-Axis contains:");
-		        TVdef_hf2->AddFrame(TVdef_TextLabel2, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,4,0,0));
+		        TVdef_hf2->AddFrame(TVdef_TextLabel2, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,UIS(4),0,0));
 				
 			C1Combo = new TGComboBox(TVdef_hf2,-1);
-			  C1Combo->Resize(80,22);
+			  C1Combo->Resize(UIS(80),UIS(22));
 			  C1Combo->AddEntry(" --- ", 0);
 			  C1Combo->AddEntry("Angle", 1);
 			  C1Combo->AddEntry("Energy", 2);
@@ -2407,17 +2408,17 @@ TVdefWindow::TVdefWindow(const TGWindow *p, const TGWindow *main, Int_t* C1, Int
 			  C1Combo->AddEntry("dN^2", 5);
 			  if(*C1>=0 && *C1<=5) C1Combo->Select(*C1);
 			  else C1Combo->Select(0);
-			TVdef_hf2->AddFrame(C1Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,5,0));
+			TVdef_hf2->AddFrame(C1Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,UIS(5),0));
 				           
 			
 		TGHorizontalFrame* TVdef_hf3 = new TGHorizontalFrame(TVdef_vf);
-		TVdef_vf->AddFrame(TVdef_hf3, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+		TVdef_vf->AddFrame(TVdef_hf3, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 						
 			TGLabel* TVdef_TextLabel3 = new TGLabel(TVdef_hf3, "Y-Axis contains:");
-		        TVdef_hf3->AddFrame(TVdef_TextLabel3, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,4,0,0));
+		        TVdef_hf3->AddFrame(TVdef_TextLabel3, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,UIS(4),0,0));
 				
 			C2Combo = new TGComboBox(TVdef_hf3,-1);
-			  C2Combo->Resize(80,22);
+			  C2Combo->Resize(UIS(80),UIS(22));
 			  C2Combo->AddEntry(" --- ", 0);
 			  C2Combo->AddEntry("Angle", 1);
 			  C2Combo->AddEntry("Energy", 2);
@@ -2426,20 +2427,20 @@ TVdefWindow::TVdefWindow(const TGWindow *p, const TGWindow *main, Int_t* C1, Int
 			  C2Combo->AddEntry("dN^2", 5);
 			  if(*C2>=0 && *C2<=5) C2Combo->Select(*C2);
 			  else C2Combo->Select(0);
-			TVdef_hf3->AddFrame(C2Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,5,0));
+			TVdef_hf3->AddFrame(C2Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,UIS(5),0));
 			      
-		TGHorizontalFrame* TVdef_hf6 = new TGHorizontalFrame(TVdef_vf, 180, 20, kFixedWidth);
-		TVdef_vf->AddFrame(TVdef_hf6, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+		TGHorizontalFrame* TVdef_hf6 = new TGHorizontalFrame(TVdef_vf, UIS(180), UIS(20), kFixedWidth);
+		TVdef_vf->AddFrame(TVdef_hf6, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 				        
 		        TGTextButton* TVdef_apply = new TGTextButton(TVdef_hf6, "OK");
-		        TVdef_hf6->AddFrame(TVdef_apply, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,3,3,5,5));
+		        TVdef_hf6->AddFrame(TVdef_apply, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,UIS(3),UIS(3),UIS(5),UIS(5)));
 		        TVdef_apply->Connect("Clicked()","TVdefWindow",this, "ReadCombos()");
-		        TVdef_apply->Resize(200, TVdef_apply->GetDefaultHeight());
+		        TVdef_apply->Resize(UIS(200), TVdef_apply->GetDefaultHeight());
 		        
 		        TGTextButton* TVdef_cancel = new TGTextButton(TVdef_hf6, "Cancel");
-		        TVdef_hf6->AddFrame(TVdef_cancel, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,3,3,5,5));
+		        TVdef_hf6->AddFrame(TVdef_cancel, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,UIS(3),UIS(3),UIS(5),UIS(5)));
 		        TVdef_cancel->Connect("Clicked()","TVdefWindow",this,"Cancel()");
-		        TVdef_cancel->Resize(200, TVdef_cancel->GetDefaultHeight());
+		        TVdef_cancel->Resize(UIS(200), TVdef_cancel->GetDefaultHeight());
    
    
 			
@@ -2489,7 +2490,7 @@ TVdefWindow::~TVdefWindow(){
 ///......oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo....
 
 ROOTdefWindow::ROOTdefWindow(const TGWindow *p, const TGWindow *main, Bool_t haveTH1, Bool_t haveTH2, Int_t* C1th1, Int_t* C2th1, Int_t* C3th1, Int_t* C1th2, Int_t* C2th2, Int_t* C3th2, Int_t* C4th2)
-: TGTransientFrame(p,main,300,260, kFixedSize){
+: TGTransientFrame(p,main,UIS(300),UIS(260), kFixedSize){
    
    if(!haveTH1 && !haveTH2) CloseWindow();
    
@@ -2506,26 +2507,26 @@ ROOTdefWindow::ROOTdefWindow(const TGWindow *p, const TGWindow *main, Bool_t hav
    readTH2=haveTH2;
           
          TGVerticalFrame* ROOTdef_vf = new TGVerticalFrame(this, kSunkenFrame);
-         AddFrame(ROOTdef_vf, new TGLayoutHints(kLHintsCenterX|kLHintsTop,5,5,5,5));
+         AddFrame(ROOTdef_vf, new TGLayoutHints(kLHintsCenterX|kLHintsTop,UIS(5),UIS(5),UIS(5),UIS(5)));
 	 
          TGHorizontalFrame* ROOTdef_hf = new TGHorizontalFrame(ROOTdef_vf, kSunkenFrame);
-         ROOTdef_vf->AddFrame(ROOTdef_hf, new TGLayoutHints(kLHintsCenterX|kLHintsTop,5,5,5,5));
+         ROOTdef_vf->AddFrame(ROOTdef_hf, new TGLayoutHints(kLHintsCenterX|kLHintsTop,UIS(5),UIS(5),UIS(5),UIS(5)));
 		
 		if(haveTH1){		  
 			TGVerticalFrame* ROOTdef_th1_vf = new TGVerticalFrame(ROOTdef_hf);
-			ROOTdef_hf->AddFrame(ROOTdef_th1_vf, new TGLayoutHints(kLHintsCenterX|kLHintsTop,5,5,5,5));
+			ROOTdef_hf->AddFrame(ROOTdef_th1_vf, new TGLayoutHints(kLHintsCenterX|kLHintsTop,UIS(5),UIS(5),UIS(5),UIS(5)));
 			
 				TGLabel* ROOTdef_th1_TextLabel = new TGLabel(ROOTdef_th1_vf, "TH1 histograms: ");
 				ROOTdef_th1_vf->AddFrame(ROOTdef_th1_TextLabel, new TGLayoutHints(kLHintsTop|kLHintsCenterX,0,0,0,0));
 			
 				TGHorizontalFrame* ROOTdef_th1_hf2 = new TGHorizontalFrame(ROOTdef_th1_vf);
-				ROOTdef_th1_vf->AddFrame(ROOTdef_th1_hf2, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+				ROOTdef_th1_vf->AddFrame(ROOTdef_th1_hf2, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 								
 					TGLabel* ROOTdef_th1_TextLabel2 = new TGLabel(ROOTdef_th1_hf2, "X-Axis: ");
 					ROOTdef_th1_hf2->AddFrame(ROOTdef_th1_TextLabel2, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,0,0));
 						
 					  C1th1Combo = new TGComboBox(ROOTdef_th1_hf2,-1);
-					  C1th1Combo->Resize(80,22);
+					  C1th1Combo->Resize(UIS(80),UIS(22));
 					  C1th1Combo->AddEntry(" --- ", 0);
 					  C1th1Combo->AddEntry("Angle", 1);
 					  C1th1Combo->AddEntry("Energy", 2);
@@ -2534,16 +2535,16 @@ ROOTdefWindow::ROOTdefWindow(const TGWindow *p, const TGWindow *main, Bool_t hav
 					  C1th1Combo->AddEntry("dN^2", 5);
 					  if(*C1th1>=0 && *C1th1<=4) C1th1Combo->Select(*C1th1);
 					  else C1th1Combo->Select(0);
-					ROOTdef_th1_hf2->AddFrame(C1th1Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,5,0));
+					ROOTdef_th1_hf2->AddFrame(C1th1Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,UIS(5),0));
 					
 				TGHorizontalFrame* ROOTdef_th1_hf3 = new TGHorizontalFrame(ROOTdef_th1_vf);
-				ROOTdef_th1_vf->AddFrame(ROOTdef_th1_hf3, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+				ROOTdef_th1_vf->AddFrame(ROOTdef_th1_hf3, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 								
 					TGLabel* ROOTdef_th1_TextLabel3 = new TGLabel(ROOTdef_th1_hf3, "Bin content: ");
 					ROOTdef_th1_hf3->AddFrame(ROOTdef_th1_TextLabel3, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,0,0));
 						
 					C2th1Combo = new TGComboBox(ROOTdef_th1_hf3,-1);
-					  C2th1Combo->Resize(80,22);
+					  C2th1Combo->Resize(UIS(80),UIS(22));
 					  C2th1Combo->AddEntry(" --- ", 0);
 					  C2th1Combo->AddEntry("Angle", 1);
 					  C2th1Combo->AddEntry("Energy", 2);
@@ -2552,16 +2553,16 @@ ROOTdefWindow::ROOTdefWindow(const TGWindow *p, const TGWindow *main, Bool_t hav
 					  C2th1Combo->AddEntry("dN^2", 5);
 					  if(*C2th1>=0 && *C2th1<=5) C2th1Combo->Select(*C2th1);
 					  else C2th1Combo->Select(0);
-					ROOTdef_th1_hf3->AddFrame(C2th1Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,5,0));
+					ROOTdef_th1_hf3->AddFrame(C2th1Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,UIS(5),0));
 					
 				TGHorizontalFrame* ROOTdef_th1_hf4 = new TGHorizontalFrame(ROOTdef_th1_vf);
-				ROOTdef_th1_vf->AddFrame(ROOTdef_th1_hf4, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+				ROOTdef_th1_vf->AddFrame(ROOTdef_th1_hf4, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 								
 					TGLabel* ROOTdef_th1_TextLabel4 = new TGLabel(ROOTdef_th1_hf4, "Bin content error: ");
 					ROOTdef_th1_hf4->AddFrame(ROOTdef_th1_TextLabel4, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,0,0));
 						
 					C3th1Combo = new TGComboBox(ROOTdef_th1_hf4,-1);
-					  C3th1Combo->Resize(80,22);
+					  C3th1Combo->Resize(UIS(80),UIS(22));
 					  C3th1Combo->AddEntry(" --- ", 0);
 					  C3th1Combo->AddEntry("Angle", 1);
 					  C3th1Combo->AddEntry("Energy", 2);
@@ -2570,26 +2571,26 @@ ROOTdefWindow::ROOTdefWindow(const TGWindow *p, const TGWindow *main, Bool_t hav
 					  C3th1Combo->AddEntry("dN^2", 5);
 					  if(*C3th1>=0 && *C3th1<=5) C3th1Combo->Select(*C3th1);
 					  else C3th1Combo->Select(0);
-					ROOTdef_th1_hf4->AddFrame(C3th1Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,5,0));
+					ROOTdef_th1_hf4->AddFrame(C3th1Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,UIS(5),0));
 					      
 					
 		}
 		
 		if(haveTH2){		  
 			TGVerticalFrame* ROOTdef_th2_vf = new TGVerticalFrame(ROOTdef_hf);
-			ROOTdef_hf->AddFrame(ROOTdef_th2_vf, new TGLayoutHints(kLHintsCenterX|kLHintsTop,5,5,5,5));
+			ROOTdef_hf->AddFrame(ROOTdef_th2_vf, new TGLayoutHints(kLHintsCenterX|kLHintsTop,UIS(5),UIS(5),UIS(5),UIS(5)));
 			
 				TGLabel* ROOTdef_th2_TextLabel = new TGLabel(ROOTdef_th2_vf, "TH2 histograms: ");
 				ROOTdef_th2_vf->AddFrame(ROOTdef_th2_TextLabel, new TGLayoutHints(kLHintsTop|kLHintsCenterX,0,0,0,0));
 			
 				TGHorizontalFrame* ROOTdef_th2_hf2 = new TGHorizontalFrame(ROOTdef_th2_vf);
-				ROOTdef_th2_vf->AddFrame(ROOTdef_th2_hf2, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+				ROOTdef_th2_vf->AddFrame(ROOTdef_th2_hf2, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 								
 					TGLabel* ROOTdef_th2_TextLabel2 = new TGLabel(ROOTdef_th2_hf2, "X-Axis: ");
 					ROOTdef_th2_hf2->AddFrame(ROOTdef_th2_TextLabel2, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,0,0));
 						
 					C1th2Combo = new TGComboBox(ROOTdef_th2_hf2,-1);
-					  C1th2Combo->Resize(80,22);
+					  C1th2Combo->Resize(UIS(80),UIS(22));
 					  C1th2Combo->AddEntry(" --- ", 0);
 					  C1th2Combo->AddEntry("Angle", 1);
 					  C1th2Combo->AddEntry("Energy", 2);
@@ -2598,17 +2599,17 @@ ROOTdefWindow::ROOTdefWindow(const TGWindow *p, const TGWindow *main, Bool_t hav
 					  C1th2Combo->AddEntry("dN^2", 5);
 					  if(*C1th2>=0 && *C1th2<=4) C1th2Combo->Select(*C1th2);
 					  else C1th2Combo->Select(0);
-					ROOTdef_th2_hf2->AddFrame(C1th2Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,5,0));
+					ROOTdef_th2_hf2->AddFrame(C1th2Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,UIS(5),0));
 							  
 					
 				TGHorizontalFrame* ROOTdef_th2_hf3 = new TGHorizontalFrame(ROOTdef_th2_vf);
-				ROOTdef_th2_vf->AddFrame(ROOTdef_th2_hf3, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+				ROOTdef_th2_vf->AddFrame(ROOTdef_th2_hf3, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 								
 					TGLabel* ROOTdef_th2_TextLabel3 = new TGLabel(ROOTdef_th2_hf3, "Y-Axis: ");
 					ROOTdef_th2_hf3->AddFrame(ROOTdef_th2_TextLabel3, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,0,0));
 						
 					C2th2Combo = new TGComboBox(ROOTdef_th2_hf3,-1);
-					  C2th2Combo->Resize(80,22);
+					  C2th2Combo->Resize(UIS(80),UIS(22));
 					  C2th2Combo->AddEntry(" --- ", 0);
 					  C2th2Combo->AddEntry("Angle", 1);
 					  C2th2Combo->AddEntry("Energy", 2);
@@ -2617,17 +2618,17 @@ ROOTdefWindow::ROOTdefWindow(const TGWindow *p, const TGWindow *main, Bool_t hav
 					  C2th2Combo->AddEntry("dN^2", 5);
 					  if(*C2th2>=0 && *C2th2<=5) C2th2Combo->Select(*C2th2);
 					  else C2th2Combo->Select(0);
-					ROOTdef_th2_hf3->AddFrame(C2th2Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,5,0));
+					ROOTdef_th2_hf3->AddFrame(C2th2Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,UIS(5),0));
 					      
 					
 				TGHorizontalFrame* ROOTdef_th2_hf4 = new TGHorizontalFrame(ROOTdef_th2_vf);
-				ROOTdef_th2_vf->AddFrame(ROOTdef_th2_hf4, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+				ROOTdef_th2_vf->AddFrame(ROOTdef_th2_hf4, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 								
 					TGLabel* ROOTdef_th2_TextLabel4 = new TGLabel(ROOTdef_th2_hf4, "Bin content: ");
 					ROOTdef_th2_hf4->AddFrame(ROOTdef_th2_TextLabel4, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,0,0));
 						
 					C3th2Combo = new TGComboBox(ROOTdef_th2_hf4,-1);
-					  C3th2Combo->Resize(80,22);
+					  C3th2Combo->Resize(UIS(80),UIS(22));
 					  C3th2Combo->AddEntry(" --- ", 0);
 					  C3th2Combo->AddEntry("Angle", 1);
 					  C3th2Combo->AddEntry("Energy", 2);
@@ -2636,17 +2637,17 @@ ROOTdefWindow::ROOTdefWindow(const TGWindow *p, const TGWindow *main, Bool_t hav
 					  C3th2Combo->AddEntry("dN^2", 5);
 					  if(*C3th2>=0 && *C3th2<=5) C3th2Combo->Select(*C3th2);
 					  else C3th2Combo->Select(0);
-					ROOTdef_th2_hf4->AddFrame(C3th2Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,5,0));
+					ROOTdef_th2_hf4->AddFrame(C3th2Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,UIS(5),0));
 					      
 					
 				TGHorizontalFrame* ROOTdef_th2_hf5 = new TGHorizontalFrame(ROOTdef_th2_vf);
-				ROOTdef_th2_vf->AddFrame(ROOTdef_th2_hf5, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+				ROOTdef_th2_vf->AddFrame(ROOTdef_th2_hf5, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 								
 					TGLabel* ROOTdef_th2_TextLabel5 = new TGLabel(ROOTdef_th2_hf5, "Bin content error: ");
 					ROOTdef_th2_hf5->AddFrame(ROOTdef_th2_TextLabel5, new TGLayoutHints(kLHintsCenterY|kLHintsCenterX,0,0,0,0));
 						
 					C4th2Combo = new TGComboBox(ROOTdef_th2_hf5,-1);
-					  C4th2Combo->Resize(80,22);
+					  C4th2Combo->Resize(UIS(80),UIS(22));
 					  C4th2Combo->AddEntry(" --- ", 0);
 					  C4th2Combo->AddEntry("Angle", 1);
 					  C4th2Combo->AddEntry("Energy", 2);
@@ -2655,21 +2656,21 @@ ROOTdefWindow::ROOTdefWindow(const TGWindow *p, const TGWindow *main, Bool_t hav
 					  C4th2Combo->AddEntry("dN^2", 5);
 					  if(*C4th2>=0 && *C4th2<=5) C4th2Combo->Select(*C4th2);
 					  else C4th2Combo->Select(0);
-					ROOTdef_th2_hf5->AddFrame(C4th2Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,5,0));
+					ROOTdef_th2_hf5->AddFrame(C4th2Combo, new TGLayoutHints(kLHintsLeft |kLHintsTop,0,0,UIS(5),0));
 		}
 			      
-        TGHorizontalFrame* ROOTdef_hf6 = new TGHorizontalFrame(ROOTdef_vf, 180, 20, kFixedWidth);
-        ROOTdef_vf->AddFrame(ROOTdef_hf6, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+        TGHorizontalFrame* ROOTdef_hf6 = new TGHorizontalFrame(ROOTdef_vf, UIS(180), UIS(20), kFixedWidth);
+        ROOTdef_vf->AddFrame(ROOTdef_hf6, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
 				        
 		TGTextButton* ROOTdef_apply = new TGTextButton(ROOTdef_hf6, "OK");
-		ROOTdef_hf6->AddFrame(ROOTdef_apply, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,3,3,5,5));
+		ROOTdef_hf6->AddFrame(ROOTdef_apply, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,UIS(3),UIS(3),UIS(5),UIS(5)));
 		ROOTdef_apply->Connect("Clicked()","ROOTdefWindow",this, "ReadCombos()");
-		ROOTdef_apply->Resize(200, ROOTdef_apply->GetDefaultHeight());
+		ROOTdef_apply->Resize(UIS(200), ROOTdef_apply->GetDefaultHeight());
 		
 		TGTextButton* ROOTdef_cancel = new TGTextButton(ROOTdef_hf6, "Cancel");
-		ROOTdef_hf6->AddFrame(ROOTdef_cancel, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,3,3,5,5));
+		ROOTdef_hf6->AddFrame(ROOTdef_cancel, new TGLayoutHints(kLHintsCenterX|kLHintsFillX,UIS(3),UIS(3),UIS(5),UIS(5)));
 		ROOTdef_cancel->Connect("Clicked()","ROOTdefWindow",this,"Cancel()");
-		ROOTdef_cancel->Resize(200, ROOTdef_cancel->GetDefaultHeight());
+		ROOTdef_cancel->Resize(UIS(200), ROOTdef_cancel->GetDefaultHeight());
 			
      // Resize(ROOTdef_TextLabel->GetWidth()+50, ROOTdef_TextLabel->GetHeight()+60);
       
@@ -2737,7 +2738,7 @@ ROOTdefWindow::~ROOTdefWindow(){
 ///......oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo....
 
 ROOTselectWindow::ROOTselectWindow(const TGWindow *p, const TGWindow *main, vector<TH1*> *TH1vec, vector<TH2*> *TH2vec, TFile* rootFile)
-: TGTransientFrame(p,main,800,500, kFixedSize){
+: TGTransientFrame(p,main,UIS(800),UIS(500), kFixedSize){
    
   TH1vecAdd=TH1vec;
   TH2vecAdd=TH2vec;
@@ -2746,43 +2747,43 @@ ROOTselectWindow::ROOTselectWindow(const TGWindow *p, const TGWindow *main, vect
   DirDepth=0;
           
       TGVerticalFrame* ROOTchoice_vf = new TGVerticalFrame(this, kSunkenFrame);
-      AddFrame(ROOTchoice_vf, new TGLayoutHints(kLHintsExpandX  | kLHintsExpandY ,5,5,5,5));
+      AddFrame(ROOTchoice_vf, new TGLayoutHints(kLHintsExpandX  | kLHintsExpandY ,UIS(5),UIS(5),UIS(5),UIS(5)));
       
-	TGHorizontalFrame* ROOTchoice_hf = new TGHorizontalFrame(ROOTchoice_vf, 180, 20);
-	ROOTchoice_vf->AddFrame(ROOTchoice_hf, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY,0,0,10,0));
+	TGHorizontalFrame* ROOTchoice_hf = new TGHorizontalFrame(ROOTchoice_vf, UIS(180), UIS(20));
+	ROOTchoice_vf->AddFrame(ROOTchoice_hf, new TGLayoutHints(kLHintsExpandX | kLHintsExpandY,0,0,UIS(10),0));
 	    
 	TGGroupFrame *Dir_gf = new TGGroupFrame(ROOTchoice_hf,"directories");
  	Dir_gf->SetLayoutManager(new TGVerticalLayout(Dir_gf));
-	ROOTchoice_hf->AddFrame(Dir_gf, new TGLayoutHints(kLHintsExpandX  | kLHintsExpandY ,2,2,2,2));
+	ROOTchoice_hf->AddFrame(Dir_gf, new TGLayoutHints(kLHintsExpandX  | kLHintsExpandY ,UIS(2),UIS(2),UIS(2),UIS(2)));
 
 		// list box
  		listDir = new TGListBox(Dir_gf);
 		listDir->Connect("DoubleClicked(Int_t)", "ROOTselectWindow", this, "SelectDir(Int_t)");
- 		Dir_gf->AddFrame(listDir, new TGLayoutHints(kLHintsExpandX  | kLHintsExpandY ,0,0,2,2));
+ 		Dir_gf->AddFrame(listDir, new TGLayoutHints(kLHintsExpandX  | kLHintsExpandY ,0,0,UIS(2),UIS(2)));
 		listDir->SetMultipleSelections(kFALSE);
 
 	TGGroupFrame *Histo_gf = new TGGroupFrame(ROOTchoice_hf,"Histograms");
  	Histo_gf->SetLayoutManager(new TGVerticalLayout(Histo_gf));
-	ROOTchoice_hf->AddFrame(Histo_gf, new TGLayoutHints(kLHintsExpandX  | kLHintsExpandY ,2,2,2,2));
+	ROOTchoice_hf->AddFrame(Histo_gf, new TGLayoutHints(kLHintsExpandX  | kLHintsExpandY ,UIS(2),UIS(2),UIS(2),UIS(2)));
 
 		// list box
  		listHisto = new TGListBox(Histo_gf);
 // 		listHisto->Connect("DoubleClicked(Int_t)", "ROOTselectWindow", this, "SelectHist(Int_t)");
 		listHisto->Connect("DoubleClicked(Int_t)", "ROOTselectWindow", this, "Apply()");
 // 		listHisto->Connect("Selected(Int_t)", "ROOTselectWindow", this, "SelectHist(Int_t)");
- 		Histo_gf->AddFrame(listHisto, new TGLayoutHints(kLHintsExpandX  | kLHintsExpandY ,0,0,2,2));
+ 		Histo_gf->AddFrame(listHisto, new TGLayoutHints(kLHintsExpandX  | kLHintsExpandY ,0,0,UIS(2),UIS(2)));
 		listHisto->SetMultipleSelections(kFALSE);
 	    
-	TGHorizontalFrame* ROOTchoice_button_hf = new TGHorizontalFrame(ROOTchoice_vf, 180, 20, kFixedWidth);
-	ROOTchoice_vf->AddFrame(ROOTchoice_button_hf, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,10,0));
+	TGHorizontalFrame* ROOTchoice_button_hf = new TGHorizontalFrame(ROOTchoice_vf, UIS(180), UIS(20), kFixedWidth);
+	ROOTchoice_vf->AddFrame(ROOTchoice_button_hf, new TGLayoutHints(kLHintsCenterX|kLHintsTop,0,0,UIS(10),0));
       
 		ApplyButton = new TGTextButton(ROOTchoice_button_hf,"Apply");
 		ApplyButton->Connect("Clicked()","ROOTselectWindow",this,"Apply()");
-		ROOTchoice_button_hf->AddFrame(ApplyButton, new TGLayoutHints(kLHintsLeft | kLHintsExpandX | kLHintsTop,5,0,5,0));
+		ROOTchoice_button_hf->AddFrame(ApplyButton, new TGLayoutHints(kLHintsLeft | kLHintsExpandX | kLHintsTop,UIS(5),0,UIS(5),0));
 		
 		CancelButton = new TGTextButton(ROOTchoice_button_hf,"Cancel");
 		CancelButton->Connect("Clicked()","ROOTselectWindow",this,"Cancel()");
-		ROOTchoice_button_hf->AddFrame(CancelButton, new TGLayoutHints(kLHintsLeft | kLHintsExpandX | kLHintsTop,5,0,5,0));
+		ROOTchoice_button_hf->AddFrame(CancelButton, new TGLayoutHints(kLHintsLeft | kLHintsExpandX | kLHintsTop,UIS(5),0,UIS(5),0));
 		
 	 
 		
@@ -2933,18 +2934,18 @@ ROOTselectWindow::~ROOTselectWindow(){
 ///......oooOO0OOooo..........    Simple Plot Window class    ..........oooOO0OOooo....
 ///......oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo..........oooOO0OOooo....
 
-SimplePlotWindow::SimplePlotWindow(const TGWindow *p, const TGWindow *main, TH1* hist) : TGTransientFrame(p,main,600,400, kFixedSize){
+SimplePlotWindow::SimplePlotWindow(const TGWindow *p, const TGWindow *main, TH1* hist) : TGTransientFrame(p,main,UIS(600),UIS(400), kFixedSize){
   
       theHisto=hist;
       
       // position relative to the parent's window
       CenterOnParent();
       
-      TGVerticalFrame *PlotVFrame = new TGVerticalFrame(this,103,78,kVerticalFrame);
+      TGVerticalFrame *PlotVFrame = new TGVerticalFrame(this,UIS(103),UIS(78),kVerticalFrame);
       AddFrame(PlotVFrame, new TGLayoutHints(kLHintsExpandX | kLHintsFillX | kLHintsExpandY | kLHintsFillY));
       
-      TRootEmbeddedCanvas* Plot_single_embcanvas = new TRootEmbeddedCanvas("Data-Plot",PlotVFrame, 200,400); 
-      PlotVFrame->AddFrame(Plot_single_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,5));
+      TRootEmbeddedCanvas* Plot_single_embcanvas = new TRootEmbeddedCanvas("Data-Plot",PlotVFrame, UIS(200),UIS(400)); 
+      PlotVFrame->AddFrame(Plot_single_embcanvas, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsExpandY|kLHintsTop,0,0,0,UIS(5)));
         
       Plot_single_canvas = Plot_single_embcanvas->GetCanvas();
       Plot_single_canvas->SetBorderMode(0);
@@ -2959,7 +2960,7 @@ SimplePlotWindow::SimplePlotWindow(const TGWindow *p, const TGWindow *main, TH1*
             Hslider->SetRange(0,theHisto->GetNbinsX());
             Hslider->SetPosition(0,theHisto->GetNbinsX());
       
-      PlotVFrame->AddFrame(Hslider, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop,5,5,0,0));
+      PlotVFrame->AddFrame(Hslider, new TGLayoutHints(kLHintsExpandX|kLHintsFillX|kLHintsTop,UIS(5),UIS(5),0,0));
       
       if(theHisto->InheritsFrom(TH2::Class())){
 	gStyle->SetPalette(1.);

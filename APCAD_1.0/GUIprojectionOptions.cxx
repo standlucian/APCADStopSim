@@ -7,6 +7,7 @@
 /// *****************************************************************
 
 #include "GUIprojectionOptions.h"
+#include "uiscale.h"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
@@ -23,50 +24,50 @@ ProjectOptionsFrame::ProjectOptionsFrame(TGCompositeFrame* cont) : TGVerticalFra
   
 	TGGroupFrame *TrackTimeGFrame = new TGGroupFrame(this,"Ion Tracking after Ions are stopped / escaped from target");
 	TrackTimeGFrame->SetLayoutManager(new TGVerticalLayout(TrackTimeGFrame));
-	this->AddFrame(TrackTimeGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,5,5,5,0));
+	this->AddFrame(TrackTimeGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(5),UIS(5),UIS(5),0));
 	
-		TGHorizontalFrame* tMax_hf = new TGHorizontalFrame(TrackTimeGFrame, 220, 20, kFixedSize);
-		TrackTimeGFrame->AddFrame(tMax_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop , 25,0,10,0));
+		TGHorizontalFrame* tMax_hf = new TGHorizontalFrame(TrackTimeGFrame, UIS(220), UIS(20), kFixedSize);
+		TrackTimeGFrame->AddFrame(tMax_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop , UIS(25),0,UIS(10),0));
 			
 			TGLabel* tMaxLabel = new TGLabel(tMax_hf, (char*) "Keep tracking for ");
-			tMax_hf->AddFrame(tMaxLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,5,2,0));
+			tMax_hf->AddFrame(tMaxLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,UIS(5),UIS(2),0));
 		
 			tMaxNumber = new TGNumberEntryField(tMax_hf, -1,mReader->GetProposedExtTime(), TGNumberFormat::kNESReal,TGNumberFormat::kNEANonNegative);
-			tMax_hf->AddFrame(tMaxNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,2,2,2,2));
-			tMaxNumber->Resize(60, 20);
+			tMax_hf->AddFrame(tMaxNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+			tMaxNumber->Resize(UIS(60), UIS(20));
 			tMaxNumber->SetAlignment(kTextLeft);
 			
 			TGLabel* tMaxLabel2 = new TGLabel(tMax_hf, (char*) "ps");
-			tMax_hf->AddFrame(tMaxLabel2, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,2,0));
+			tMax_hf->AddFrame(tMaxLabel2, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,UIS(2),0));
 			
 			TGLabel* tResLabel = new TGLabel(tMax_hf, (char*) "Time Resolution");
-			tMax_hf->AddFrame(tResLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop,50,5,2,0));
+			tMax_hf->AddFrame(tResLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(50),UIS(5),UIS(2),0));
 		
 			tResNumber = new TGNumberEntryField(tMax_hf, -1,mReader->GetProposedExtTRes(), TGNumberFormat::kNESReal,TGNumberFormat::kNEANonNegative);
-			tMax_hf->AddFrame(tResNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,12,2,2,2));
-			tResNumber->Resize(60, 20);
+			tMax_hf->AddFrame(tResNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(12),UIS(2),UIS(2),UIS(2)));
+			tResNumber->Resize(UIS(60), UIS(20));
 			tResNumber->SetAlignment(kTextLeft);
 			
 			TGLabel* tResLabel2 = new TGLabel(tMax_hf, (char*) "ps");
-			tMax_hf->AddFrame(tResLabel2, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,2,0));
+			tMax_hf->AddFrame(tResLabel2, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,UIS(2),0));
 		
 	TGGroupFrame *PosResGFrame = new TGGroupFrame(this,"Position Resolution");
 	PosResGFrame->SetLayoutManager(new TGVerticalLayout(PosResGFrame));
-	this->AddFrame(PosResGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,5,5,0,0));
+	this->AddFrame(PosResGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(5),UIS(5),0,0));
 	
-		TGHorizontalFrame* PosRes_hf = new TGHorizontalFrame(PosResGFrame, 220, 20, kFixedSize);
-		PosResGFrame->AddFrame(PosRes_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop , 25,0,0,0));
+		TGHorizontalFrame* PosRes_hf = new TGHorizontalFrame(PosResGFrame, UIS(220), UIS(20), kFixedSize);
+		PosResGFrame->AddFrame(PosRes_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop , UIS(25),0,0,0));
 		
 			TGLabel* PosResLabel = new TGLabel(PosRes_hf, (char*) "Gamma-Detector Position Resolution (FWHM) ");
-			PosRes_hf->AddFrame(PosResLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,5,5,0));
+			PosRes_hf->AddFrame(PosResLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,UIS(5),UIS(5),0));
 		
 			PosResNumber = new TGNumberEntryField(PosRes_hf, -1,mReader->GetProposedPosRes()*2.35, TGNumberFormat::kNESReal,TGNumberFormat::kNEANonNegative);
-			PosRes_hf->AddFrame(PosResNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,2,2,2,2));
-			PosResNumber->Resize(60, 20);
+			PosRes_hf->AddFrame(PosResNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
+			PosResNumber->Resize(UIS(60), UIS(20));
 			PosResNumber->SetAlignment(kTextLeft);
 			
 			TGLabel* PosResLabel2 = new TGLabel(PosRes_hf, (char*) "mm");
-			PosRes_hf->AddFrame(PosResLabel2, new TGLayoutHints(kLHintsLeft|kLHintsTop,5,0,5,0));
+			PosRes_hf->AddFrame(PosResLabel2, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(5),0,UIS(5),0));
 			
 			if(mReader->GetGammaType()!=0){ //not an AGATA-Type detector
 			  PosResNumber->SetEnabled(kFALSE);
@@ -76,55 +77,55 @@ ProjectOptionsFrame::ProjectOptionsFrame(TGCompositeFrame* cont) : TGVerticalFra
 			}
 			
 		VertexKnown_check = new TGCheckButton(PosResGFrame, "Transversal Ion position (x|y) is measured\n(otherwise, Target center is assumed as reaction and gamma vertex)");
-		PosResGFrame->AddFrame(VertexKnown_check, new TGLayoutHints(kLHintsLeft | kLHintsBottom,25,0,5,0));
+		PosResGFrame->AddFrame(VertexKnown_check, new TGLayoutHints(kLHintsLeft | kLHintsBottom,UIS(25),0,UIS(5),0));
 		if(mReader->GetProposedVertexKnown()) VertexKnown_check->SetState(kButtonDown, kTRUE);
 		else VertexKnown_check->SetState(kButtonUp, kTRUE);
 		
 	TGGroupFrame *TargetPosGFrame = new TGGroupFrame(this,"Target Position");
 	TargetPosGFrame->SetLayoutManager(new TGVerticalLayout(TargetPosGFrame));
-	this->AddFrame(TargetPosGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,5,5,0,0));
+	this->AddFrame(TargetPosGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(5),UIS(5),0,0));
 	
 	
-		TGHorizontalFrame* BeamPos_hf = new TGHorizontalFrame(TargetPosGFrame, 220, 17, kFixedSize);
-		TargetPosGFrame->AddFrame(BeamPos_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, 25,0,3,0));
+		TGHorizontalFrame* BeamPos_hf = new TGHorizontalFrame(TargetPosGFrame, UIS(220), UIS(17), kFixedSize);
+		TargetPosGFrame->AddFrame(BeamPos_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, UIS(25),0,UIS(3),0));
 		
 			BeamPosLabel = new TGLabel(BeamPos_hf, (char*)"Transversal target position = beam center (x|y): ");
-			BeamPos_hf->AddFrame(BeamPosLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,2,0)); 
+			BeamPos_hf->AddFrame(BeamPosLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,UIS(2),0)); 
 			
 			BeamPosXNumber = new TGNumberEntryField(BeamPos_hf, -1,mReader->GetProposedBeamXPos(), TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
-			BeamPos_hf->AddFrame(BeamPosXNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,12,2,0,2));
-			BeamPosXNumber->Resize(50, 20);
+			BeamPos_hf->AddFrame(BeamPosXNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(12),UIS(2),0,UIS(2)));
+			BeamPosXNumber->Resize(UIS(50), UIS(20));
 			BeamPosXNumber->SetAlignment(kTextLeft);
 			
 			BeamPosYNumber = new TGNumberEntryField(BeamPos_hf, -1,mReader->GetProposedBeamYPos(), TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
-			BeamPos_hf->AddFrame(BeamPosYNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,12,2,0,2));
-			BeamPosYNumber->Resize(50, 20);
+			BeamPos_hf->AddFrame(BeamPosYNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(12),UIS(2),0,UIS(2)));
+			BeamPosYNumber->Resize(UIS(50), UIS(20));
 			BeamPosYNumber->SetAlignment(kTextLeft);
 			
 			BeamPosLabel2 = new TGLabel(BeamPos_hf, (char*)"mm");
-			BeamPos_hf->AddFrame(BeamPosLabel2, new TGLayoutHints(kLHintsLeft|kLHintsTop,2,0,2,0)); 
+			BeamPos_hf->AddFrame(BeamPosLabel2, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(2),0,UIS(2),0)); 
 	
-		TGHorizontalFrame* TargetLongPos_hf = new TGHorizontalFrame(TargetPosGFrame, 220, 20, kFixedSize);
-		TargetPosGFrame->AddFrame(TargetLongPos_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, 25,0,6,0));
+		TGHorizontalFrame* TargetLongPos_hf = new TGHorizontalFrame(TargetPosGFrame, UIS(220), UIS(20), kFixedSize);
+		TargetPosGFrame->AddFrame(TargetLongPos_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, UIS(25),0,UIS(6),0));
 		
 			TargetLongPosLabel = new TGLabel(TargetLongPos_hf, (char*)"Longitudinal target position: ");
-			TargetLongPos_hf->AddFrame(TargetLongPosLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,2,0)); 
+			TargetLongPos_hf->AddFrame(TargetLongPosLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,UIS(2),0)); 
 			
 			TargetLongPosNumber = new TGNumberEntryField(TargetLongPos_hf, -1,mReader->GetProposedTargetLongPos(), TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber);
-			TargetLongPos_hf->AddFrame(TargetLongPosNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,12,2,0,2));
-			TargetLongPosNumber->Resize(50, 20);
+			TargetLongPos_hf->AddFrame(TargetLongPosNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(12),UIS(2),0,UIS(2)));
+			TargetLongPosNumber->Resize(UIS(50), UIS(20));
 			TargetLongPosNumber->SetAlignment(kTextLeft);
 			
 			TargetLongPosLabel2 = new TGLabel(TargetLongPos_hf, (char*)"mm (0 = centered at origin, (+) = downstream)");
-			TargetLongPos_hf->AddFrame(TargetLongPosLabel2, new TGLayoutHints(kLHintsLeft|kLHintsTop,2,0,2,0)); 
+			TargetLongPos_hf->AddFrame(TargetLongPosLabel2, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(2),0,UIS(2),0)); 
 		    
 	TGGroupFrame *DopplerCorrGFrame = new TGGroupFrame(this,"Doppler Correction");
 	DopplerCorrGFrame->SetLayoutManager(new TGVerticalLayout(DopplerCorrGFrame));
-	this->AddFrame(DopplerCorrGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,5,5,0,0));
+	this->AddFrame(DopplerCorrGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(5),UIS(5),0,0));
   
 		ExitVelDopplerCorrButton = new TGCheckButton(DopplerCorrGFrame,"Apply Doppler-Correction");
 		ExitVelDopplerCorrButton->Connect("Clicked()","ProjectOptionsFrame",this,"ToggleExitVelDopplerCorr()");
-		DopplerCorrGFrame->AddFrame(ExitVelDopplerCorrButton, new TGLayoutHints(kLHintsLeft|kLHintsTop,3,0,6,0));
+		DopplerCorrGFrame->AddFrame(ExitVelDopplerCorrButton, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(3),0,UIS(6),0));
 		if(DopplerCorr){
 		ExitVelDopplerCorrButton->SetState(kButtonDown);
 		}
@@ -132,75 +133,75 @@ ProjectOptionsFrame::ProjectOptionsFrame(TGCompositeFrame* cont) : TGVerticalFra
 		ExitVelDopplerCorrButton->SetState(kButtonUp);
 		}
 		
-		TGHorizontalFrame* ExitVel_hf = new TGHorizontalFrame(DopplerCorrGFrame, 220, 45, kFixedSize);
-		DopplerCorrGFrame->AddFrame(ExitVel_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, 0,0,3,0));
+		TGHorizontalFrame* ExitVel_hf = new TGHorizontalFrame(DopplerCorrGFrame, UIS(220), UIS(45), kFixedSize);
+		DopplerCorrGFrame->AddFrame(ExitVel_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, 0,0,UIS(3),0));
 		
-		  TGVerticalFrame* ExitVelMeasured_vf = new TGVerticalFrame(ExitVel_hf, 300, 45, kFixedSize);
+		  TGVerticalFrame* ExitVelMeasured_vf = new TGVerticalFrame(ExitVel_hf, UIS(300), UIS(45), kFixedSize);
 		  ExitVel_hf->AddFrame(ExitVelMeasured_vf, new TGLayoutHints(kLHintsLeft | kLHintsTop, 0,0,0,0));
 		  
 			BetaMeasuredButton = new TGRadioButton(ExitVelMeasured_vf, "Exit velocity measured behind target");
 			BetaMeasuredButton->Connect("Clicked()","ProjectOptionsFrame",this,"ToggleBetaMeasured(=1)");
-			ExitVelMeasured_vf->AddFrame(BetaMeasuredButton, new TGLayoutHints(kLHintsLeft|kLHintsTop,25,0,0,0));
+			ExitVelMeasured_vf->AddFrame(BetaMeasuredButton, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(25),0,0,0));
 			
-			TGHorizontalFrame* ExitVelError_hf = new TGHorizontalFrame(ExitVelMeasured_vf, 220, 20, kFixedSize);
-			ExitVelMeasured_vf->AddFrame(ExitVelError_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, 25,0,6,0));
+			TGHorizontalFrame* ExitVelError_hf = new TGHorizontalFrame(ExitVelMeasured_vf, UIS(220), UIS(20), kFixedSize);
+			ExitVelMeasured_vf->AddFrame(ExitVelError_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, UIS(25),0,UIS(6),0));
 				  
 				  ExitVelErrorLabel = new TGLabel(ExitVelError_hf, (char*)"Uncertainty: ");
-				  ExitVelError_hf->AddFrame(ExitVelErrorLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,2,0));
+				  ExitVelError_hf->AddFrame(ExitVelErrorLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,UIS(2),0));
 						    
 				  ExitVelErrorNumber = new TGNumberEntryField(ExitVelError_hf, -1,mReader->GetProposedExitVelError(), TGNumberFormat::kNESReal,TGNumberFormat::kNEANonNegative);
-				  ExitVelError_hf->AddFrame(ExitVelErrorNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,12,2,0,2));
-				  ExitVelErrorNumber->Resize(50, 20);
+				  ExitVelError_hf->AddFrame(ExitVelErrorNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(12),UIS(2),0,UIS(2)));
+				  ExitVelErrorNumber->Resize(UIS(50), UIS(20));
 				  ExitVelErrorNumber->SetAlignment(kTextLeft);
 				  
 				  ExitVelErrorLabel2 = new TGLabel(ExitVelError_hf, (char*) "%   Offset:");
-				  ExitVelError_hf->AddFrame(ExitVelErrorLabel2, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,2,0));
+				  ExitVelError_hf->AddFrame(ExitVelErrorLabel2, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,UIS(2),0));
 						    
 				  ExitVelOffsetNumber = new TGNumberEntryField(ExitVelError_hf, -1,mReader->GetProposedExitVelOffset(), TGNumberFormat::kNESReal,TGNumberFormat::kNEAAnyNumber, TGNumberFormat::kNELLimitMinMax, -1., 1.);
-				  ExitVelError_hf->AddFrame(ExitVelOffsetNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,12,2,0,2));
-				  ExitVelOffsetNumber->Resize(50, 20);
+				  ExitVelError_hf->AddFrame(ExitVelOffsetNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(12),UIS(2),0,UIS(2)));
+				  ExitVelOffsetNumber->Resize(UIS(50), UIS(20));
 				  ExitVelOffsetNumber->SetAlignment(kTextLeft);
 				  
 				  ExitVelOffsetLabel = new TGLabel(ExitVelError_hf, (char*) "c");
-				  ExitVelError_hf->AddFrame(ExitVelOffsetLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,2,0));
+				  ExitVelError_hf->AddFrame(ExitVelOffsetLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,UIS(2),0));
 				  
-		  TGVerticalFrame* ExitVelFixed_vf = new TGVerticalFrame(ExitVel_hf, 170, 45, kFixedSize);
+		  TGVerticalFrame* ExitVelFixed_vf = new TGVerticalFrame(ExitVel_hf, UIS(170), UIS(45), kFixedSize);
 		  ExitVel_hf->AddFrame(ExitVelFixed_vf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, 0,0,0,0));
 		
 			BetaFixedButton = new TGRadioButton(ExitVelFixed_vf, "Exit velocity fixed");
 			BetaFixedButton->Connect("Clicked()","ProjectOptionsFrame",this,"ToggleBetaMeasured(=2)");
-			ExitVelFixed_vf->AddFrame(BetaFixedButton, new TGLayoutHints(kLHintsLeft|kLHintsTop,25,0,0,0));
+			ExitVelFixed_vf->AddFrame(BetaFixedButton, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(25),0,0,0));
 			
-			TGHorizontalFrame* ExitVelFixedVal_hf = new TGHorizontalFrame(ExitVelFixed_vf, 170, 20, kFixedSize);
-			ExitVelFixed_vf->AddFrame(ExitVelFixedVal_hf, new TGLayoutHints(kLHintsLeft | kLHintsTop, 25,0,6,0));
+			TGHorizontalFrame* ExitVelFixedVal_hf = new TGHorizontalFrame(ExitVelFixed_vf, UIS(170), UIS(20), kFixedSize);
+			ExitVelFixed_vf->AddFrame(ExitVelFixedVal_hf, new TGLayoutHints(kLHintsLeft | kLHintsTop, UIS(25),0,UIS(6),0));
 				  
 				  ExitVelFixedValLabel = new TGLabel(ExitVelFixedVal_hf, (char*) "Value:");
-				  ExitVelFixedVal_hf->AddFrame(ExitVelFixedValLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,2,0));
+				  ExitVelFixedVal_hf->AddFrame(ExitVelFixedValLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,UIS(2),0));
 						    
 				  ExitVelFixedValNumber = new TGNumberEntryField(ExitVelFixedVal_hf, -1,mReader->GetProposedBetaFixedVal(), TGNumberFormat::kNESReal,TGNumberFormat::kNEANonNegative, TGNumberFormat::kNELLimitMinMax, -1., 1.);
-				  ExitVelFixedVal_hf->AddFrame(ExitVelFixedValNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,12,2,0,2));
-				  ExitVelFixedValNumber->Resize(50, 20);
+				  ExitVelFixedVal_hf->AddFrame(ExitVelFixedValNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(12),UIS(2),0,UIS(2)));
+				  ExitVelFixedValNumber->Resize(UIS(50), UIS(20));
 				  ExitVelFixedValNumber->SetAlignment(kTextLeft);
 				  
 				  ExitVelFixedValLabel2 = new TGLabel(ExitVelFixedVal_hf, (char*) "c");
-				  ExitVelFixedVal_hf->AddFrame(ExitVelFixedValLabel2, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,2,0));
+				  ExitVelFixedVal_hf->AddFrame(ExitVelFixedValLabel2, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,UIS(2),0));
 		
-		TGHorizontalFrame* DeExcPositionOffset_hf = new TGHorizontalFrame(DopplerCorrGFrame, 220, 20, kFixedSize);
-		DopplerCorrGFrame->AddFrame(DeExcPositionOffset_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, 25,0,6,0));
+		TGHorizontalFrame* DeExcPositionOffset_hf = new TGHorizontalFrame(DopplerCorrGFrame, UIS(220), UIS(20), kFixedSize);
+		DopplerCorrGFrame->AddFrame(DeExcPositionOffset_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, UIS(25),0,UIS(6),0));
 			
 			DeExcPositionOffsetLabel = new TGLabel(DeExcPositionOffset_hf, (char*)"De-excitation position offset: ");
-			DeExcPositionOffset_hf->AddFrame(DeExcPositionOffsetLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,2,0));
+			DeExcPositionOffset_hf->AddFrame(DeExcPositionOffsetLabel, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,UIS(2),0));
 					 
 			DeExcPositionOffsetNumber = new TGNumberEntryField(DeExcPositionOffset_hf, -1,mReader->GetProposedDeExcPositionOffset(), TGNumberFormat::kNESReal,TGNumberFormat::kNEANonNegative);
-			DeExcPositionOffset_hf->AddFrame(DeExcPositionOffsetNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,12,2,0,2));
-			DeExcPositionOffsetNumber->Resize(50, 20);
+			DeExcPositionOffset_hf->AddFrame(DeExcPositionOffsetNumber, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(12),UIS(2),0,UIS(2)));
+			DeExcPositionOffsetNumber->Resize(UIS(50), UIS(20));
 			DeExcPositionOffsetNumber->SetAlignment(kTextLeft);
 			
 			DeExcPositionOffsetLabel2 = new TGLabel(DeExcPositionOffset_hf, (char*) "mm downstream (0 = center of target)");
-			DeExcPositionOffset_hf->AddFrame(DeExcPositionOffsetLabel2, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,2,0));
+			DeExcPositionOffset_hf->AddFrame(DeExcPositionOffsetLabel2, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,UIS(2),0));
 		
 		IonVectorMeasuredButton = new TGCheckButton(DopplerCorrGFrame,"Ion exit direction measured (otherwise, assume beam-axis as direction)");
-		DopplerCorrGFrame->AddFrame(IonVectorMeasuredButton, new TGLayoutHints(kLHintsLeft|kLHintsTop,25,0,3,0));
+		DopplerCorrGFrame->AddFrame(IonVectorMeasuredButton, new TGLayoutHints(kLHintsLeft|kLHintsTop,UIS(25),0,UIS(3),0));
 		if(mReader->GetProposedIonDirMeasured()){
 		IonVectorMeasuredButton->SetState(kButtonDown);
 		}
@@ -283,13 +284,13 @@ ProjectOptionsFrame::ProjectOptionsFrame(TGCompositeFrame* cont) : TGVerticalFra
 		
 	TGGroupFrame *NumThreadsGFrame = new TGGroupFrame(this,"Multi-Threading");
 	NumThreadsGFrame->SetLayoutManager(new TGVerticalLayout(NumThreadsGFrame));
-	this->AddFrame(NumThreadsGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,5,5,0,0));
+	this->AddFrame(NumThreadsGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(5),UIS(5),0,0));
 	
-		TGHorizontalFrame* NumThreads_hf = new TGHorizontalFrame(NumThreadsGFrame, 220, 20, kFixedSize);
-		NumThreadsGFrame->AddFrame(NumThreads_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, 25,0,4,0));
+		TGHorizontalFrame* NumThreads_hf = new TGHorizontalFrame(NumThreadsGFrame, UIS(220), UIS(20), kFixedSize);
+		NumThreadsGFrame->AddFrame(NumThreads_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, UIS(25),0,UIS(4),0));
 		
 			TGLabel* NumThreadsGFrameLabel1 = new TGLabel(NumThreads_hf, (char*)"Number of threads for projection: ");
-			NumThreads_hf->AddFrame(NumThreadsGFrameLabel1, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,2,0)); 
+			NumThreads_hf->AddFrame(NumThreadsGFrameLabel1, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,UIS(2),0)); 
 			
 			NumThreads_combo = new TGComboBox(NumThreads_hf, -1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
 			NumThreads_hf->AddFrame(NumThreads_combo, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,0,0,0,0));
@@ -300,12 +301,12 @@ ProjectOptionsFrame::ProjectOptionsFrame(TGCompositeFrame* cont) : TGVerticalFra
 			     sprintf(tmp, "%i", i);
 			     NumThreads_combo->AddEntry(tmp, i);
 			}
-			NumThreads_combo->Resize(45, 22);			
+			NumThreads_combo->Resize(UIS(45), UIS(22));			
 			NumThreads_combo->Select(mReader->GetNprojThreads());			
 			NumThreads_combo->Connect("Selected(Int_t)", "ProjectOptionsFrame",this,"ApplyNumThreads(Int_t)");
 			
-		TGHorizontalFrame* NumThreads_hf2 = new TGHorizontalFrame(NumThreadsGFrame, 220, 20, kFixedSize);
-		NumThreadsGFrame->AddFrame(NumThreads_hf2, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, 25,0,4,0));
+		TGHorizontalFrame* NumThreads_hf2 = new TGHorizontalFrame(NumThreadsGFrame, UIS(220), UIS(20), kFixedSize);
+		NumThreadsGFrame->AddFrame(NumThreads_hf2, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, UIS(25),0,UIS(4),0));
 			
 			
 			float neededRAM=sizeof(stopmatentry)*mReader->GetNprojThreads()*mReader->GetProposedNProjections()*(mReader->GetTimesBins()+mReader->GetExtTimesBins())*mReader->GetShiftBins()*(FitManager3D::getInstance()->GetThetaBins()); //projections
@@ -319,13 +320,13 @@ ProjectOptionsFrame::ProjectOptionsFrame(TGCompositeFrame* cont) : TGVerticalFra
   
 	TGGroupFrame *PGphiGFrame = new TGGroupFrame(this,"Sampling of particle-gamma azimuth-angle correlation");
 	PGphiGFrame->SetLayoutManager(new TGVerticalLayout(PGphiGFrame));
-	this->AddFrame(PGphiGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,5,5,0,5));
+	this->AddFrame(PGphiGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(5),UIS(5),0,UIS(5)));
 	
-		TGHorizontalFrame* PGphi_hf = new TGHorizontalFrame(PGphiGFrame, 220, 20, kFixedSize);
-		PGphiGFrame->AddFrame(PGphi_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, 25,0,4,0));
+		TGHorizontalFrame* PGphi_hf = new TGHorizontalFrame(PGphiGFrame, UIS(220), UIS(20), kFixedSize);
+		PGphiGFrame->AddFrame(PGphi_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, UIS(25),0,UIS(4),0));
 		
 			TGLabel* PGphiLabel1 = new TGLabel(PGphi_hf, (char*)"Maximum multipole order for sampling: ");
-			PGphi_hf->AddFrame(PGphiLabel1, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,2,0)); 
+			PGphi_hf->AddFrame(PGphiLabel1, new TGLayoutHints(kLHintsLeft|kLHintsTop,0,0,UIS(2),0)); 
 			
 			PGphi_combo = new TGComboBox(PGphi_hf, -1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
 			PGphi_hf->AddFrame(PGphi_combo, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,0,0,0,0));
@@ -335,15 +336,15 @@ ProjectOptionsFrame::ProjectOptionsFrame(TGCompositeFrame* cont) : TGVerticalFra
 			PGphi_combo->AddEntry("up to l=2", 7); //means up to k=4 -> seven projections		
 			PGphi_combo->Connect("Selected(Int_t)", "ProjectOptionsFrame",this,"ApplyPGphi(Int_t)");
 			
-			PGphi_combo->Resize(95, 22);
+			PGphi_combo->Resize(UIS(95), UIS(22));
 			PGphi_combo->Select(mReader->GetProposedNProjections());
   
 	TGGroupFrame *NumTracesGFrame = new TGGroupFrame(this,"Number of ion traces used");
 	NumTracesGFrame->SetLayoutManager(new TGVerticalLayout(NumTracesGFrame));
-	this->AddFrame(NumTracesGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,5,5,0,5));
+	this->AddFrame(NumTracesGFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(5),UIS(5),0,UIS(5)));
 	
-		TGHorizontalFrame* NumTraces_hf = new TGHorizontalFrame(NumTracesGFrame, 220, 20, kFixedSize);
-		NumTracesGFrame->AddFrame(NumTraces_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, 20,0,4,0));
+		TGHorizontalFrame* NumTraces_hf = new TGHorizontalFrame(NumTracesGFrame, UIS(220), UIS(20), kFixedSize);
+		NumTracesGFrame->AddFrame(NumTraces_hf, new TGLayoutHints(kLHintsCenterX | kLHintsExpandX | kLHintsTop, UIS(20),0,UIS(4),0));
 		
 			//slider
 			NumTracesSlider = new TGHSlider(NumTraces_hf, 400, kScaleNo);
@@ -351,18 +352,18 @@ ProjectOptionsFrame::ProjectOptionsFrame(TGCompositeFrame* cont) : TGVerticalFra
 			    NumTracesSlider->SetRange(0,max(1,TotalTraces));
 			    NumTracesSlider->SetPosition(mReader->GetNumTracesUsed());
 			    
-			NumTraces_hf->AddFrame(NumTracesSlider, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,0,0,2,0));
+			NumTraces_hf->AddFrame(NumTracesSlider, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,0,0,UIS(2),0));
 			
 			//text field
 			char buff[256];
 			sprintf(buff, "%i / %i", mReader->GetNumTracesUsed(), TotalTraces);
 			NumTracesLabel = new TGLabel(NumTraces_hf, buff);
-			NumTraces_hf->AddFrame(NumTracesLabel, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,0,0,2,0)); 
+			NumTraces_hf->AddFrame(NumTracesLabel, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,0,0,UIS(2),0)); 
 			
 	TGTextButton* apply_button = new TGTextButton(this, "Apply");
-	AddFrame(apply_button, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsFillX|kLHintsBottom,3,3,3,3));
+	AddFrame(apply_button, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsFillX|kLHintsBottom,UIS(3),UIS(3),UIS(3),UIS(3)));
 	apply_button->Connect("Clicked()","ProjectOptionsFrame",this,"Apply()");
-	apply_button->Resize(75, 20);
+	apply_button->Resize(UIS(75), UIS(20));
 	
 	
 	

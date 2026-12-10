@@ -7,6 +7,7 @@
 /// *****************************************************************
 
 #include "GUIremoveCont.h"
+#include "uiscale.h"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
@@ -20,7 +21,7 @@ RemoveContFrame::RemoveContFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont)
    RemoveCont_label->SetTextJustify(36);
    RemoveCont_label->SetMargins(0,0,0,0);
    RemoveCont_label->SetWrapLength(-1);
-   AddFrame(RemoveCont_label, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,40,2));
+   AddFrame(RemoveCont_label, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(40),UIS(2)));
 
    // list box
    RemoveCont_listbox = new TGListBox(this);
@@ -40,20 +41,20 @@ RemoveContFrame::RemoveContFrame(TGCompositeFrame* cont) : TGVerticalFrame(cont)
          k++;
    }
    
-   RemoveCont_listbox->Resize(450,260);
-   AddFrame(RemoveCont_listbox, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+   RemoveCont_listbox->Resize(UIS(450),UIS(260));
+   AddFrame(RemoveCont_listbox, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 
    // horizontal frame
-   RemoveCont_hf = new TGHorizontalFrame(this,119,26,kHorizontalFrame);
-   AddFrame(RemoveCont_hf, new TGLayoutHints(kLHintsCenterX | kLHintsTop,2,2,2,2));
+   RemoveCont_hf = new TGHorizontalFrame(this,UIS(119),UIS(26),kHorizontalFrame);
+   AddFrame(RemoveCont_hf, new TGLayoutHints(kLHintsCenterX | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
    
    RemoveCont_remove_button = new TGTextButton(RemoveCont_hf,"Remove");
    RemoveCont_remove_button->SetTextJustify(36);
    RemoveCont_remove_button->SetMargins(0,0,0,0);
    RemoveCont_remove_button->SetWrapLength(-1);
-   RemoveCont_remove_button->Resize(90,22);
+   RemoveCont_remove_button->Resize(UIS(90),UIS(22));
    RemoveCont_remove_button->Connect("Clicked()","RemoveContFrame",this,"RemoveContaminants()");
-   RemoveCont_hf->AddFrame(RemoveCont_remove_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,2,5,2,2));
+   RemoveCont_hf->AddFrame(RemoveCont_remove_button, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(5),UIS(2),UIS(2)));
         
    MapSubwindows();    
    Layout();
