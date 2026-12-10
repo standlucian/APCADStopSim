@@ -1,3 +1,6 @@
+#include "G4IonTable.hh"
+#include <cstdio>
+#include <sstream>
 //
 // ********************************************************************
 // * License and Disclaimer                                           *
@@ -79,7 +82,7 @@ G4double StopSimNucStopModel::ComputeMyDEDXPerVolume(const G4Material* mat,
   //Check if a Loss Table for this Ion/Material combination was provided by the user
   G4int index = GetLossTableIndex(mat, particle);
   
-  if(index>=0){  //external table available
+  if(index>=0 && kinEnergy >= TableEmin[index]){  //external table available and in range
     nloss = GetDEDXfromTable(index, kinEnergy)*mat->GetDensity();
     
     // (energy-)straggling, adapted from G4ICRU49NuclearStoppingModel
@@ -105,7 +108,7 @@ G4double StopSimNucStopModel::ComputeMyDEDXPerVolume(const G4Material* mat,
 	nloss*=fluc;
     }
     
-  }else{ //external table not available, use Geant4-class
+  }else{ //no external table, or below its lowest energy: use Geant4-class
     G4ICRU49NuclearStoppingModel::SetFluctuationFlag(thisLossFlucFlag);
     nloss = G4ICRU49NuclearStoppingModel::ComputeDEDXPerVolume(mat, particle, kinEnergy, a);
     G4ICRU49NuclearStoppingModel::SetFluctuationFlag(false);
@@ -326,6 +329,7 @@ void StopSimNucStopModel::ReadTable(G4String TableFile){
   TableZ.push_back(pZ);
   TableA.push_back(pA);
   TableMaterial.push_back(matName); 
+  TableEmin.push_back(*std::min_element(EntryEn.begin(), EntryEn.end()));
   TableEn.push_back(EntryEn);
   TableLoss.push_back(EntryLoss); 
   
@@ -427,3 +431,25 @@ G4double StopSimNucStopModel::GetScaleFactor(const G4double beta){
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+// #########################################################################
+
+G4String StopSimNucStopModel::HandOverReport(){
+  std::ostringstream os;
+  G4ICRU49NuclearStoppingModel::SetFluctuationFlag(false);   // deterministic: no random numbers
+  for(unsigned int c=0; c<TableZ.size(); c++){
+    const G4Material* mat = G4Material::GetMaterial(TableMaterial[c], false);
+    const G4ParticleDefinition* ion = G4IonTable::GetIonTable()->GetIon(TableZ[c], TableA[c], 0.);
+    if(!mat || !ion) continue;
+    const G4double E = TableEmin[c];
+    const G4double unit = mat->GetDensity()*MeV*cm2/(0.001*g);
+    const G4double tab = GetDEDXfromTable(c, E)*mat->GetDensity();
+    const G4double g4 = G4ICRU49NuclearStoppingModel::ComputeDEDXPerVolume(mat, ion, E, DBL_MAX);
+    char line[300];
+    std::snprintf(line, sizeof line, "  %-5s Z=%-3d A=%-3d %-14s E=%-8.4g MeV  table %-10.4g Geant4 %-10.4g MeV/(mg/cm2)  table/Geant4 = %.3f\n",
+                  "nuc.", TableZ[c], TableA[c], TableMaterial[c].c_str(), E/MeV,
+                  tab/unit, g4/unit, g4>0 ? tab/g4 : 0.);
+    os << line;
+  }
+  return os.str();
+}

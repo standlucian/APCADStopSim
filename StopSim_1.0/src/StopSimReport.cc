@@ -122,8 +122,8 @@ G4String StopSimReport::StartupReport(const std::vector<const G4ParticleDefiniti
       os << line;
     }
   }
-  os << "\n  Outside a table's energy range: linear to zero below the first point,\n"
-        "  last value held above the last point. Ions are tracked down to ~1 keV.\n";
+  os << "\n  Below a table's lowest energy Geant4's built-in stopping is used (ions are\n"
+        "  tracked down to ~1 keV); above its highest energy the last value is held.\n";
   for (std::size_t i = 0; i < fTables.size(); i++) {
     if (used.count(G4int(i))) continue;
     const Table& t = fTables[i];
@@ -131,7 +131,6 @@ G4String StopSimReport::StartupReport(const std::vector<const G4ParticleDefiniti
        << t.material << "' matches none of the ions/materials above (check the material name"
        << " and Z, A in " << Basename(t.file) << ")\n";
   }
-  os << "===============================================================================\n";
   fLastStartup = os.str();
   return fLastStartup;
 }
@@ -144,7 +143,7 @@ G4String StopSimReport::EndOfRunReport() const
     os << "  (no ion steps recorded)\n";
   } else {
     os << "  ion           material        kind        steps     energy seen [MeV]    "
-          "source (table range)  |  steps / flight time outside table\n";
+          "source (table range)  |  below table: Geant4 built-in used; above: last value\n";
     std::vector<std::pair<std::string, const Usage*>> rows;
     for (const auto& kv : fUsage) {
       const auto* ion = std::get<1>(kv.first);
@@ -181,7 +180,7 @@ G4String StopSimReport::EndOfRunReport() const
           if (u.time > 0)
             w += Fmt(" (%.2f%% of flight time)", 100 * (u.timeBelow + u.timeAbove) / u.time);
           w += " outside the table range";
-          if (u.below) w += Fmt(", down to %.3g keV", u.eMin / keV);
+          if (u.below) w += Fmt(" (below: Geant4 built-in used, down to %.3g keV)", u.eMin / keV);
           warnings.push_back(w);
         }
       } else if (builtinNoted.insert(who).second) {

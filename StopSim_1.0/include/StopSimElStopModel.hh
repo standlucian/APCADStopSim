@@ -71,6 +71,9 @@
 class StopSimElStopModel : public G4IonParametrisedLossModel {
 
  public:
+    // table vs Geant4 built-in dE/dx at each table's lowest energy (the hand-over point)
+    G4String HandOverReport();
+
     StopSimElStopModel(const G4ParticleDefinition* particle = 0,
 			      const G4String& name = "StopSimElStopModel");
 
@@ -156,6 +159,7 @@ class StopSimElStopModel : public G4IonParametrisedLossModel {
     std::vector<G4int> TableZ;
     std::vector<G4int> TableA;
     std::vector<G4String> TableMaterial;
+    std::vector<G4double> TableEmin;   // lowest table energy; below it Geant4's built-in stopping is used
     std::vector<G4LPhysicsFreeVector> ExternalLossTable;
     std::vector<G4LPhysicsFreeVector> ExternalEnergyRangeTable;
     std::vector<G4LPhysicsFreeVector> ExternalRangeEnergyTable;

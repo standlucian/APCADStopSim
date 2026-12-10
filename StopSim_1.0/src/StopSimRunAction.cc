@@ -89,7 +89,13 @@ void StopSimRunAction::BeginOfRunAction(const G4Run* aRun)
   std::vector<const G4Material*> mats(analysis->GetLayerMaterials().begin(), analysis->GetLayerMaterials().end());
   StopSimReport::Instance()->ResetCounters();
   StopSimRunControl::Instance()->BeginRun(aRun->GetNumberOfEventToBeProcessed());
-  G4cout << StopSimReport::Instance()->StartupReport(ions, mats) << G4endl;
+  StopSimReport* rep = StopSimReport::Instance();
+  G4String startup = rep->StartupReport(ions, mats);
+  G4String handOver = "\n  Hand-over at each table's lowest energy (table vs Geant4 built-in):\n";
+  handOver += ElStopModel->HandOverReport() + NucStopModel->HandOverReport();
+  handOver += "===============================================================================\n";
+  rep->AppendStartup(handOver);
+  G4cout << startup << handOver << G4endl;
 
 #ifdef G4VIS_USE
   if (G4VVisManager::GetConcreteInstance())

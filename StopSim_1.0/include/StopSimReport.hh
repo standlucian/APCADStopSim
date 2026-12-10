@@ -46,6 +46,9 @@ public:
   // what was actually used during the run
   G4String EndOfRunReport() const;
 
+  // extra startup text (e.g. the models' hand-over table), printed and stored
+  void AppendStartup(const G4String& s) { fLastStartup += s; }
+
   // startup + end-of-run text, as stored in the output file
   G4String FullReport() const { return fLastStartup + EndOfRunReport(); }
 
