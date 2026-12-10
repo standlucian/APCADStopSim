@@ -36,8 +36,10 @@
 
 #include "G4RunManager.hh"
 #include "G4Version.hh"
+#if G4VERSION_NUMBER < 1060
 #include "G4coutDestination.hh"
 #include "G4strstreambuf.hh"
+#endif
 #include "StopSimEventAction.hh"
 #include "StopSimRunControl.hh"
 #include "G4UImanager.hh"

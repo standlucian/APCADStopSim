@@ -13,11 +13,24 @@ commit that added these tests (original StopSim 1.0 plus the nuclear-table fix).
 | `sorin_reactions` | as `sorin`, but ends after 2000 recorded reactions (`/StopSim/run/stopAfterReactions`); its traces equal the first 2000 of `sorin` | until 2000 reactions |
 | `example` | APCAD's bundled example: 120Sn beam on C/Cu, beam-like tracking, `KillInLayer2/3`, `ForceTargetLikeExit`, no external tables | 200k |
 
+Long cases in `cases/long/` run only when named, and have their own
+references in `reference_long/` (compare with `./compare.py reference_long OUT`).
+They exist for statistical comparisons such as the Geant4 11.5 port:
+
+| Case | What | Traces |
+|---|---|---|
+| `ni10um_10k` | `ni10um` until 10000 recorded reactions | 10000 |
+| `sorin_10k` | `sorin` until 10000 recorded reactions | 10000 |
+
 Each macro fixes the random seed with `/random/setSeeds`, so a given build
 reproduces its output exactly. Input files live in `data/` and are found via
 the `STOPSIM_TESTDATA` environment variable, which `run_tests.sh` sets.
 
 ## Running
+
+The Geant4 11.5 build runs with `bin/stopsim-g4-11.5` (it clears the Geant4
+10.4 dataset variables that `~/.bashrc` sets).
+
 
 ```bash
 # StopSim needs its Geant4 environment, e.g. for the 10.4 build:

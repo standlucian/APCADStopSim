@@ -186,6 +186,13 @@ StopSimRunControlMessenger::StopSimRunControlMessenger(StopSimRunControl* rc) : 
   fPlotsCmd->SetParameterName("on", true);
   fPlotsCmd->SetDefaultValue(true);
   fPlotsCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+
+  fBuiltinCmd = new G4UIcmdWithABool("/StopSim/run/printBuiltinDEDX", this);
+  fBuiltinCmd->SetGuidance("At the start of the run, print Geant4's built-in electronic and nuclear");
+  fBuiltinCmd->SetGuidance("dE/dx (no external tables) for every ion and material of the run.");
+  fBuiltinCmd->SetParameterName("on", true);
+  fBuiltinCmd->SetDefaultValue(true);
+  fBuiltinCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
 }
 
 StopSimRunControlMessenger::~StopSimRunControlMessenger()
@@ -193,6 +200,7 @@ StopSimRunControlMessenger::~StopSimRunControlMessenger()
   delete fTargetCmd;
   delete fIntervalCmd;
   delete fPlotsCmd;
+  delete fBuiltinCmd;
   delete fDir;
 }
 
@@ -201,4 +209,5 @@ void StopSimRunControlMessenger::SetNewValue(G4UIcommand* cmd, G4String value)
   if (cmd == fTargetCmd) fControl->SetReactionTarget(fTargetCmd->GetNewIntValue(value));
   else if (cmd == fIntervalCmd) fControl->SetProgressInterval(fIntervalCmd->GetNewDoubleValue(value) / s);
   else if (cmd == fPlotsCmd) StopSimDiagnostics::Instance()->SetPlotFile(fPlotsCmd->GetNewBoolValue(value));
+  else if (cmd == fBuiltinCmd) fControl->SetPrintBuiltin(fBuiltinCmd->GetNewBoolValue(value));
 }

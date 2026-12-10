@@ -5,7 +5,8 @@
 #   STOPSIM_BINARY  StopSim executable (its Geant4 environment must already be
 #                   set up, e.g. use the `stopsim` wrapper)
 #   OUTPUT_DIR      where per-case run folders and <case>.txt summaries go
-#   case            subset of cases/*.mac names (default: all)
+#   case            subset of cases/*.mac names (default: all of cases/*.mac);
+#                   long cases in cases/long/ only run when named
 #
 # Compare two summary folders with compare.py.
 set -u
@@ -21,7 +22,9 @@ for c in "${cases[@]}"; do
   d="$out/$c"; rm -rf "$d"; mkdir -p "$d"
   echo "== $c"
   start=$(date +%s)
-  (cd "$d" && "$bin" "$here/cases/$c.mac" > run.log 2>&1)
+  mac="$here/cases/$c.mac"; [ -f "$mac" ] || mac="$here/cases/long/$c.mac"
+  if [ ! -f "$mac" ]; then echo "   no such case"; status=1; continue; fi
+  (cd "$d" && "$bin" "$mac" > run.log 2>&1)
   rc=$?
   echo "   exit=$rc  time=$(( $(date +%s) - start ))s"
   if [ $rc -ne 0 ] || [ ! -f "$d/Stopmat.root" ]; then

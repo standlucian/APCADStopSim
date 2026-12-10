@@ -8,6 +8,9 @@
 //                                      wall-clock time (default 10 s, 0 = off).
 //  /StopSim/run/diagnosticsPlots B     write <output>_diagnostics.pdf at the end
 //                                      of the run (default true).
+//  /StopSim/run/printBuiltinDEDX B     at the start of the run, print Geant4's
+//                                      built-in el. and nucl. dE/dx for every
+//                                      ion x material (default false).
 //
 // A "reaction" is an event in which the Coulex or transfer excitation happened.
 // "Recorded" means its trace was written to the output (passed all selections:
@@ -59,6 +62,8 @@ public:
 
   // short text for the end-of-run report / output file
   G4String Summary() const;
+  void SetPrintBuiltin(G4bool on) { fPrintBuiltin = on; }
+  G4bool GetPrintBuiltin() const { return fPrintBuiltin; }
 
 private:
   StopSimRunControl();
@@ -66,6 +71,7 @@ private:
   G4double Elapsed() const;
 
   long fTarget = 0;
+  G4bool fPrintBuiltin = false;
   G4double fInterval = 10.;   // s
   long fRequested = 0, fEvents = 0, fReactions = 0, fRecorded = 0;
   G4bool fStoppedOnTarget = false, fWarnedNoReactions = false, fStoppedByUser = false;
@@ -85,6 +91,7 @@ private:
   G4UIcmdWithAnInteger* fTargetCmd;
   G4UIcmdWithADoubleAndUnit* fIntervalCmd;
   G4UIcmdWithABool* fPlotsCmd;
+  G4UIcmdWithABool* fBuiltinCmd;
 };
 
 #endif

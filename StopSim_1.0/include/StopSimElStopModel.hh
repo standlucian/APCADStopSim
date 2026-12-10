@@ -46,7 +46,7 @@
 #ifndef STOPSIMELSTOPMODEL_HH
 #define STOPSIMELSTOPMODEL_HH 1
 
-#include "G4LPhysicsFreeVector.hh"
+#include "StopSimG4Compat.hh"
 #include "G4IonParametrisedLossModel.hh"
 #include "G4LossTableManager.hh"
 #include "G4ParticleTable.hh"
@@ -73,6 +73,9 @@ class StopSimElStopModel : public G4IonParametrisedLossModel {
  public:
     // table vs Geant4 built-in dE/dx at each table's lowest energy (the hand-over point)
     G4String HandOverReport();
+    // Geant4's built-in electronic dE/dx (ignores external tables and scaling)
+    G4double BuiltinDEDX(const G4Material* m, const G4ParticleDefinition* p, G4double E)
+      { return G4IonParametrisedLossModel::ComputeDEDXPerVolume(m, p, E, DBL_MAX); }
 
     StopSimElStopModel(const G4ParticleDefinition* particle = 0,
 			      const G4String& name = "StopSimElStopModel");
@@ -86,14 +89,25 @@ class StopSimElStopModel : public G4IonParametrisedLossModel {
 				  G4double kineticEnergy,  	// Kinetic energy of projectile
 				  G4double cutEnergy) override; 		// Energy cut for secondary prod.
     
-    //corrections for long steps of length of 'stepLength'.
-    //is called if the linear loss limit of G4IonParametrisedLossModel is exceeded
+    // Energy loss along a step: the process passes its own (Geant4) value in
+    // eloss; with an external table for this ion/material it is replaced.
+    // Geant4 11 changed the signature of this hook; both versions call
+    // TableAlongStep.
+#if G4VERSION_NUMBER >= 1100
+    void CorrectionsAlongStep(const G4Material* material,
+                              const G4ParticleDefinition* particle,
+                              const G4double kineticEnergy,
+                              const G4double cutEnergy,
+                              const G4double& length,
+                              G4double& eloss) override;
+#else
     void CorrectionsAlongStep(
                              const G4MaterialCutsCouple* couple,
 			     const G4DynamicParticle* dynamicParticle,
 			     G4double& eloss,
 			     G4double&,
                              G4double length) override;
+#endif
    
     // Function, which computes the continuous energy loss (due to electronic
     // stopping) for a given pre-step energy and step length by using
@@ -135,6 +149,12 @@ class StopSimElStopModel : public G4IonParametrisedLossModel {
 
     
  private: 
+    // external-table part of CorrectionsAlongStep; false = no table (or below
+    // its lowest energy): the caller uses Geant4's built-in model
+    G4bool TableAlongStep(const G4MaterialCutsCouple* couple, const G4Material* material,
+                          const G4ParticleDefinition* particle, G4double kineticEnergy,
+                          G4double length, G4double& eloss);
+
     //get index of the externally read stopping power table for this material and particle
     G4int GetLossTableIndex(const G4Material* material, const G4ParticleDefinition* particle);  
     
@@ -160,9 +180,9 @@ class StopSimElStopModel : public G4IonParametrisedLossModel {
     std::vector<G4int> TableA;
     std::vector<G4String> TableMaterial;
     std::vector<G4double> TableEmin;   // lowest table energy; below it Geant4's built-in stopping is used
-    std::vector<G4LPhysicsFreeVector> ExternalLossTable;
-    std::vector<G4LPhysicsFreeVector> ExternalEnergyRangeTable;
-    std::vector<G4LPhysicsFreeVector> ExternalRangeEnergyTable;
+    std::vector<StopSimFreeVector> ExternalLossTable;
+    std::vector<StopSimFreeVector> ExternalEnergyRangeTable;
+    std::vector<StopSimFreeVector> ExternalRangeEnergyTable;
     
     //values for the last material for wich a stopping power was retrieved
     G4int LastIndex, LastZ, LastA;

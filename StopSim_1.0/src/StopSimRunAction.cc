@@ -31,6 +31,10 @@
 #include "StopSimPhysicsList.hh"
 
 #include "G4Run.hh"
+#include "G4Version.hh"
+#include <sstream>
+#include <algorithm>
+#include <cstdio>
 #include "G4UImanager.hh"
 #include "G4VVisManager.hh"
 #include "G4ios.hh"
@@ -111,6 +115,31 @@ void StopSimRunAction::BeginOfRunAction(const G4Run* aRun)
   handOver += "===============================================================================\n";
   rep->AppendStartup(handOver);
   G4cout << startup << handOver << G4endl;
+  if(StopSimRunControl::Instance()->GetPrintBuiltin()){
+    // Geant4's own stopping, for comparison with tables / other Geant4 versions
+    std::ostringstream os;
+    os << "\n================ StopSim: Geant4 built-in dE/dx [MeV/(mg/cm2)] ================\n";
+    os << "  Geant4 " << G4Version << "\n";
+    const G4double Es[] = {0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100};
+    std::vector<const G4ParticleDefinition*> seen;
+    for(const G4ParticleDefinition* ion : ions){
+      if(std::find(seen.begin(), seen.end(), ion) != seen.end()) continue;   // e.g. elastic: beam = ejectile
+      seen.push_back(ion);
+      for(const G4Material* m : mats){
+        const G4double unit = m->GetDensity()*MeV*cm2/(0.001*g);
+        os << "  " << ion->GetParticleName() << " in " << m->GetName() << "\n";
+        os << "    E [MeV]   ";
+        for(G4double E : Es) { char b[16]; std::snprintf(b, sizeof b, "%10g", E); os << b; }
+        os << "\n    electronic";
+        for(G4double E : Es) { char b[16]; std::snprintf(b, sizeof b, "%10.4g", ElStopModel->BuiltinDEDX(m, ion, E*MeV)/unit); os << b; }
+        os << "\n    nuclear   ";
+        for(G4double E : Es) { char b[16]; std::snprintf(b, sizeof b, "%10.4g", NucStopModel->BuiltinDEDX(m, ion, E*MeV)/unit); os << b; }
+        os << "\n";
+      }
+    }
+    os << "===============================================================================\n";
+    G4cout << os.str() << G4endl;
+  }
 
 #ifdef G4VIS_USE
   if (G4VVisManager::GetConcreteInstance())

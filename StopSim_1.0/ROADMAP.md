@@ -54,6 +54,21 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
 3. **Port to Geant4 11.5**: new `CorrectionsAlongStep` signature,
    `G4EmProcessOptions` -> `G4EmParameters`, modern CMake. Validate against
    `tests/reference` statistically; explain every difference.
+   - [x] builds against 10.4 and 11.5 (`StopSimG4Compat.hh`, version checks);
+         10.4 stays bit-identical to the references. 11.5 build:
+         `build.sh ../StopSim_build_g4-11.5 /home/lucian/geant4-v11.5-install`,
+         run with `bin/stopsim-g4-11.5`.
+   - [x] external el. tables used on 11.5 (hook ported, steps counted)
+   - [x] `/StopSim/run/printBuiltinDEDX`: Geant4's own dE/dx per ion x material
+   - [ ] 10000-trace comparison (`tests/cases/long`) 10.4 vs 11.5
+   - Differences found so far (Geant4 itself, not StopSim):
+     - Europium: Geant4's built-in electronic dE/dx below ~20 keV is half in
+       11.5 (Gold unchanged). Only used below the tables' 10 keV (Gd152:
+       ~4% of the flight time in Eu). Sorin +0.6%, within errors.
+     - ions without a table (example: Sn120 in C/Cu): 10.4's
+       G4IonParametrisedLossModel added an effective-charge correction and
+       high-order corrections along each step; 11.5 dropped them. Stopping
+       time +0.7% (+1.1% without msc). Tabulated dE/dx identical.
 4. **Functionality**
    - [ ] multithreading (per-thread histogramming with merge at end of run)
    - [x] APCAD StopSim form: **Run** button (writes `<out>_run.mac`, launches

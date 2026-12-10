@@ -3,6 +3,7 @@
 #
 # Usage: build.sh BUILD_DIR [GEANT4_INSTALL]
 #   GEANT4_INSTALL defaults to /home/lucian/geant4-v10-install (Geant4 10.4.3)
+#   e.g. build.sh ../StopSim_build_g4-11.5 /home/lucian/geant4-v11.5-install
 #
 # Works around three issues with this machine's ROOT 6.36 binary release:
 #   - ROOTConfig.cmake needs policy CMP0011 (StopSim's CMakeLists asks for CMake 2.6)
@@ -13,7 +14,7 @@ set -e
 src="$(cd "$(dirname "$0")" && pwd)"
 build="$(realpath -m "$1")"
 g4="${2:-/home/lucian/geant4-v10-install}"
-g4dir="$(ls -d "$g4"/lib/Geant4-* | head -1)"
+g4dir="$(ls -d "$g4"/lib/Geant4-* "$g4"/lib/cmake/Geant4 2>/dev/null | head -1)"   # 10.x / 11.x layout
 rootdir="$(root-config --prefix)"
 
 source "$g4/bin/geant4.sh"

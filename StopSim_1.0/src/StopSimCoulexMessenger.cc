@@ -226,8 +226,8 @@ void StopSimCoulexMessenger::SetNewValue(G4UIcommand* command,G4String newValues
     }
     else if (command == p0Cmd)
     {
-      if(newValues=='+') coulex->Setp0(1);
-      else if(newValues=='-') coulex->Setp0(-1);
+      if(newValues=="+") coulex->Setp0(1);
+      else if(newValues=="-") coulex->Setp0(-1);
       else{
 	G4cout << "Invalid parity for Ground state! choose from '+' or '-'. Assuming positive parity now." << G4endl;
 	coulex->Setp0(1);
@@ -235,8 +235,8 @@ void StopSimCoulexMessenger::SetNewValue(G4UIcommand* command,G4String newValues
     }
     else if (command == p1Cmd)
     {
-      if(newValues=='+') coulex->Setp1(1);
-      else if(newValues=='-') coulex->Setp1(-1);
+      if(newValues=="+") coulex->Setp1(1);
+      else if(newValues=="-") coulex->Setp1(-1);
       else{
 	G4cout << "Invalid parity for Excited state! choose from '+' or '-'. Assuming positive parity now." << G4endl;
 	coulex->Setp1(1);

@@ -100,53 +100,61 @@ G4double StopSimElStopModel::ComputeDEDXPerVolume(
 
 // #########################################################################
 
+#if G4VERSION_NUMBER >= 1100
+void StopSimElStopModel::CorrectionsAlongStep(const G4Material* material,
+                                              const G4ParticleDefinition* particle,
+                                              const G4double kineticEnergy,
+                                              const G4double cutEnergy,
+                                              const G4double& length,
+                                              G4double& eloss) {
+  if(!TableAlongStep(CurrentCouple(), material, particle, kineticEnergy, length, eloss))
+    G4IonParametrisedLossModel::CorrectionsAlongStep(material, particle, kineticEnergy, cutEnergy, length, eloss);
+}
+#else
 void StopSimElStopModel::CorrectionsAlongStep(
                              const G4MaterialCutsCouple* couple,
 			     const G4DynamicParticle* dynamicParticle,
 			     G4double& eloss,
 			     G4double& a,
                              G4double length) {
-  
-  const G4ParticleDefinition* particle = dynamicParticle -> GetDefinition();
-  const G4Material* material = couple -> GetMaterial();
-  G4double kineticEnergy = dynamicParticle -> GetKineticEnergy();
+  if(!TableAlongStep(couple, couple->GetMaterial(), dynamicParticle->GetDefinition(),
+                     dynamicParticle->GetKineticEnergy(), length, eloss))
+    G4IonParametrisedLossModel::CorrectionsAlongStep(couple, dynamicParticle, eloss, a, length);
+}
+#endif
+
+G4bool StopSimElStopModel::TableAlongStep(const G4MaterialCutsCouple* couple, const G4Material* material,
+                                          const G4ParticleDefinition* particle, G4double kineticEnergy,
+                                          G4double length, G4double& eloss) {
 
   //Check if a Loss Table for this Ion/Material combination was provided by the user
   G4int index = GetLossTableIndex(material, particle);
   StopSimReport::Instance()->CountStep(StopSimReport::kElectronic, particle, material, index, kineticEnergy, length);
 
-  if(kineticEnergy == eloss) { return; }
+  if(kineticEnergy == eloss) { return true; }
 
-  
-  if(index>=0 && kineticEnergy >= TableEmin[index]) {  //external table available and in range
-      // The energy loss is calculated using the ComputeDEDXPerVolume function
-      // and the step length (it is assumed that dE/dx does not change 
-      // considerably along the step)
-      eloss = length * ComputeDEDXPerVolume(material, particle, 
-					kineticEnergy, 0);
+  if(index<0 || kineticEnergy < TableEmin[index]) return false;   //no external table, or below its lowest energy
 
-      // If the energy loss exceeds a certain fraction of the kinetic energy
-      // (the fraction is indicated by the parameter "thisEnergyLossLimit") then
-      // the range tables are used to derive a more accurate value of the
-      // energy loss
-      if(eloss > thisEnergyLossLimit * kineticEnergy) {
-	  eloss = ComputeLossForStep(couple, particle, 
-				    kineticEnergy,length);
-      }
-     
-      // Set charge state according to a mean kinetic energy of the Pre- and Post-step energy value
-      G4double energy = kineticEnergy - eloss * 0.5;
-      if(energy < 0.0) energy = kineticEnergy * 0.5;
+  // The energy loss is calculated using the ComputeDEDXPerVolume function
+  // and the step length (it is assumed that dE/dx does not change
+  // considerably along the step)
+  eloss = length * ComputeDEDXPerVolume(material, particle, kineticEnergy, 0);
 
-      G4double chargeSquareRatio = thisCorrections ->
-					EffectiveChargeSquareRatio(particle,
-								    material,
-								    energy);
-      GetModelOfFluctuations() -> SetParticleAndCharge(particle, 
-						    chargeSquareRatio);
-  }else{  //no external table, or below its lowest energy: use Geant4 class
-    G4IonParametrisedLossModel::CorrectionsAlongStep(couple, dynamicParticle, eloss, a, length);
-  }  
+  // If the energy loss exceeds a certain fraction of the kinetic energy
+  // (the fraction is indicated by the parameter "thisEnergyLossLimit") then
+  // the range tables are used to derive a more accurate value of the
+  // energy loss
+  if(eloss > thisEnergyLossLimit * kineticEnergy) {
+    eloss = ComputeLossForStep(couple, particle, kineticEnergy, length);
+  }
+
+  // Set charge state according to a mean kinetic energy of the Pre- and Post-step energy value
+  G4double energy = kineticEnergy - eloss * 0.5;
+  if(energy < 0.0) energy = kineticEnergy * 0.5;
+
+  G4double chargeSquareRatio = thisCorrections->EffectiveChargeSquareRatio(particle, material, energy);
+  GetModelOfFluctuations()->SetParticleAndCharge(particle, chargeSquareRatio);
+  return true;
 }
 
 // #########################################################################
@@ -327,7 +335,7 @@ void StopSimElStopModel::ReadTable(G4String TableFile){
   TableMaterial.push_back(matName);
   TableEmin.push_back(*std::min_element(EntryEn.begin(), EntryEn.end()));
   
-  ExternalLossTable.push_back(G4LPhysicsFreeVector(EntryEn.size()+2, 0, 1*TeV));
+  ExternalLossTable.push_back(StopSimFreeVector(EntryEn.size()+2, 0, 1*TeV));
   //an entry at zero energy
   ExternalLossTable.back().PutValues(0,0*eV, 0);
   for(unsigned int i=0; i<EntryEn.size(); i++){
@@ -354,7 +362,7 @@ void StopSimElStopModel::ComputeExternalRangeTables(){
       G4double massRatio = G4GenericIon::Definition()->GetPDGMass() / projMass;
       
       ///energy-range-table (range as funtion of energy)
-      ExternalEnergyRangeTable.push_back(G4LPhysicsFreeVector(ExternalLossTable[c].GetVectorLength(),0,1*TeV));
+      ExternalEnergyRangeTable.push_back(StopSimFreeVector(ExternalLossTable[c].GetVectorLength(),0,1*TeV));
       
       //zero range at zero energy
       ExternalEnergyRangeTable.back().PutValues(0, 0., 0.);
@@ -398,7 +406,7 @@ void StopSimElStopModel::ComputeExternalRangeTables(){
       G4double lowerRangeEdge = ExternalEnergyRangeTable.back().Value(0);
       G4double upperRangeEdge = ExternalEnergyRangeTable.back().Value(1*TeV);
 
-      ExternalRangeEnergyTable.push_back(G4LPhysicsFreeVector(ExternalLossTable[c].GetVectorLength(),
+      ExternalRangeEnergyTable.push_back(StopSimFreeVector(ExternalLossTable[c].GetVectorLength(),
 						    lowerRangeEdge,
 						    upperRangeEdge));
 

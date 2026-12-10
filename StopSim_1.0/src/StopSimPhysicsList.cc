@@ -29,7 +29,8 @@
 #include "StopSimPhysicsListMessenger.hh"
 
 #include "G4EmStandardPhysics.hh"
-#include "G4EmProcessOptions.hh"
+#include "G4EmParameters.hh"
+#include "G4Version.hh"
 #include "G4RegionStore.hh"
 #include "G4Region.hh"
 #include "G4ProductionCuts.hh"
@@ -226,17 +227,21 @@ void StopSimPhysicsList::ConstructProcess()
   }
   
   /// set options
-  G4EmProcessOptions opt;
-    
+  // (10.4's G4EmProcessOptions only forwarded these to G4EmParameters; it is gone in 11)
+  G4EmParameters* opt = G4EmParameters::Instance();
+
   // verbosity
-  opt.SetVerbose(0);
-      
+  opt->SetVerbose(0);
+
   // Physics tables
-  opt.SetMinEnergy(10*eV);
-  opt.SetMaxEnergy(100*GeV);
-  opt.SetDEDXBinning(512);
-  opt.SetLambdaBinning(512);
-  opt.SetLinearLossLimit(0.005);
+  opt->SetMinEnergy(10*eV);
+  opt->SetMaxEnergy(100*GeV);
+#if G4VERSION_NUMBER >= 1100
+  opt->SetNumberOfBinsPerDecade(51);   // = 10.4's 512 bins over 10 eV - 100 GeV
+#else
+  opt->SetNumberOfBins(512);           // was SetDEDXBinning(512) and SetLambdaBinning(512)
+#endif
+  opt->SetLinearLossLimit(0.005);
   
 }
 

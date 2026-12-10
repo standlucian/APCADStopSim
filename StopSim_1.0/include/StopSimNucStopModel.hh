@@ -52,7 +52,7 @@
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
 #include "G4ICRU49NuclearStoppingModel.hh"
-#include "G4LPhysicsFreeVector.hh"
+#include "StopSimG4Compat.hh"
 #include "G4Pow.hh"
 #include "G4SystemOfUnits.hh"
 
@@ -69,7 +69,11 @@ class StopSimNucStopModel : public G4ICRU49NuclearStoppingModel
 
 public:
   // table vs Geant4 built-in dE/dx at each table's lowest energy (the hand-over point)
-  G4String HandOverReport();
+  // Geant4's built-in (ICRU49) nuclear dE/dx without fluctuations (ignores external tables)
+   G4double BuiltinDEDX(const G4Material* m, const G4ParticleDefinition* p, G4double E)
+     { G4ICRU49NuclearStoppingModel::SetFluctuationFlag(false);
+       return G4ICRU49NuclearStoppingModel::ComputeDEDXPerVolume(m, p, E, DBL_MAX); }
+   G4String HandOverReport();
 
   // record one tracking step in the run report (no effect on the result)
   void CountStep(const G4Material* mat, const G4ParticleDefinition* p, G4double kinE);
@@ -131,7 +135,7 @@ private:
   std::vector<G4int> TableA;
   std::vector<G4String> TableMaterial;
   std::vector<G4double> TableEmin;   // lowest table energy; below it Geant4's built-in stopping is used
-//   std::vector<G4LPhysicsFreeVector> ExternalLossTable;
+//   std::vector<StopSimFreeVector> ExternalLossTable;
   std::vector<std::vector<G4double> > TableEn;
   std::vector<std::vector<G4double> > TableLoss;
   

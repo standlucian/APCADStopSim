@@ -46,10 +46,13 @@ def main():
         ref, new = load(os.path.join(ref_dir, name)), load(new_path)
         bad = []
         for k in sorted(set(ref) | set(new)):
-            if k not in ref or k not in new:
+            if (k not in ref or k not in new) and not (k.startswith('frac.') and not exact):
                 bad.append(f'  {k}: only in {"reference" if k in ref else "new"}')
                 continue
-            (rv, re, rs), (nv, ne, ns) = ref[k], new[k]
+            # a fraction that is 0 is not written (e.g. no trace ended outside
+            # the target): compare it as 0 +- 1/N
+            (rv, re, rs) = ref[k] if k in ref else (0.0, 1.0 / max(ref['traces.nonempty'][0], 1), '0')
+            (nv, ne, ns) = new[k] if k in new else (0.0, 1.0 / max(new['traces.nonempty'][0], 1), '0')
             if exact:
                 if rs != ns:
                     bad.append(f'  {k}: {rs} != {ns}')
