@@ -45,8 +45,12 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
          no reactions, or if the cap is hit first); APCAD form: "Stop after N
          recorded reactions". Test case `sorin_reactions`.
    - [x] failed macro command gives exit status 1 (was 0)
-   - [ ] end-of-run summary (recoils, stop layers, escapes, energy coverage,
-         sampled reaction angles) and a diagnostics plot file
+   - [x] end-of-run summary (`StopSimDiagnostics`): stopping time, stopped vs
+         escaped, end and reaction layers, vertex depth, initial beta and angle,
+         beam energy and CM angle of the transfer reactions, chi2 check of the
+         sampled CM angles against the table. In the log, in the StopSimReport,
+         as histograms in `Diagnostics/` and in `<output>_diagnostics.pdf`
+         (`/StopSim/run/diagnosticsPlots false` to skip the PDF).
 3. **Port to Geant4 11.5**: new `CorrectionsAlongStep` signature,
    `G4EmProcessOptions` -> `G4EmParameters`, modern CMake. Validate against
    `tests/reference` statistically; explain every difference.

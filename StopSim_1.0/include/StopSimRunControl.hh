@@ -6,6 +6,8 @@
 //                                      0 (default) = off.
 //  /StopSim/run/progressInterval T     print a progress line every T seconds of
 //                                      wall-clock time (default 10 s, 0 = off).
+//  /StopSim/run/diagnosticsPlots B     write <output>_diagnostics.pdf at the end
+//                                      of the run (default true).
 //
 // A "reaction" is an event in which the Coulex or transfer excitation happened.
 // "Recorded" means its trace was written to the output (passed all selections:
@@ -26,6 +28,7 @@
 class G4UIdirectory;
 class G4UIcmdWithAnInteger;
 class G4UIcmdWithADoubleAndUnit;
+class G4UIcmdWithABool;
 
 class StopSimRunControl
 {
@@ -81,6 +84,7 @@ private:
   G4UIdirectory* fDir;
   G4UIcmdWithAnInteger* fTargetCmd;
   G4UIcmdWithADoubleAndUnit* fIntervalCmd;
+  G4UIcmdWithABool* fPlotsCmd;
 };
 
 #endif

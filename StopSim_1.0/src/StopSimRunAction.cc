@@ -40,6 +40,7 @@
 #include "G4TransferReaction.hh"
 #include "G4IonTable.hh"
 #include "StopSimReport.hh"
+#include "StopSimDiagnostics.hh"
 #include "StopSimRunControl.hh"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -87,6 +88,19 @@ void StopSimRunAction::BeginOfRunAction(const G4Run* aRun)
                               tr->GetBeamA()+tr->GetTargetA()-tr->GetRecoilA(), 0.));
   }
   std::vector<const G4Material*> mats(analysis->GetLayerMaterials().begin(), analysis->GetLayerMaterials().end());
+  {  // end-of-run diagnostics: traced ion, layers, transfer table
+    G4String traced = primary->GetParticleGun()->GetParticleDefinition()->GetParticleName();
+    if(PhysList->IsTransfer() && ions.size() == 3)   // ions: beam, target-like recoil, beam-like ejectile
+      traced = ions[analysis->getTrackBeamlike() ? 2 : 1]->GetParticleName();
+    std::vector<StopSimDiagnostics::Layer> layers;
+    const auto& lm = analysis->GetLayerMaterials();
+    const auto& la = analysis->GetLayerArealDensities();
+    for(size_t i=0; i<lm.size() && i<la.size(); i++)
+      layers.push_back({lm[i]->GetName(), la[i]/lm[i]->GetDensity()/micrometer});
+    StopSimDiagnostics* diag = StopSimDiagnostics::Instance();
+    // the transfer table registers itself when it is read (G4TransferReaction::ReadXSecTable)
+    diag->BeginRun(analysis->GetTimeRes()/picosecond, traced, analysis->getTrackBeamlike(), layers);
+  }
   StopSimReport::Instance()->ResetCounters();
   StopSimRunControl::Instance()->BeginRun(aRun->GetNumberOfEventToBeProcessed());
   if(PhysList->IsTransfer()) PhysList->GetTransferClass()->ResetCounters();
@@ -134,6 +148,11 @@ void StopSimRunAction::EndOfRunAction(const G4Run* )
      G4String rs = PhysList->GetTransferClass()->ReactionSummary();
      StopSimReport::Instance()->SetSection("2 transfer reactions", rs);
      G4cout << rs << G4endl;
+   }
+   {
+     G4String ds = StopSimDiagnostics::Instance()->Summary();
+     StopSimReport::Instance()->SetSection("3 end-of-run summary", ds);
+     G4cout << ds << G4endl;
    }
    G4cout << StopSimReport::Instance()->EndOfRunReport() << G4endl;
 

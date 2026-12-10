@@ -29,6 +29,7 @@
 
 
 #include "G4TransferReaction.hh"
+#include "StopSimDiagnostics.hh"
 #include "StopSimReport.hh"
 
 #include <algorithm>
@@ -122,6 +123,11 @@ G4cout << "     --> resulting Q-Value: " << (NucProp.GetNuclearMass(beamA, beamZ
   
 G4cout << "TRANSFER::ReadXSecTable XSEC from file " << XSecFile << G4endl;
 	ParseXSecFile(XSecFile);
+	{	// angle-sampling check in the end-of-run summary
+		std::vector<G4double> tE, tA;
+		GetTableGrid(tE, tA);
+		StopSimDiagnostics::Instance()->SetTransferTable(tE, tA, fAboveMax);
+	}
 
 	for(unsigned int i=0; i<xsecTable.size(); i++){
 		xsecTable[i].xsec_sum = 0.;
@@ -435,6 +441,11 @@ G4VParticleChange* G4TransferReaction::PostStepDoIt(const G4Track& track, const 
     if(pAngleTheta/degree<0) pAngleTheta=0;
     if(pAngleTheta/degree>180) pAngleTheta=180*degree;
     
+    {
+      std::vector<G4double> xs(xsec_interpol.size());
+      for(size_t i=0; i<xs.size(); i++) xs[i]=xsec_interpol[i].xsec;
+      StopSimDiagnostics::Instance()->TransferSampled(pKinE/MeV, pAngleTheta/degree, xs);
+    }
     if(VerboseLevel>1) G4cout << "	      CM projectile polar scattering angle is "<< std::fixed << std::setprecision(3)<<pAngleTheta/degree<<"° (bin #" << idT <<")"<<G4endl;
 
     pAnglePhi = 360*G4UniformRand()*degree; 	//projectile azimuthal angle phi is arbitary (no polarisation involved)
@@ -724,4 +735,13 @@ G4String G4TransferReaction::ReactionSummary() const
   }
   os << "=====================================================================================\n";
   return os.str();
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+void G4TransferReaction::GetTableGrid(std::vector<G4double>& energies_MeV, std::vector<G4double>& angles_deg) const
+{
+  energies_MeV.clear(); angles_deg.clear();
+  for(const auto& e : xsecTable) energies_MeV.push_back(e.en/MeV);
+  if(!xsecTable.empty()) for(const auto& a : xsecTable[0].xsec) angles_deg.push_back(a.angle/degree);
 }

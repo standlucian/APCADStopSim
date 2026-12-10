@@ -26,6 +26,7 @@
 
 #include "StopSimHisto.hh"
 #include "StopSimReport.hh"
+#include "StopSimDiagnostics.hh"
 #include "StopSimRunControl.hh"
 #include "TObjString.h"
 
@@ -368,6 +369,7 @@ void StopSimHisto::save(G4double BeamE, G4ParticleDefinition* primary, StopSimPh
   // stopping-power provenance, readable with  ((TObjString*)f->Get("StopSimReport"))->GetString()
   hfileROOT->cd();
   TObjString((StopSimRunControl::Instance()->Summary() + StopSimReport::Instance()->FullReport()).c_str()).Write("StopSimReport");
+  StopSimDiagnostics::Instance()->Write(hfileROOT, histName);
   hfileROOT->Write();
   G4cout << "ROOT: files closing..." << G4endl;
   hfileROOT->Close();
@@ -763,7 +765,22 @@ void StopSimHisto::WriteTrack(){
      
   
    InterpolateTrack();
-  
+
+   {  // end-of-run diagnostics (bookkeeping only)
+     StopSimDiagnostics::Trace d;
+     d.nPoints = G4int(velBeta.size());
+     d.stopped = TrackBeamLike ? BeamLikeStopped : TargetLikeStopped;
+     d.escaped = TrackBeamLike ? BeamLikeEscaped : TargetLikeEscaped;
+     d.endLayer = LayerVec.empty() ? 0 : G4int(LayerVec.back());
+     d.reactionLayer = (ExcitedByCoulex || ExcitedByTransfer) ? ExcitationLayer : -1;
+     d.transfer = ExcitedByTransfer;
+     d.vertexZ_um = vertex[2]*millimeter/micrometer;
+     d.beta0 = velBeta.empty() ? 0. : velBeta[0];
+     const G4double v = velBeta.empty() ? 0. : std::sqrt(velX[0]*velX[0] + velY[0]*velY[0] + velZ[0]*velZ[0]);
+     d.angle0_deg = v > 0 ? std::acos(std::max(-1., std::min(1., velZ[0]/v)))/degree : 0.;
+     StopSimDiagnostics::Instance()->TraceWritten(d);
+   }
+
    TraceTree->Fill();
    if(ExcitedByCoulex || ExcitedByTransfer) StopSimRunControl::Instance()->ReactionRecorded();
 }

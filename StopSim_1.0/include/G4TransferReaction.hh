@@ -135,6 +135,8 @@ public:
   void ResetCounters(){ nReactions=nBelow=nAbove=0; reacEmin=DBL_MAX; reacEmax=0; }
   G4String TableSummary() const { return fTableSummary; }
   G4String ReactionSummary() const;
+  // table grid: ascending energies, angle grid
+  void GetTableGrid(std::vector<G4double>& energies_MeV, std::vector<G4double>& angles_deg) const;
   // cross-section above the table's last angle (only matters if it is < 180 deg):
   // 0 = zero (theta_cm sampled only up to the last angle), 1 = last value up to 180 deg
   void SetAboveMaxAngle(G4int mode){ fAboveMax = mode; G4cout << "** Transfer Reaction: cross-section above the table's last angle = " << (mode==0 ? "0" : "last value") << G4endl; }

@@ -4,6 +4,8 @@
 #include "G4SystemOfUnits.hh"
 #include "G4UIcmdWithADoubleAndUnit.hh"
 #include "G4UIcmdWithAnInteger.hh"
+#include "G4UIcmdWithABool.hh"
+#include "StopSimDiagnostics.hh"
 #include "G4UIdirectory.hh"
 #include "G4ios.hh"
 
@@ -178,12 +180,19 @@ StopSimRunControlMessenger::StopSimRunControlMessenger(StopSimRunControl* rc) : 
   fIntervalCmd->SetDefaultUnit("s");
   fIntervalCmd->SetRange("T>=0");
   fIntervalCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+
+  fPlotsCmd = new G4UIcmdWithABool("/StopSim/run/diagnosticsPlots", this);
+  fPlotsCmd->SetGuidance("Write <output>_diagnostics.pdf with the end-of-run plots (default true).");
+  fPlotsCmd->SetParameterName("on", true);
+  fPlotsCmd->SetDefaultValue(true);
+  fPlotsCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
 }
 
 StopSimRunControlMessenger::~StopSimRunControlMessenger()
 {
   delete fTargetCmd;
   delete fIntervalCmd;
+  delete fPlotsCmd;
   delete fDir;
 }
 
@@ -191,4 +200,5 @@ void StopSimRunControlMessenger::SetNewValue(G4UIcommand* cmd, G4String value)
 {
   if (cmd == fTargetCmd) fControl->SetReactionTarget(fTargetCmd->GetNewIntValue(value));
   else if (cmd == fIntervalCmd) fControl->SetProgressInterval(fIntervalCmd->GetNewDoubleValue(value) / s);
+  else if (cmd == fPlotsCmd) StopSimDiagnostics::Instance()->SetPlotFile(fPlotsCmd->GetNewBoolValue(value));
 }
