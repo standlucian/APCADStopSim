@@ -93,7 +93,13 @@ void summarise(const char* fn = "Stopmat.root")
   frac("frac.beam_like_escaped", nBE);
 
   auto h = (TH1*)f.Get("TimeLayerHist");
-  if (h) line("hist.TimeLayer_mean", h->GetMean(), h->GetRMS() / std::sqrt(std::max(1.0, n)));
+  // Note: stopped ions are padded to the longest trace, so the time mean is ~MaxTime/2
+  // by construction -- it checks histogram filling, it is NOT the mean stopping time.
+  if (h) {
+    line("hist.TimeLayer_mean_time", h->GetMean(1), 0);
+    line("hist.TimeLayer_mean_layer", h->GetMean(2), 0);
+    line("hist.TimeLayer_entries", h->GetEntries(), 0);
+  }
 
   line("checksum.beta", ck_beta, 0);
   line("checksum.velocity", ck_v, 0);

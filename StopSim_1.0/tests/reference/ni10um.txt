@@ -14,7 +14,9 @@ frac.target_like_stopped     0.99953980671882192 0.000460193
 frac.target_like_escaped     0.00046019328117809482 0.000460193
 frac.beam_like_stopped       0.85273815002300968 0.00760192
 frac.beam_like_escaped       0.14726184997699032 0.00760192
-hist.TimeLayer_mean          0.74954138753833666 0.00932335
+hist.TimeLayer_mean_time     0.74999998113839728 0
+hist.TimeLayer_mean_layer    0.9995489800068188 0
+hist.TimeLayer_entries       654073 0
 checksum.beta                7986.690033112779 0
 checksum.velocity            3771.693233055671 0
 checksum.vertex              -0.30540389703310211 0

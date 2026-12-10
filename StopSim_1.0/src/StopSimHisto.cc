@@ -313,20 +313,23 @@ void StopSimHisto::WriteHistos(){
 	    BetaTimeLayerHist->Fill(beta, time, (*LayerVecReadPointer)[p]);
 	}
 	if(G4int(velBetaReadPointer->size()) < MaxTrackLength){
+	      // layer the ion ended in (was read one element past the end of the vector:
+	      // undefined behaviour, which put stopped ions in random layers in these histograms)
+	      const Float_t lastLayer = LayerVecReadPointer->empty() ? 0 : LayerVecReadPointer->back();
 	      if((BLikeStopped && TrackBeamLike) || (TLikeStopped && !TrackBeamLike)){
 		for(int p=G4int(velBetaReadPointer->size()); p<MaxTrackLength; p++){
 		    time=p*tRes/picosecond;
 		    betahist->Fill(time, 0.);
-		    BetaLayerHist->Fill(0., (*LayerVecReadPointer)[velBetaReadPointer->size()]);
-		    TimeLayerHist->Fill(time,(*LayerVecReadPointer)[velBetaReadPointer->size()]);
-		    BetaTimeLayerHist->Fill(0., time, (*LayerVecReadPointer)[velBetaReadPointer->size()]);
+		    BetaLayerHist->Fill(0., lastLayer);
+		    TimeLayerHist->Fill(time,lastLayer);
+		    BetaTimeLayerHist->Fill(0., time, lastLayer);
 		}
 	      }else if(BLikeEscape && TrackBeamLike){
 		for(int p=G4int(velBetaReadPointer->size()); p<MaxTrackLength; p++){
 		    time=p*tRes/picosecond;
 		    betahist->Fill(time, ReadExitBbeta);
 		    BetaLayerHist->Fill(ReadExitBbeta, 0);
-		    TimeLayerHist->Fill(ReadExitBbeta,0);
+		    TimeLayerHist->Fill(time,0);   // was Fill(ReadExitBbeta,0): beta on the time axis
 		    BetaTimeLayerHist->Fill(ReadExitBbeta, time, 0);
 		}
 	      }else if(TLikeEscape && !TrackBeamLike){
@@ -334,7 +337,7 @@ void StopSimHisto::WriteHistos(){
 		    time=p*tRes/picosecond;		    
 		    betahist->Fill(time, ReadExitTbeta);
 		    BetaLayerHist->Fill(ReadExitTbeta, 0);
-		    TimeLayerHist->Fill(ReadExitTbeta,0);
+		    TimeLayerHist->Fill(time,0);   // was Fill(ReadExitTbeta,0): beta on the time axis
 		    BetaTimeLayerHist->Fill(ReadExitTbeta, time, 0);
 		}
 	      }

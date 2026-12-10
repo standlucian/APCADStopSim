@@ -32,6 +32,11 @@ quantities with a statistical error (mean stopping time, initial beta and
 angle, vertex depth, stop-layer and escape fractions) plus exact checksums of
 all trace data.
 
+`recoil.stop_time_ps` (mean trace length) is the mean stopping time. The
+`hist.TimeLayer_*` values only check the histograms StopSim writes for APCAD's
+plots: stopped ions are padded to the longest trace there, so the histogram's
+time mean is MaxTime/2 by construction, not a stopping time.
+
 ## Which comparison to use
 
 - `--exact`: refactoring that must not change any number (same seed, same
