@@ -30,9 +30,10 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
    - [x] run-time counters: steps outside table ranges, Geant4 fallbacks;
          stored in the output file (`StopSimReport` TObjString in Stopmat.root)
    - [x] unreadable/empty dE/dx table is a G4Exception, not a segfault
-   - [ ] ions are tracked down to 1 keV, tables start at 10 keV: 11-18% of the
-         recoil flight time (Sorin, Ni) is below the table. Decide: extend
-         tables to 1 keV, or fall back to Geant4 below the table
+   - [x] below a table's lowest energy (tables start at 10 keV, ions are
+         tracked to 1 keV): Geant4 built-in stopping (decided 2026-12-10).
+         Sorin 1.519 -> 1.379 ps, Ni 0.834 -> 0.748 ps; mostly the nuclear
+         part. The report prints table/Geant4 at each hand-over point.
    - [x] progress output (events, reactions, rate, ETA):
          `/StopSim/run/progressInterval` (default 10 s)
    - [x] run length by number of recorded reactions:

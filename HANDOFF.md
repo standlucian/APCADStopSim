@@ -81,6 +81,7 @@ StopSim_1.0/tests/compare.py StopSim_1.0/tests/reference /tmp/somewhere --exact
 
 | Commit | Change |
 |---|---|
+| 87924f1, 25128d5 | **Below a table's lowest energy, Geant4's built-in stopping is used** (electronic: G4IonParametrisedLossModel, also inside the range-table integration; nuclear: ICRU49). Decided by the user. Stopping times: Sorin 1.519 -> 1.379 ps, Ni 0.834 -> 0.748 ps; almost all from the nuclear part. The report prints table/Geant4 at each hand-over point: nuclear 0.62-0.74; electronic 0.13-0.49 (Geant4's low-energy electronic stopping for heavy ions is far above SRIM, but adds only ~1% to the Sorin time). References regenerated. |
 | bacd8f0, 68a6795 | APCAD GUI zoom. `APCAD_1.0/uiscale.h`: `UIS(px)` scales every pixel size, `UIFont()` scales font names, ROOT `Gui.*Font` resources scaled before TApplication. Factor `APCAD_SCALE` env var, **default 1.5** (the user found 2 too big). **All new GUI code must wrap pixel sizes in `UIS()`** and fonts in `UIFont()`. |
 | f82928a | APCAD StopSim form: big **Run StopSim** button + progress bar + status line. Writes `<output>_run.mac` (adds `/StopSim/run/progressInterval 1 s`), forks `bin/stopsim`, logs to `<output>_run.log`, polls the log with a TTimer. Stop button: 1st click SIGINT (graceful), 2nd kills. StopSim: SIGINT/SIGTERM soft-aborts the run and still writes output. |
 | 09454e6 | APCAD: fixed the crash when changing the number of target layers (rows deleted parent-first inside their own signal; now deep cleanup + deferred `DeleteWindow()`). |
@@ -105,11 +106,10 @@ StopSim_1.0/tests/compare.py StopSim_1.0/tests/reference /tmp/somewhere --exact
 
 ## Known physics issues / open decisions (ask the user, don't decide alone)
 
-1. **Below-table energies**: Geant4 tracks ions down to 1 keV, but the dE/dx
-   tables start at 10 keV. Below that, both tables fall linearly to 0. This
-   affects 11-18% of recoil flight time (Gd152 in Sorin, Ni63). Options:
-   regenerate the tables down to 1 keV (recommended, data-only), or fall back
-   to Geant4 below the table. Not decided.
+1. **Below-table energies**: DONE (see 25128d5). Geant4 built-in below each
+   table's lowest energy. Regenerating the SRIM tables down to 1 keV would
+   still make the electronic part more accurate (the tables would then cover
+   it), with no code change needed.
 2. **Geant4 11**: electronic tables are silently ignored there.
    `G4VEmModel::CorrectionsAlongStep` changed signature from
    `(couple, dp, eloss&, niel&, length)` to `(couple, dp, const length&, eloss&)`.
