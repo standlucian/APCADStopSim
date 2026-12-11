@@ -57,6 +57,7 @@
 #include "G4IonTable.hh"
 #include "G4String.hh"
 
+#include <mutex>
 #include <vector>
 #include <iostream>
 #include <fstream>
@@ -132,7 +133,8 @@ public:
 
   // reactions sampled outside the table's energy range (cross-section clamped
   // to the edge value) and the energy range of the sampled reactions
-  void ResetCounters(){ nReactions=nBelow=nAbove=0; reacEmin=DBL_MAX; reacEmax=0; }
+  // (summed over all threads' instances)
+  void ResetCounters();
   G4String TableSummary() const { return fTableSummary; }
   G4String ReactionSummary() const;
   // table grid: ascending energies, angle grid
@@ -144,6 +146,10 @@ public:
   // 1 = recoil (target-like residual); theta_ejectile = 180 deg - theta_recoil
   void SetTableAngle(G4int mode){ fTableAngleRecoil = (mode==1); G4cout << "** Transfer Reaction: table angle is the " << (fTableAngleRecoil ? "recoil (target-like)" : "ejectile (beam-like)") << " CM angle" << G4endl; }
   G4bool TableAngleIsRecoil() const { return fTableAngleRecoil; }
+  // read the cross-section table now if it has not been read yet (otherwise it
+  // is read at the first step); the master thread, which tracks nothing in
+  // multithreaded mode, calls it at the start of the run
+  void EnsureTableRead(){ if(xsecTable.empty()) ReadXSecTable(); }
   void SetBeamA(G4int a){beamA=a; G4cout << "** Transfer Reaction: Beam ion A=" << beamA << G4endl;};
   G4int GetTargetZ() const {return targetZ;}
   G4int GetTargetA() const {return targetA;}
@@ -176,10 +182,9 @@ private:
   G4LorentzVector EnMomConservation;                  // Residual of Energy/Momentum Cons.
   G4int nOfNeutrons;                                  // #of neutrons in the target nucleus
   
-  // Variables for the reaction
-  static std::vector<std::vector<isotope> > Isotopes;        // Vector with registered Isotopes
-  static std::vector<G4Material*> KnownMaterials;  // Vector with registered Materials
-  static std::vector<G4double> TargetIsoDens;  // Vector with density of reaction partner isotopes in the different materials
+  // Variables for the reaction (per instance: every thread has its own process)
+  std::vector<G4Material*> KnownMaterials;  // Vector with registered Materials
+  std::vector<G4double> TargetIsoDens;  // Vector with density of reaction partner isotopes in the different materials
   
   G4Material* prevMat;
   G4int id;   //id of the Material we're in
@@ -206,8 +211,10 @@ private:
   G4int fAboveMax = -1;      // -1 = not set by the user
   G4bool fTableAngleRecoil = false;
   G4double fMaxAngle = 180;  // last angle of the table [deg]
-  long nReactions = 0, nBelow = 0, nAbove = 0;
-  G4double reacEmin = DBL_MAX, reacEmax = 0;
+  // sampled reactions, shared by all threads' instances
+  struct Counters { long n = 0, below = 0, above = 0; G4double eMin = DBL_MAX, eMax = 0; };
+  static Counters sCounters;
+  static std::mutex sCountersMutex;
   G4ParticleDefinition* theEjectileDefinition;
   G4ParticleDefinition* theRecoilDefinition;
 

@@ -4,6 +4,7 @@
 #include "G4ParticleDefinition.hh"
 #include "G4SystemOfUnits.hh"
 #include "G4PhysicalConstants.hh"
+#include "G4Threading.hh"
 
 #include <cmath>
 
@@ -37,6 +38,7 @@ void StopSimReport::RegisterTable(Kind kind, G4int Z, G4int A, const G4String& m
                                   const G4String& file, G4double eMin, G4double eMax,
                                   std::size_t nPoints)
 {
+  if (!G4Threading::IsMasterThread()) return;   // workers read the same files again
   fTables.push_back({kind, Z, A, material, file, eMin, eMax, nPoints});
 }
 
@@ -50,23 +52,70 @@ G4int StopSimReport::FindTable(Kind kind, G4int Z, G4int A, const G4String& mate
   return -1;
 }
 
+void StopSimReport::AppendStartup(const G4String& s)
+{
+  if (G4Threading::IsMasterThread()) fLastStartup += s;
+}
+
+void StopSimReport::SetSection(const G4String& name, const G4String& text)
+{
+  if (G4Threading::IsMasterThread()) fSections[name] = text;
+}
+
+StopSimReport::ThreadCounts& StopSimReport::Local()
+{
+  static G4ThreadLocal ThreadCounts* local = nullptr;
+  if (!local) {
+    std::lock_guard<std::mutex> lock(fThreadsMutex);
+    fThreads.emplace_back(new ThreadCounts);
+    local = fThreads.back().get();
+  }
+  return *local;
+}
+
+void StopSimReport::ResetCounters()
+{
+  std::lock_guard<std::mutex> lock(fThreadsMutex);
+  for (auto& t : fThreads) { t->usage.clear(); t->lastKey = Key(); t->lastUsage = nullptr; }
+  fUsage.clear();
+}
+
+void StopSimReport::MergeThreads()
+{
+  std::lock_guard<std::mutex> lock(fThreadsMutex);
+  fUsage.clear();
+  for (const auto& t : fThreads) {
+    for (const auto& kv : t->usage) {
+      auto ins = fUsage.emplace(kv.first, kv.second);
+      if (ins.second) continue;
+      Usage& a = ins.first->second;
+      const Usage& b = kv.second;
+      a.steps += b.steps; a.below += b.below; a.above += b.above;
+      a.time += b.time; a.timeBelow += b.timeBelow; a.timeAbove += b.timeAbove;
+      a.eMin = std::min(a.eMin, b.eMin);
+      a.eMax = std::max(a.eMax, b.eMax);
+    }
+  }
+}
+
 void StopSimReport::CountStep(Kind kind, const G4ParticleDefinition* ion, const G4Material* mat,
                               G4int tableIndex, G4double kinE, G4double stepLength)
 {
+  ThreadCounts& tc = Local();
   Key key{int(kind), ion, mat};
-  Usage* u = fLastUsage;
-  if (!u || key != fLastKey) {
-    auto it = fUsage.find(key);
-    if (it == fUsage.end()) {
-      it = fUsage.emplace(key, Usage()).first;
+  Usage* u = tc.lastUsage;
+  if (!u || key != tc.lastKey) {
+    auto it = tc.usage.find(key);
+    if (it == tc.usage.end()) {
+      it = tc.usage.emplace(key, Usage()).first;
       it->second.eMin = it->second.eMax = kinE;
       // tableIndex is the model's own index; map it to ours by (Z, A, material)
       it->second.table = tableIndex < 0 ? -1
                          : FindTable(kind, IonZ(ion), ion->GetBaryonNumber(), mat->GetName());
     }
     u = &it->second;
-    fLastKey = key;
-    fLastUsage = u;
+    tc.lastKey = key;
+    tc.lastUsage = u;
   }
   u->steps++;
   u->eMin = std::min(u->eMin, kinE);

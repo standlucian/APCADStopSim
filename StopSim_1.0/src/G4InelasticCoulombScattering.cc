@@ -56,10 +56,6 @@ struct xsecentry{
     G4double partial_inv_mfp;
 };
 
-// Initialization of static vectors
-std::vector<std::vector<isotope> > G4InelasticCoulombScattering::Isotopes;     //Vector containing Z,A,density, cross section tables and summed cross section for every isotope in the known materials
-std::vector<G4Material*> G4InelasticCoulombScattering::Materials;  // vector of all known materials
-
 // Constructor
 G4InelasticCoulombScattering::G4InelasticCoulombScattering(const G4String& processName):
   G4VDiscreteProcess(processName, fHadronic)

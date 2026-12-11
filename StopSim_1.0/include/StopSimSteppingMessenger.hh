@@ -33,7 +33,7 @@
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
 class G4UIdirectory;
-class StopSimSteppingAction;
+class StopSimHisto;
 class G4UIcmdWithAnInteger;
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
@@ -42,14 +42,16 @@ class StopSimSteppingMessenger: public G4UImessenger
 {
   public:
 
-   StopSimSteppingMessenger(StopSimSteppingAction* );
+   // the setting is kept with the other data-acquisition settings (StopSimHisto),
+   // shared by every thread's stepping action
+   StopSimSteppingMessenger(StopSimHisto* );
   ~StopSimSteppingMessenger();
 
    void SetNewValue(G4UIcommand* ,G4String ) override;
 
   private:
 
-   StopSimSteppingAction*                  stepper;
+   StopSimHisto*                  histo;
    
    G4UIdirectory*          stepperDir;
    G4UIcmdWithAnInteger* VerboseCmd;

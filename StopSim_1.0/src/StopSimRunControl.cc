@@ -1,6 +1,10 @@
 #include "StopSimRunControl.hh"
 
 #include "G4RunManager.hh"
+#ifdef G4MULTITHREADED
+#include "G4MTRunManager.hh"
+#endif
+#include "G4Threading.hh"
 #include "G4SystemOfUnits.hh"
 #include "G4UIcmdWithADoubleAndUnit.hh"
 #include "G4UIcmdWithAnInteger.hh"
@@ -24,10 +28,11 @@ G4String Duration(double s)
   else std::snprintf(buf, sizeof buf, "%ld:%02ld", t / 60, t % 60);
   return buf;
 }
-volatile std::sig_atomic_t gStopRequested = 0;
+// lock-free, so safe in a signal handler; read by the worker threads
+std::atomic<bool> gStopRequested{false};
 extern "C" void StopSimSignalHandler(int sig)
 {
-  gStopRequested = 1;
+  gStopRequested = true;
   std::signal(sig, SIG_DFL);   // a second signal terminates
 }
 // warn if no reaction was seen after this many events
@@ -51,6 +56,14 @@ void StopSimRunControl::InstallSignalHandlers()
   std::signal(SIGTERM, StopSimSignalHandler);
 }
 
+G4RunManager* StopSimRunControl::MasterRunManager()
+{
+#ifdef G4MULTITHREADED
+  if (G4Threading::IsMultithreadedApplication()) return G4MTRunManager::GetMasterRunManager();
+#endif
+  return G4RunManager::GetRunManager();
+}
+
 G4double StopSimRunControl::Elapsed() const
 {
   return std::chrono::duration<double>(std::chrono::steady_clock::now() - fStart).count();
@@ -60,6 +73,7 @@ void StopSimRunControl::BeginRun(long eventsRequested)
 {
   fRequested = eventsRequested;
   fEvents = fReactions = fRecorded = 0;
+  { std::lock_guard<std::mutex> lock(fReactionMutex); fReactionEvents.clear(); }
   fStoppedOnTarget = fWarnedNoReactions = fStoppedByUser = false;
   fStart = fLastPrint = std::chrono::steady_clock::now();
   G4cout << "\n[StopSim] Run started: up to " << fRequested << " beam ions";
@@ -67,33 +81,49 @@ void StopSimRunControl::BeginRun(long eventsRequested)
   G4cout << G4endl;
 }
 
+void StopSimRunControl::ReactionHappened(long eventID)
+{
+  ++fReactions;
+  std::lock_guard<std::mutex> lock(fReactionMutex);
+  fReactionEvents.push_back(eventID);
+}
+
+void StopSimRunControl::TrimToEvent(long lastEvent, long recorded)
+{
+  std::lock_guard<std::mutex> lock(fReactionMutex);
+  fEvents = lastEvent + 1;
+  fReactions = std::count_if(fReactionEvents.begin(), fReactionEvents.end(),
+                             [lastEvent](long id) { return id <= lastEvent; });
+  fRecorded = recorded;
+}
+
 void StopSimRunControl::ReactionRecorded()
 {
-  fRecorded++;
-  if (fTarget > 0 && fRecorded >= fTarget && !fStoppedOnTarget) {
-    fStoppedOnTarget = true;
-    // soft abort: the current event is completed, then the run ends normally
-    G4RunManager::GetRunManager()->AbortRun(true);
+  const long n = ++fRecorded;
+  if (fTarget > 0 && n >= fTarget && !fStoppedOnTarget.exchange(true)) {
+    // soft abort: the current event(s) are completed, then the run ends normally
+    MasterRunManager()->AbortRun(true);
   }
 }
 
 void StopSimRunControl::EndEvent()
 {
-  fEvents++;
-  if (gStopRequested && !fStoppedByUser) {
-    fStoppedByUser = true;
-    G4cout << "[StopSim] Stop requested: ending the run after " << fEvents
+  const long nEvents = ++fEvents;
+  if (gStopRequested && !fStoppedByUser.exchange(true)) {
+    G4cout << "[StopSim] Stop requested: ending the run after " << nEvents
            << " beam ions; the output is written as usual. (Signal again to kill.)" << G4endl;
-    G4RunManager::GetRunManager()->AbortRun(true);
+    MasterRunManager()->AbortRun(true);
   }
-  if (fTarget > 0 && fReactions == 0 && !fWarnedNoReactions && fEvents >= kNoReactionWarnEvents) {
-    fWarnedNoReactions = true;
-    G4cout << "[StopSim] WARNING: no reaction in the first " << fEvents
+  if (fTarget > 0 && fReactions == 0 && nEvents >= kNoReactionWarnEvents && !fWarnedNoReactions.exchange(true)) {
+    G4cout << "[StopSim] WARNING: no reaction in the first " << nEvents
            << " beam ions. Check the cross-section table (energy range), the reaction"
               " settings and the enhancement factor. The run continues up to "
            << fRequested << " beam ions." << G4endl;
   }
   if (fInterval <= 0) return;
+  // never wait: if another thread is printing, it covers this interval
+  std::unique_lock<std::mutex> lock(fPrintMutex, std::try_to_lock);
+  if (!lock.owns_lock()) return;
   auto now = std::chrono::steady_clock::now();
   if (std::chrono::duration<double>(now - fLastPrint).count() >= fInterval) {
     fLastPrint = now;
@@ -104,17 +134,18 @@ void StopSimRunControl::EndEvent()
 void StopSimRunControl::PrintProgress(G4bool final)
 {
   const double t = Elapsed();
-  const double evRate = t > 0 ? fEvents / t : 0;
+  const long events = fEvents, reactions = fReactions, recorded = fRecorded;   // snapshot
+  const double evRate = t > 0 ? events / t : 0;
   // remaining time: whichever limit is reached first
-  double eta = evRate > 0 ? (fRequested - fEvents) / evRate : NAN;
-  if (fTarget > 0 && fRecorded > 0 && t > 0) eta = std::min(eta, (fTarget - fRecorded) / (fRecorded / t));
+  double eta = evRate > 0 ? (fRequested - events) / evRate : NAN;
+  if (fTarget > 0 && recorded > 0 && t > 0) eta = std::min(eta, (fTarget - recorded) / (recorded / t));
 
   char buf[400];
   std::snprintf(buf, sizeof buf,
                 "[StopSim] %s  beam ions %ld/%ld (%.1f%%)  reactions %ld (%.3g%%)  recorded %ld",
-                Duration(t).c_str(), fEvents, fRequested,
-                fRequested > 0 ? 100. * fEvents / fRequested : 0., fReactions,
-                fEvents > 0 ? 100. * fReactions / fEvents : 0., fRecorded);
+                Duration(t).c_str(), events, fRequested,
+                fRequested > 0 ? 100. * events / fRequested : 0., reactions,
+                events > 0 ? 100. * reactions / events : 0., recorded);
   G4cout << buf;
   if (fTarget > 0) G4cout << "/" << fTarget;
   std::snprintf(buf, sizeof buf, "  %.0f ions/s", evRate);
@@ -140,6 +171,7 @@ void StopSimRunControl::EndRun()
 G4String StopSimRunControl::Summary() const
 {
   char buf[400];
+  const long events = fEvents, reactions = fReactions, recorded = fRecorded;   // snapshot
   std::snprintf(buf, sizeof buf,
                 "\n================ StopSim: run summary ================\n"
                 "  beam ions simulated   %ld (requested up to %ld)\n"
@@ -147,7 +179,7 @@ G4String StopSimRunControl::Summary() const
                 "  recorded reactions    %ld%s\n"
                 "  wall-clock time       %s\n"
                 "======================================================\n",
-                fEvents, fRequested, fReactions, fRecorded,
+                events, fRequested, reactions, recorded,
                 fStoppedByUser ? "  (STOPPED EARLY BY USER)"
                 : fTarget > 0 ? (fStoppedOnTarget ? "  (target reached)" : "  (TARGET NOT REACHED)") : "",
                 Duration(Elapsed()).c_str());

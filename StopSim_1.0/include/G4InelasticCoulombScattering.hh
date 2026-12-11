@@ -215,9 +215,9 @@ private:
   G4LorentzVector EnMomConservation;                  // Residual of Energy/Momentum Cons.
   G4int nOfNeutrons;                                  // #of neutrons in the target nucleus
 
-  // Variables for the reaction
-  static std::vector<std::vector<isotope> > Isotopes;        // Vector with registered Isotopes
-  static std::vector<G4Material*> Materials;  // Vector with registered Materials
+  // Variables for the reaction (per instance: every thread has its own process)
+  std::vector<std::vector<isotope> > Isotopes;        // Vector with registered Isotopes
+  std::vector<G4Material*> Materials;  // Vector with registered Materials
   
   G4int VerboseLevel;
   G4bool WriteOutKinematics;

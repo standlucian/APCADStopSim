@@ -5,12 +5,19 @@
 // and stored in the output file (TObjString "StopSimReport").
 //
 // Counting never draws random numbers, so it does not change any result.
+//
+// Multithreading: tables, startup text and sections are kept by the master
+// thread only (calls from worker threads are ignored: every worker repeats the
+// master's setup). Step counts are kept per thread, without locking, and
+// summed by MergeThreads() at the end of the run.
 
 #ifndef StopSimReport_h
 #define StopSimReport_h 1
 
 #include "globals.hh"
 #include <map>
+#include <memory>
+#include <mutex>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -43,14 +50,18 @@ public:
   G4String StartupReport(const std::vector<const G4ParticleDefinition*>& ions,
                          const std::vector<const G4Material*>& materials) const;
 
-  // what was actually used during the run
+  // sum the step counts of all threads; call at the end of the run, before
+  // EndOfRunReport (once all worker threads have finished their events)
+  void MergeThreads();
+
+  // what was actually used during the run (as of the last MergeThreads)
   G4String EndOfRunReport() const;
 
   // extra startup text (e.g. the models' hand-over table), printed and stored
-  void AppendStartup(const G4String& s) { fLastStartup += s; }
+  void AppendStartup(const G4String& s);
 
   // further named sections (e.g. the cross-section table); stored in name order
-  void SetSection(const G4String& name, const G4String& text) { fSections[name] = text; }
+  void SetSection(const G4String& name, const G4String& text);
 
   // startup + end-of-run text, as stored in the output file
   G4String FullReport() const
@@ -60,7 +71,8 @@ public:
     return s + EndOfRunReport();
   }
 
-  void ResetCounters() { fUsage.clear(); fLastKey = Key(); fLastUsage = nullptr; }
+  // clears the counts of all threads (call when no worker is tracking)
+  void ResetCounters();
 
 private:
   StopSimReport() = default;
@@ -80,9 +92,17 @@ private:
   G4String SourceText(Kind kind, G4int table) const;
 
   std::vector<Table> fTables;
-  std::map<Key, Usage> fUsage;
-  Key fLastKey{};
-  Usage* fLastUsage = nullptr;
+  // one per thread that counted steps; owned here so that they outlive the
+  // worker threads and can be merged by the master
+  struct ThreadCounts {
+    std::map<Key, Usage> usage;
+    Key lastKey{};
+    Usage* lastUsage = nullptr;
+  };
+  ThreadCounts& Local();
+  std::mutex fThreadsMutex;
+  std::vector<std::unique_ptr<ThreadCounts>> fThreads;
+  std::map<Key, Usage> fUsage;   // merged
   mutable G4String fLastStartup;
   std::map<std::string, G4String> fSections;
 };

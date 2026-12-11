@@ -31,29 +31,15 @@
 #include "globals.hh"
 #include "G4SteppingManager.hh"
 #include "G4ThreeVector.hh"
-#include "StopSimSteppingMessenger.hh"
-#include "TH2F.h"
+#include "StopSimTraceRecorder.hh"
 
 #include "StopSimHisto.hh"
 
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
-StopSimSteppingAction* StopSimSteppingAction::fStepper = 0;
-
-//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
-
-StopSimSteppingAction* StopSimSteppingAction::getInstance()
-{
-  if(!fStepper) {
-    fStepper = new StopSimSteppingAction();
-  }
-  return fStepper;
-}
 
 StopSimSteppingAction::StopSimSteppingAction()
 { 
-	messenger = new StopSimSteppingMessenger(this);
-	
 	for(int i = 0; i<16; i++) HitCount[i]=0;
 	
 	//Hit Counter:
@@ -75,15 +61,14 @@ StopSimSteppingAction::StopSimSteppingAction()
 	//15-> # Counted ions (written to file)
 	
 	
-	histo = StopSimHisto::getInstance();	//copy of the 'StopSimhisto' singleton object for data writeout
-	histo->SetStepper(this);
+	recorder = new StopSimTraceRecorder(this);
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
 StopSimSteppingAction::~StopSimSteppingAction()
 {
- delete messenger;
+ delete recorder;
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -94,7 +79,7 @@ void StopSimSteppingAction::UserSteppingAction(const G4Step* fStep)
   if(fTrack->GetParentID()==0. && fTrack->GetDefinition()->GetParticleType()=="nucleus"){	//it's a primary
 	if(fStep->GetPreStepPoint()->GetLocalTime()==0.){	//new primary
 		SecondaryNumber=0.;
-		if(Verbose>0 && ((HitCount[0]+1)%500==0)){
+		if(StopSimHisto::getInstance()->GetSettings().steppingVerbose>0 && ((HitCount[0]+1)%500==0)){
 		  G4cout << "Written: "<<HitCount[15]<<"/"<<HitCount[0]+1<<" ("<< std::fixed << std::setprecision(4)<<double(HitCount[15])/std::max(HitCount[0],1)*100<<"%)   ";
 		  G4cout << "Exc: "<<HitCount[1]+HitCount[2]+HitCount[3]<<"/"<<HitCount[0]+1<<" ("<< std::fixed << std::setprecision(4)<<double(HitCount[1]+HitCount[2]+HitCount[3])/std::max(HitCount[0],1)*100<<"%) ["<<HitCount[1]<<"|"<<HitCount[2]<<"|"<<HitCount[3]<<"]   ";
 		  G4cout << "mult. Exc: "<<HitCount[4]+HitCount[5]+HitCount[6]<<" ("<< std::fixed << std::setprecision(3)<<double(HitCount[4]+HitCount[5]+HitCount[6])/std::max(1,HitCount[15]+HitCount[4]+HitCount[5]+HitCount[6])*100<<"%) ["<<HitCount[4]<<"|"<<HitCount[5]<<"|"<<HitCount[6]<<"]   ";
@@ -104,32 +89,32 @@ void StopSimSteppingAction::UserSteppingAction(const G4Step* fStep)
 		  G4cout << "stopped "<< HitCount[12]+HitCount[13]+HitCount[14]<<" ("<< std::fixed << std::setprecision(3)<<double(HitCount[12]+HitCount[13]+HitCount[14])/(HitCount[11]+HitCount[12]+HitCount[13]+HitCount[14])*100<<"%) ["<<HitCount[12]<<"|"<<HitCount[13]<<"|"<<HitCount[14]<<"]"<<G4endl;
 		}
 		HitCount[0]++;
-		histo->NewBeamLike(fStep);
+		recorder->NewBeamLike(fStep);
 	}
-	histo->BeamLikeInteraction(fStep);
+	recorder->BeamLikeInteraction(fStep);
 
   }else if(fStep->GetTrack()->GetDynamicParticle()->GetDefinition()->GetBaryonNumber()>=1){  //it's a massive secondary
 	
-    	if(histo->WasExcitedByCoulex()){	//secondary stems from coulex reaction
+    	if(recorder->WasExcitedByCoulex()){	//secondary stems from coulex reaction
 		if(fStep->GetPreStepPoint()->GetLocalTime()==0.){	//initial step
-		  histo->NewTargetLike(fStep);
+		  recorder->NewTargetLike(fStep);
 		}
-		histo->TargetLikeInteraction(fStep);
+		recorder->TargetLikeInteraction(fStep);
 	}
 	
-	if(histo->WasExcitedByTransfer()){ 	//secondary stems from transfer reaction
+	if(recorder->WasExcitedByTransfer()){ 	//secondary stems from transfer reaction
  		if(fStep->GetPreStepPoint()->GetLocalTime()==0.){
  		      SecondaryNumber++;
 		      if(SecondaryNumber==1){ //it's the target-like nucleus
-			histo->NewTargetLike(fStep);
+			recorder->NewTargetLike(fStep);
 		      }else{	//it's the beam-like nucleus
-			histo->NewBeamLikeFromTransfer(fStep);
+			recorder->NewBeamLikeFromTransfer(fStep);
 		      }
  		}
 		if(SecondaryNumber==2){	//it's the beam-like nucleus
-		    histo->BeamLikeInteraction(fStep);
+		    recorder->BeamLikeInteraction(fStep);
 		}else if(SecondaryNumber==1){	//it's the target-like nucleus
-		    histo->TargetLikeInteraction(fStep);
+		    recorder->TargetLikeInteraction(fStep);
 		}
 	  
 	}
@@ -138,6 +123,3 @@ void StopSimSteppingAction::UserSteppingAction(const G4Step* fStep)
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
-void StopSimSteppingAction::setVerbose(G4int v){
-  Verbose = v;
-}

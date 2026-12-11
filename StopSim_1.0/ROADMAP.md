@@ -86,6 +86,30 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
        time +0.7% (+1.1% without msc). Tabulated dE/dx identical.
 4. **Functionality**
    - [ ] multithreading (per-thread histogramming with merge at end of run)
+     - [x] counters thread-safe: StopSimReport step counts per thread, merged
+           at end of run; Diagnostics hooks locked; RunControl atomic, aborts
+           through the master run manager; transfer reaction counters shared
+     - [x] physics list process/model pointers thread-local; reaction
+           processes' material tables per instance (were static); table
+           reporting, RegisterTable and XSec histograms master-only; master
+           reads the transfer table at the start of the run
+     - [x] split StopSimHisto: per-thread StopSimTraceRecorder (event logic,
+           selections) hands finished traces to StopSimHisto (settings,
+           layers, ROOT file), which sorts them by event ID at the end of the
+           run (FinishTraces), so the output does not depend on the thread
+           count; traces are held in memory until then (~6 kB each).
+           Reaction target: traces/counts after the event of the target-th
+           recorded reaction are dropped (needs event modulo 1, step below).
+           Stepping action per thread; /StopSim/stepping/verbose is a shared
+           setting. Exit angle/beta/energy are now reset at each beam ion
+           (were the previous event's values when that ion did not exit or
+           stop; no reference changed)
+     - [ ] main: G4VUserActionInitialization, G4RunManagerFactory, thread
+           count, SetEventModulo(1); master-only messengers not broadcast;
+           run action: master-only parts (book, reports, save); coulex: master
+           precomputes cross-sections for the target materials (histograms)
+     - [ ] tests: 1 thread vs N threads --exact; regenerate references
+     - [ ] APCAD form: thread count
    - [x] APCAD StopSim form: **Run** button (writes `<out>_run.mac`, launches
          `bin/stopsim` in the background, progress bar, Stop = graceful SIGINT)
    - [ ] APCAD StopSim form: **2D drawing of the target layers**

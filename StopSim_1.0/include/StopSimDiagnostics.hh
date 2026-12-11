@@ -17,6 +17,7 @@
 #define StopSimDiagnostics_h 1
 
 #include "globals.hh"
+#include <mutex>
 #include <vector>
 
 class TFile;
@@ -50,8 +51,12 @@ public:
     G4double vertexZ_um;    // reaction (or entry) point, target centre frame
     G4double beta0;         // first trace point
     G4double angle0_deg;    // first trace point, angle to the beam axis
+    G4double reacE_MeV = 0.;      // transfer: the reaction (LastReaction() of the
+    G4double reacTheta_deg = 0.;  //   thread that simulated the event)
   };
   void TraceWritten(const Trace& t);
+  // last transfer reaction sampled by the calling thread
+  static void LastReaction(G4double& beamE_MeV, G4double& thetaCM_deg);
 
   // end of run
   G4String Summary() const;
@@ -79,7 +84,8 @@ private:
   std::vector<float> fReacE, fReacTheta;   // all sampled reactions
   std::vector<G4double> fExpected;          // per angle interval, summed probabilities
   std::vector<long> fObserved;              // per angle interval
-  G4double fLastE = 0., fLastTheta = 0.;
+  // (the last sampled reaction of each thread is kept thread-locally in the .cc)
+  std::mutex fMutex;   // hooks
 
   // traces
   std::vector<Trace> fTraces;

@@ -60,6 +60,11 @@
 #include "StopSimNucStopModel.hh"
 
 
+G4ThreadLocal G4TransferReaction* StopSimPhysicsList::trans = nullptr;
+G4ThreadLocal G4InelasticCoulombScattering* StopSimPhysicsList::CoulIn = nullptr;
+G4ThreadLocal StopSimElStopModel* StopSimPhysicsList::ionElStopModel = nullptr;
+G4ThreadLocal StopSimNucStopModel* StopSimPhysicsList::ionNucStopModel = nullptr;
+
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
 StopSimPhysicsList::StopSimPhysicsList() : G4VModularPhysicsList()
@@ -81,7 +86,6 @@ StopSimPhysicsList::StopSimPhysicsList() : G4VModularPhysicsList()
 StopSimPhysicsList::~StopSimPhysicsList()
 {
   delete pMessenger;
-  delete emPhysicsList;
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

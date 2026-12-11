@@ -10,11 +10,19 @@
 #include "TROOT.h"
 #include "TStyle.h"
 
+#include "G4Threading.hh"
+
 #include <algorithm>
 #include <cstdarg>
 #include <cmath>
 #include <cstdio>
 #include <sstream>
+
+namespace {
+// last transfer reaction sampled by this thread: belongs to the trace this
+// thread finishes next
+G4ThreadLocal G4double gLastE = 0., gLastTheta = 0.;
+}
 
 StopSimDiagnostics* StopSimDiagnostics::Instance()
 {
@@ -39,6 +47,7 @@ void StopSimDiagnostics::SetTransferTable(const std::vector<G4double>& energies_
                                           const std::vector<G4double>& angles_deg, G4int aboveMax,
                                           G4bool angleIsRecoil)
 {
+  if (!G4Threading::IsMasterThread()) return;   // every worker reads the same table
   fAngleRecoil = angleIsRecoil;
   fTableE = energies_MeV;
   fTableAng = angles_deg;
@@ -62,8 +71,9 @@ G4int StopSimDiagnostics::AngleInterval(G4double theta) const
 
 void StopSimDiagnostics::TransferSampled(G4double beamE_MeV, G4double thetaCM_deg, const std::vector<G4double>& xsec)
 {
-  fLastE = beamE_MeV;
-  fLastTheta = thetaCM_deg;
+  gLastE = beamE_MeV;
+  gLastTheta = thetaCM_deg;
+  std::lock_guard<std::mutex> lock(fMutex);
   fReacE.push_back(beamE_MeV);
   fReacTheta.push_back(thetaCM_deg);
   if (fTableAng.empty() || xsec.size() != fTableAng.size()) return;
@@ -83,10 +93,17 @@ void StopSimDiagnostics::TransferSampled(G4double beamE_MeV, G4double thetaCM_de
   fObserved[AngleInterval(thetaCM_deg)]++;
 }
 
+void StopSimDiagnostics::LastReaction(G4double& beamE_MeV, G4double& thetaCM_deg)
+{
+  beamE_MeV = gLastE;
+  thetaCM_deg = gLastTheta;
+}
+
 void StopSimDiagnostics::TraceWritten(const Trace& t)
 {
+  std::lock_guard<std::mutex> lock(fMutex);
   fTraces.push_back(t);
-  if (t.transfer) { fTraceE.push_back(fLastE); fTraceTheta.push_back(fLastTheta); }
+  if (t.transfer) { fTraceE.push_back(t.reacE_MeV); fTraceTheta.push_back(t.reacTheta_deg); }
 }
 
 void StopSimDiagnostics::AngleChi2(G4double& chi2, G4int& ndf) const

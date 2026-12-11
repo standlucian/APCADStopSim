@@ -35,24 +35,17 @@
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
-class StopSimSteppingMessenger;
-class StopSimStepMax;
-
-class TH2F;
-class StopSimHisto;
+class StopSimTraceRecorder;
 
 class StopSimSteppingAction : public G4UserSteppingAction
 {
   public:
+    // one per thread
     StopSimSteppingAction();
-    static StopSimSteppingAction* getInstance();
-    
-    void setVerbose(G4int v);
-
     virtual ~StopSimSteppingAction();
 
     virtual void UserSteppingAction(const G4Step*) override;
-    G4int Verbose, HitCount[16];
+    G4int HitCount[16];   // this thread's counts
         
     G4int SecondaryNumber;
     
@@ -69,9 +62,7 @@ class StopSimSteppingAction : public G4UserSteppingAction
     
     
 private:
-  StopSimSteppingMessenger* messenger;
-  StopSimHisto*  histo;
-  static StopSimSteppingAction* fStepper;
+  StopSimTraceRecorder* recorder;
 
     
 };

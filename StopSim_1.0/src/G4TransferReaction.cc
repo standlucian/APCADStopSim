@@ -53,9 +53,14 @@ struct xsecentryTransfer{
     G4double inv_mfp;
 };
 
-// Initialization of static vectors
-std::vector<G4Material*> G4TransferReaction::KnownMaterials;  // vector of all known materials
-std::vector<G4double> G4TransferReaction::TargetIsoDens;  // Vector with density of reaction partner isotopes in the different materials
+G4TransferReaction::Counters G4TransferReaction::sCounters;
+std::mutex G4TransferReaction::sCountersMutex;
+
+void G4TransferReaction::ResetCounters()
+{
+  std::lock_guard<std::mutex> lock(sCountersMutex);
+  sCounters = Counters();
+}
 
 
 // Constructor
@@ -384,11 +389,14 @@ G4VParticleChange* G4TransferReaction::PostStepDoIt(const G4Track& track, const 
 
 	G4int iE0, iE1;
 	EnergyBracket(pKinE, iE0, iE1);	//outside the table: clamped to the edge value
-    nReactions++;
-    if(pKinE < xsecTable.front().en) nBelow++;
-    else if(pKinE > xsecTable.back().en) nAbove++;
-    reacEmin = std::min(reacEmin, pKinE);
-    reacEmax = std::max(reacEmax, pKinE);
+    {
+      std::lock_guard<std::mutex> lock(sCountersMutex);
+      sCounters.n++;
+      if(pKinE < xsecTable.front().en) sCounters.below++;
+      else if(pKinE > xsecTable.back().en) sCounters.above++;
+      sCounters.eMin = std::min(sCounters.eMin, pKinE);
+      sCounters.eMax = std::max(sCounters.eMax, pKinE);
+    }
 
     //linear interpolation of inverse mean free path for each isotope in this material
     //with f(E)->inverse MFP at Energy E, E0 energy of the sample with first energy smaller than pKinE (index idE-1), E1 energy of the sample with first energy bigger than pKinE (index idE):
@@ -720,6 +728,10 @@ void G4TransferReaction::EnergyBracket(G4double E, G4int& i0, G4int& i1) const
 
 G4String G4TransferReaction::ReactionSummary() const
 {
+  Counters c;
+  { std::lock_guard<std::mutex> lock(sCountersMutex); c = sCounters; }
+  const long nReactions = c.n, nBelow = c.below, nAbove = c.above;
+  const G4double reacEmin = c.eMin, reacEmax = c.eMax;
   std::ostringstream os;
   os << "\n================ StopSim: transfer reactions vs. cross-section table ================\n";
   if(nReactions == 0 || xsecTable.empty()){

@@ -80,6 +80,9 @@ void StopSimRunAction::BeginOfRunAction(const G4Run* aRun)
    if(RunN==0){
     analysis->book();    
   }
+  // read the cross-section table now (after book(): it is also histogrammed);
+  // in multithreaded mode the master tracks nothing and would never read it
+  if(PhysList->IsTransfer()) PhysList->GetTransferClass()->EnsureTableRead();
 
   // which stopping powers will be used: external tables or Geant4 built-in
   std::vector<const G4ParticleDefinition*> ions;
@@ -172,6 +175,8 @@ void StopSimRunAction::EndOfRunAction(const G4Run* )
    }
    else BeamIon = primary->GetParticleGun()->GetParticleDefinition();
    
+   // traces of all threads, in event order (trims the run to the reaction target)
+   analysis->FinishTraces();
    StopSimRunControl::Instance()->EndRun();
    if(PhysList->IsTransfer()){
      G4String rs = PhysList->GetTransferClass()->ReactionSummary();
@@ -183,6 +188,7 @@ void StopSimRunAction::EndOfRunAction(const G4Run* )
      StopSimReport::Instance()->SetSection("3 end-of-run summary", ds);
      G4cout << ds << G4endl;
    }
+   StopSimReport::Instance()->MergeThreads();
    G4cout << StopSimReport::Instance()->EndOfRunReport() << G4endl;
 
    // Save the histrogramms and trees

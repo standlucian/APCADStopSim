@@ -27,7 +27,7 @@
 
 #include "StopSimSteppingMessenger.hh"
 
-#include "StopSimSteppingAction.hh"
+#include "StopSimHisto.hh"
 
 #include <sstream>
 
@@ -38,8 +38,8 @@
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
-StopSimSteppingMessenger::StopSimSteppingMessenger(StopSimSteppingAction* stepAction)
-:stepper (stepAction)
+StopSimSteppingMessenger::StopSimSteppingMessenger(StopSimHisto* h)
+:histo (h)
 {
   stepperDir = new G4UIdirectory("/StopSim/stepping/");
   stepperDir->SetGuidance("SteppingAction control");
@@ -67,7 +67,7 @@ void StopSimSteppingMessenger::SetNewValue(G4UIcommand* command,G4String newValu
 {
   if (command == VerboseCmd)
     {
-    stepper->setVerbose(VerboseCmd->GetNewIntValue(newValues));
+    histo->setSteppingVerbose(VerboseCmd->GetNewIntValue(newValues));
   }  
   
 }

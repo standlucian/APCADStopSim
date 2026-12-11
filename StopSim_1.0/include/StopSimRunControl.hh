@@ -19,6 +19,11 @@
 //
 // Bookkeeping draws no random numbers; it never changes a result. Stopping
 // on a count (not on what the events looked like) does not bias the traces.
+//
+// Multithreading: the hooks are called by the worker threads (counters are
+// atomic); BeginRun/EndRun/Summary by the master. Stopping (target reached,
+// signal) aborts the run through the master run manager, so that every worker
+// stops after its current event.
 
 #ifndef StopSimRunControl_h
 #define StopSimRunControl_h 1
@@ -26,7 +31,10 @@
 #include "G4UImessenger.hh"
 #include "globals.hh"
 
+#include <atomic>
 #include <chrono>
+#include <mutex>
+#include <vector>
 
 class G4UIdirectory;
 class G4UIcmdWithAnInteger;
@@ -45,9 +53,13 @@ public:
   // hooks
   void BeginRun(long eventsRequested);
   void EndEvent();
-  void ReactionHappened() { fReactions++; }
+  void ReactionHappened(long eventID);
   void ReactionRecorded();
   void EndRun();
+  // reaction target reached: the output keeps only events 0..lastEvent (all of
+  // them were simulated: see StopSimHisto::FinishTraces), so the counts must
+  // match. Call before EndRun.
+  void TrimToEvent(long lastEvent, long recorded);
 
   long GetEvents() const { return fEvents; }
   long GetReactions() const { return fReactions; }
@@ -59,6 +71,9 @@ public:
   // the output as usual. A second signal terminates immediately.
   static void InstallSignalHandlers();
   G4bool StoppedByUser() const { return fStoppedByUser; }
+
+  // the run manager that controls the run: the master's in multithreaded mode
+  static class G4RunManager* MasterRunManager();
 
   // short text for the end-of-run report / output file
   G4String Summary() const;
@@ -73,9 +88,13 @@ private:
   long fTarget = 0;
   G4bool fPrintBuiltin = false;
   G4double fInterval = 10.;   // s
-  long fRequested = 0, fEvents = 0, fReactions = 0, fRecorded = 0;
-  G4bool fStoppedOnTarget = false, fWarnedNoReactions = false, fStoppedByUser = false;
+  long fRequested = 0;
+  std::atomic<long> fEvents{0}, fReactions{0}, fRecorded{0};
+  std::atomic<bool> fStoppedOnTarget{false}, fWarnedNoReactions{false}, fStoppedByUser{false};
   std::chrono::steady_clock::time_point fStart, fLastPrint;
+  std::mutex fPrintMutex;   // fLastPrint, progress line
+  std::mutex fReactionMutex;
+  std::vector<long> fReactionEvents;   // event ID of every reaction (for TrimToEvent)
 };
 
 class StopSimRunControlMessenger : public G4UImessenger

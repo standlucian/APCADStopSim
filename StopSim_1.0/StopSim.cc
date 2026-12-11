@@ -80,7 +80,7 @@ int main(int argc,char** argv)
   StopSimPrimaryGeneratorAction *pga;
   runManager->SetUserAction(pga = new StopSimPrimaryGeneratorAction);
   runManager->SetUserAction(new StopSimRunAction(PhysList, pga, Detector));
-  runManager->SetUserAction(StopSimSteppingAction::getInstance()); 
+  runManager->SetUserAction(new StopSimSteppingAction);
   runManager->SetUserAction(new StopSimEventAction);
   StopSimRunControl::Instance();   // registers /StopSim/run/ commands
   StopSimRunControl::InstallSignalHandlers();

@@ -38,7 +38,6 @@ class StopSimPhysicsListMessenger;
 class G4ProductionCuts;
 class StopSimElStopModel;
 class StopSimNucStopModel;
-class StopSimPhysListEm;
 class G4TransferReaction;
 class G4InelasticCoulombScattering;
 
@@ -70,20 +69,19 @@ private:
   StopSimPhysicsList & operator=(const StopSimPhysicsList &right);
   StopSimPhysicsList(const StopSimPhysicsList&);
 
-  G4VPhysicsConstructor*  emPhysicsList;
-  StopSimPhysListEm* myPhysClass;
-
   StopSimPhysicsListMessenger* pMessenger;
   
-  G4int SelectedList;
+  G4int SelectedList = 0;   // set by /StopSim/phys/SelectPhysics
   
-  G4bool use_coulex, use_transfer;
+  G4bool use_coulex = false, use_transfer = false;
   
-  G4TransferReaction* trans;
-  G4InelasticCoulombScattering* CoulIn;
+  // created by ConstructProcess, which every thread runs for its own
+  // processes: the getters return the calling thread's instances
+  static G4ThreadLocal G4TransferReaction* trans;
+  static G4ThreadLocal G4InelasticCoulombScattering* CoulIn;
   
-  StopSimElStopModel* ionElStopModel;
-  StopSimNucStopModel* ionNucStopModel;
+  static G4ThreadLocal StopSimElStopModel* ionElStopModel;
+  static G4ThreadLocal StopSimNucStopModel* ionNucStopModel;
 
 };
 
