@@ -191,6 +191,7 @@ private:
   void SetRunButtonIdle(bool idle);
   TGCheckButton *BreacCheck;
   TGNumberEntry *BreacNumber;
+  TGNumberEntry *RunThreadsNumber;   // CPU threads (/run/numberOfThreads, 0 = all)
   TGNumberEntry *Bprimnumber, *betaNucNumber, *dDEDXNucnumber, *betaElNumber, *dDEDXElnumber, *uStatNumber;
   TGNumberEntry *pTransferTrecoil_A_number, *pTransferTrecoil_Z_number, *pTransferT_A_number, *pTransferT_Z_number;
   TGLabel **TthickUnitLabel, **TmatLabel, *DefMatPresLabel, *DefMatPresUnitLabel, *DefMatTempLabel, *pCLXLabel, *pTransferLabel;

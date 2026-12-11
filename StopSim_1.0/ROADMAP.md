@@ -85,7 +85,7 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
        high-order corrections along each step; 11.5 dropped them. Stopping
        time +0.7% (+1.1% without msc). Tabulated dE/dx identical.
 4. **Functionality**
-   - [ ] multithreading (per-thread histogramming with merge at end of run)
+   - [x] multithreading (Geant4 11.5 build; output independent of the thread count)
      - [x] counters thread-safe: StopSimReport step counts per thread, merged
            at end of run; Diagnostics hooks locked; RunControl atomic, aborts
            through the master run manager; transfer reaction counters shared
@@ -104,12 +104,46 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
            setting. Exit angle/beta/energy are now reset at each beam ion
            (were the previous event's values when that ion did not exit or
            stop; no reference changed)
-     - [ ] main: G4VUserActionInitialization, G4RunManagerFactory, thread
-           count, SetEventModulo(1); master-only messengers not broadcast;
-           run action: master-only parts (book, reports, save); coulex: master
-           precomputes cross-sections for the target materials (histograms)
-     - [ ] tests: 1 thread vs N threads --exact; regenerate references
-     - [ ] APCAD form: thread count
+     - [x] main (Geant4 11.5 build): G4MTRunManager (not the task-based
+           default: its workers report the master's commands as unknown),
+           all hardware threads by default, `/run/numberOfThreads N` in the
+           macro (bin/stopsim unsets G4FORCENUMBEROFTHREADS from ~/.bashrc,
+           which would override it), event modulo 1. The 10.4 build stays
+           sequential. StopSimActionInitialization: generator, stepping and
+           event action per worker; run action (book, reports, save) on the
+           master, with its own particle source (/gps/ settings are shared).
+           Master-only messengers are left broadcast: workers ignore unknown
+           commands. Coulex: one table cache for all threads (CLX/DWEIKO use
+           fixed file names, so one thread at a time), filled by the master at
+           the start of the run (histograms); untested, CLX/DWEIKO are not
+           installed here. Worker threads print no table/settings echoes.
+           Wall-clock run time (clock() added up all threads). Thread count in
+           the "Run started" line.
+     - [x] Geant4 11.5 bug, found by 1 vs N threads: G4IonParametrisedLossModel
+           ::CorrectionsAlongStep scales the loss by q2/chargeSquareRatio, a
+           member that its cache rebuilds overwrite (dE/dx cache for a new
+           ion/material, range vectors built at first use), so the first step
+           of a track without external table depended on the ion the thread had
+           tracked before (e.g. 0.240 vs 0.205 MeV for 13C entering Ni).
+           StopSimElStopModel fills the caches and sets the start-of-step value
+           first. 10.4 path unchanged. Also FindIon -> GetIon (FindIon sees only
+           the calling thread's ions).
+     - [x] reaction target on N threads: the transfer summary and the CM-angle
+           check keep only the written events, in event order (samples carry
+           the event ID); the stopping-power step counts include the extra
+           events and the report says how many
+     - [x] tests: `STOPSIM_THREADS=N run_tests.sh ...`; 1, 7 and 20 threads
+           give identical summaries and end-of-run reports (except the step
+           counts above); 10.4 bit-identical to its references; 20 threads:
+           2-5 s per case instead of 16-69 s
+     - [x] 11.5 references regenerated (random streams now come per event
+           from the master, plus the charge fix above). All within 3 sigma of
+           the old ones; stopping time e.g. ni10um_10k 1.37683 -> 1.37636 ps
+           (1.5 sigma), sorin_10k 1.3885 -> 1.3976 ps (1.2 sigma). Long cases
+           checked 20 vs 7 threads exact, short ones 1 vs 20.
+     - [x] APCAD form: "CPU threads" next to the Run button (0 = all, the
+           default; N writes `/run/numberOfThreads N` before /run/initialize;
+           imported from macros)
    - [x] APCAD StopSim form: **Run** button (writes `<out>_run.mac`, launches
          `bin/stopsim` in the background, progress bar, Stop = graceful SIGINT)
    - [ ] APCAD StopSim form: **2D drawing of the target layers**

@@ -8,6 +8,7 @@
 /// *****************************************************************
 
 #include "stopsim.h"
+#include <thread>
 #include "uiscale.h"
 #include "TColor.h"
 #include "TGFont.h"
@@ -1297,6 +1298,26 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 	ActionHFrame->AddFrame(SaveButton, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,UIS(3),UIS(3),UIS(5),0));
 	SaveButton->Connect("Clicked()","StopSim",this,"SaveMacro()");
 	
+	// CPU threads (/run/numberOfThreads); the results do not depend on it
+	TGHorizontalFrame *ThreadsHFrame = new TGHorizontalFrame(MainVFrame, UIS(300), UIS(26), kHorizontalFrame);
+	MainVFrame->AddFrame(ThreadsHFrame, new TGLayoutHints(kLHintsCenterX|kLHintsTop,UIS(2),UIS(2),0,UIS(4)));
+	{
+	  const char *tip = "Number of threads StopSim simulates on (/run/numberOfThreads).\n"
+	                    "0 = all hardware threads of this computer. The results do not depend on it;\n"
+	                    "fewer threads leave the computer free for other work.\n"
+	                    "Ignored by a single-threaded StopSim build (Geant4 10.4).";
+	  TGLabel *ThreadsLabel = new TGLabel(ThreadsHFrame, "CPU threads:");
+	  ThreadsHFrame->AddFrame(ThreadsLabel, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+	  RunThreadsNumber = new TGNumberEntry(ThreadsHFrame, (Double_t) 0, 4, -1, TGNumberFormat::kNESInteger,
+	                                       TGNumberFormat::kNEANonNegative, TGNumberFormat::kNELLimitMinMax, 0, 1024);
+	  RunThreadsNumber->GetNumberEntry()->SetToolTipText(tip);
+	  ThreadsHFrame->AddFrame(RunThreadsNumber, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+	  char hint[64];
+	  snprintf(hint, sizeof hint, "(0 = all %u)", std::thread::hardware_concurrency());
+	  TGLabel *ThreadsHint = new TGLabel(ThreadsHFrame, hint);
+	  ThreadsHFrame->AddFrame(ThreadsHint, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+	}
+	
 	// big Run button + progress
 	RunButton = new TGTextButton(MainVFrame, "Run StopSim");
 	{
@@ -2274,6 +2295,10 @@ bool StopSim::SetupMacro(){
   
   sprintf(tmp, "\n\n");
   
+  if(int(RunThreadsNumber->GetNumber()) > 0){	// before /run/initialize; 0 = all threads (StopSim's default)
+    sprintf(tmp, "/run/numberOfThreads %i\n", int(RunThreadsNumber->GetNumber()));
+    macro.append(tmp);
+  }
   macro.append("/run/initialize\n");
   
   
@@ -2676,6 +2701,7 @@ void StopSim::LoadMacro(){
       ToggleBSize();
       BreacCheck->SetState(kButtonUp);
       ToggleReactionTarget();
+      RunThreadsNumber->SetNumber(0);   // all threads unless the macro sets /run/numberOfThreads
       pTransferAboveMaxCombo->Select(0);
       pTransferTableAngleCombo->Select(0);
       
@@ -2985,6 +3011,8 @@ void StopSim::ProcessCommand(string cmd, char* arg1, char* arg2, char* arg3, cha
    BinitChargeNumber->SetNumber(atoi(arg3));
  }else if(cmd == "/run/beamOn"){
    Bprimnumber->SetNumber(atoi(arg1));
+ }else if(cmd == "/run/numberOfThreads"){
+   RunThreadsNumber->SetNumber(std::max(0, atoi(arg1)));
  }else if(cmd == "/StopSim/run/stopAfterReactions"){
    BreacNumber->SetNumber(atoi(arg1));
    BreacCheck->SetState(atoi(arg1)>0 ? kButtonDown : kButtonUp);
