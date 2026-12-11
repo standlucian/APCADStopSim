@@ -62,6 +62,7 @@ public:
   void TrimToEvent(long lastEvent, long recorded);
 
   long GetEvents() const { return fEvents; }
+  long GetTrimmedEvents() const { return fTrimmed; }   // events simulated after the reaction target
   long GetReactions() const { return fReactions; }
   long GetRecorded() const { return fRecorded; }
   long GetEventsRequested() const { return fRequested; }
@@ -95,6 +96,7 @@ private:
   std::mutex fPrintMutex;   // fLastPrint, progress line
   std::mutex fReactionMutex;
   std::vector<long> fReactionEvents;   // event ID of every reaction (for TrimToEvent)
+  long fTrimmed = 0;                   // events dropped by TrimToEvent
 };
 
 class StopSimRunControlMessenger : public G4UImessenger

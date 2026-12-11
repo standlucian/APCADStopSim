@@ -31,7 +31,6 @@
 
 #include "G4UserRunAction.hh"
 #include "globals.hh"
-#include "StopSimPrimaryGeneratorAction.hh"
 #include "StopSimDetectorConstruction.hh"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -40,12 +39,16 @@ class G4Run;
 class StopSimPhysicsList;
 class StopSimElStopModel;
 class StopSimNucStopModel;
-class StopSimPrimaryGeneratorAction;
 class StopSimDetectorConstruction;
+class G4GeneralParticleSource;
+
+// Run bookkeeping: booking, start-up and end-of-run reports, output file.
+// Exists once, on the master thread (or the only thread, sequential).
 class StopSimRunAction : public G4UserRunAction
 {
   public:
-    StopSimRunAction(StopSimPhysicsList* pList, StopSimPrimaryGeneratorAction* pga, StopSimDetectorConstruction* det);
+    // gun: the beam's particle source (ion, energy); deleted here if ownsGun
+    StopSimRunAction(StopSimPhysicsList* pList, G4GeneralParticleSource* gun, StopSimDetectorConstruction* det, G4bool ownsGun);
    ~StopSimRunAction();
 
   public:
@@ -53,7 +56,8 @@ class StopSimRunAction : public G4UserRunAction
     void EndOfRunAction(const G4Run*) override;
   private:
     StopSimPhysicsList *PhysList;
-    StopSimPrimaryGeneratorAction *primary;
+    G4GeneralParticleSource* gun;
+    G4bool ownsGun;
     StopSimDetectorConstruction* detector;
     StopSimElStopModel* ElStopModel;
     StopSimNucStopModel* NucStopModel;

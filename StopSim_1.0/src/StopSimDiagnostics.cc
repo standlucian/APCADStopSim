@@ -1,5 +1,8 @@
 #include "StopSimDiagnostics.hh"
 
+#include "G4Event.hh"
+#include "G4EventManager.hh"
+
 #include "TCanvas.h"
 #include "TDirectory.h"
 #include "TFile.h"
@@ -37,7 +40,7 @@ void StopSimDiagnostics::BeginRun(G4double timeStep_ps, const G4String& tracedIo
   fIon = tracedIon;
   fBeamLike = tracedIsBeamLike;
   fLayers = layers;
-  fReacE.clear(); fReacTheta.clear();
+  fSamples.clear(); fReacE.clear(); fReacTheta.clear();
   fTraces.clear(); fTraceE.clear(); fTraceTheta.clear();
   std::fill(fExpected.begin(), fExpected.end(), 0.);
   std::fill(fObserved.begin(), fObserved.end(), 0);
@@ -73,24 +76,45 @@ void StopSimDiagnostics::TransferSampled(G4double beamE_MeV, G4double thetaCM_de
 {
   gLastE = beamE_MeV;
   gLastTheta = thetaCM_deg;
-  std::lock_guard<std::mutex> lock(fMutex);
-  fReacE.push_back(beamE_MeV);
-  fReacTheta.push_back(thetaCM_deg);
-  if (fTableAng.empty() || xsec.size() != fTableAng.size()) return;
-
-  // probability of each interval for this reaction
-  const size_t n = fTableAng.size();
-  std::vector<G4double> w(fExpected.size(), 0.);
-  G4double sum = 0., lo = 0.;
-  for (size_t j = 0; j < n; j++) {
-    w[j] = xsec[j] * std::max(0., fTableAng[j] - lo);
-    lo = fTableAng[j];
-    sum += w[j];
+  const G4Event* ev = G4EventManager::GetEventManager()->GetConstCurrentEvent();
+  Sample smp{ev ? long(ev->GetEventID()) : 0L, beamE_MeV, thetaCM_deg, {}};
+  if (!fTableAng.empty() && xsec.size() == fTableAng.size()) {
+    // probability of each interval for this reaction
+    const size_t n = fTableAng.size();
+    std::vector<G4double> w(fExpected.size(), 0.);
+    G4double sum = 0., lo = 0.;
+    for (size_t j = 0; j < n; j++) {
+      w[j] = xsec[j] * std::max(0., fTableAng[j] - lo);
+      lo = fTableAng[j];
+      sum += w[j];
+    }
+    if (fAboveMax == 1) { w[n] = xsec[n - 1] * (180. - fTableAng[n - 1]); sum += w[n]; }
+    if (sum > 0.) {
+      for (G4double& x : w) x /= sum;
+      smp.p = std::move(w);
+    }
   }
-  if (fAboveMax == 1) { w[n] = xsec[n - 1] * (180. - fTableAng[n - 1]); sum += w[n]; }
-  if (sum <= 0.) return;
-  for (size_t j = 0; j < w.size(); j++) fExpected[j] += w[j] / sum;
-  fObserved[AngleInterval(thetaCM_deg)]++;
+  std::lock_guard<std::mutex> lock(fMutex);
+  fSamples.push_back(std::move(smp));
+}
+
+void StopSimDiagnostics::FinishRun(long nEvents)
+{
+  // event order (stable: reactions of one event keep their order), then the
+  // same sums whatever the number of threads
+  std::stable_sort(fSamples.begin(), fSamples.end(),
+                   [](const Sample& a, const Sample& b) { return a.event < b.event; });
+  fReacE.clear(); fReacTheta.clear();
+  std::fill(fExpected.begin(), fExpected.end(), 0.);
+  std::fill(fObserved.begin(), fObserved.end(), 0);
+  for (const Sample& smp : fSamples) {
+    if (smp.event >= nEvents) break;
+    fReacE.push_back(smp.E);
+    fReacTheta.push_back(smp.theta);
+    if (smp.p.size() != fExpected.size()) continue;
+    for (size_t j = 0; j < smp.p.size(); j++) fExpected[j] += smp.p[j];
+    fObserved[AngleInterval(smp.theta)]++;
+  }
 }
 
 void StopSimDiagnostics::LastReaction(G4double& beamE_MeV, G4double& thetaCM_deg)

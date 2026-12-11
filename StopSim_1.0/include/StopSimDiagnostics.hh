@@ -58,7 +58,10 @@ public:
   // last transfer reaction sampled by the calling thread
   static void LastReaction(G4double& beamE_MeV, G4double& thetaCM_deg);
 
-  // end of run
+  // end of run: keep the reactions of events 0..nEvents-1 (a run stopped at
+  // the reaction target drops the later events, simulated by other threads
+  // meanwhile), in event order, so the result does not depend on the threads
+  void FinishRun(long nEvents);
   G4String Summary() const;
   void Write(TFile* file, const G4String& rootFileName) const;
 
@@ -81,7 +84,14 @@ private:
   std::vector<G4double> fTableE, fTableAng;
   G4int fAboveMax = -1;
   G4bool fAngleRecoil = false;   // table (and theta below) = recoil CM angle
-  std::vector<float> fReacE, fReacTheta;   // all sampled reactions
+  struct Sample {
+    long event;
+    G4double E, theta;
+    std::vector<G4double> p;   // probability of each angle interval (empty: no check)
+  };
+  std::vector<Sample> fSamples;            // every sampled reaction, as the threads add them
+  // from fSamples by FinishRun:
+  std::vector<float> fReacE, fReacTheta;   // sampled reactions, event order
   std::vector<G4double> fExpected;          // per angle interval, summed probabilities
   std::vector<long> fObserved;              // per angle interval
   // (the last sampled reaction of each thread is kept thread-locally in the .cc)

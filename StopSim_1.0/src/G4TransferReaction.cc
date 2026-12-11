@@ -29,6 +29,9 @@
 
 
 #include "G4TransferReaction.hh"
+#include "G4Threading.hh"
+#include "G4Event.hh"
+#include "G4EventManager.hh"
 #include "StopSimDiagnostics.hh"
 #include "StopSimReport.hh"
 
@@ -53,13 +56,13 @@ struct xsecentryTransfer{
     G4double inv_mfp;
 };
 
-G4TransferReaction::Counters G4TransferReaction::sCounters;
+std::vector<G4TransferReaction::Sampled> G4TransferReaction::sSampled;
 std::mutex G4TransferReaction::sCountersMutex;
 
 void G4TransferReaction::ResetCounters()
 {
   std::lock_guard<std::mutex> lock(sCountersMutex);
-  sCounters = Counters();
+  sSampled.clear();
 }
 
 
@@ -112,21 +115,22 @@ G4int Z=static_cast<G4int>(particle.GetPDGCharge());
 }
 	
 void G4TransferReaction::ReadXSecTable(){
+  const G4bool talk = G4Threading::IsMasterThread();   // every thread reads the table: print once
   
-G4cout << "TRANSFER will use the following masses:"<<G4endl;
-G4cout << "     projectile/beam (Z="<< std::fixed << std::setprecision(3)<<beamZ<<", A=" << beamA << "):\t"<<NucProp.GetNuclearMass(beamA, beamZ)/MeV << " MeV/c²"<<G4endl;
-G4cout << "     beam-like recoil (Z="<<beamZ + (targetZ-recoilZ)<<", A=" << beamA + (targetA-recoilA)<< "):\t"<<NucProp.GetNuclearMass(beamA + (targetA-recoilA), beamZ + (targetZ-recoilZ))/MeV <<" MeV/c²"<<G4endl;
-G4cout << "     target ion (Z="<<targetZ<<", A=" << targetA << "):\t\t"<<NucProp.GetNuclearMass(targetA, targetZ)/MeV <<" MeV/c²"<< G4endl;
-G4cout << "     target-like recoil (Z="<<recoilZ<<", A=" << recoilA << "):\t"<<NucProp.GetNuclearMass(recoilA, recoilZ)/MeV <<" MeV/c²"<< G4endl;
-G4cout << "     _______________________________________" << G4endl;
-G4cout << "     --> resulting Q-Value: " << (NucProp.GetNuclearMass(beamA, beamZ)+NucProp.GetNuclearMass(targetA, targetZ)-NucProp.GetNuclearMass(beamA + (targetA-recoilA), beamZ + (targetZ-recoilZ))-NucProp.GetNuclearMass(recoilA, recoilZ))/keV << "keV" << G4endl << G4endl;
+if(talk) G4cout << "TRANSFER will use the following masses:"<<G4endl;
+if(talk) G4cout << "     projectile/beam (Z="<< std::fixed << std::setprecision(3)<<beamZ<<", A=" << beamA << "):\t"<<NucProp.GetNuclearMass(beamA, beamZ)/MeV << " MeV/c²"<<G4endl;
+if(talk) G4cout << "     beam-like recoil (Z="<<beamZ + (targetZ-recoilZ)<<", A=" << beamA + (targetA-recoilA)<< "):\t"<<NucProp.GetNuclearMass(beamA + (targetA-recoilA), beamZ + (targetZ-recoilZ))/MeV <<" MeV/c²"<<G4endl;
+if(talk) G4cout << "     target ion (Z="<<targetZ<<", A=" << targetA << "):\t\t"<<NucProp.GetNuclearMass(targetA, targetZ)/MeV <<" MeV/c²"<< G4endl;
+if(talk) G4cout << "     target-like recoil (Z="<<recoilZ<<", A=" << recoilA << "):\t"<<NucProp.GetNuclearMass(recoilA, recoilZ)/MeV <<" MeV/c²"<< G4endl;
+if(talk) G4cout << "     _______________________________________" << G4endl;
+if(talk) G4cout << "     --> resulting Q-Value: " << (NucProp.GetNuclearMass(beamA, beamZ)+NucProp.GetNuclearMass(targetA, targetZ)-NucProp.GetNuclearMass(beamA + (targetA-recoilA), beamZ + (targetZ-recoilZ))-NucProp.GetNuclearMass(recoilA, recoilZ))/keV << "keV" << G4endl << G4endl;
 
 //define ejectile and recoil
     theEjectileDefinition = G4ParticleTable::GetParticleTable()->GetIonTable()->GetIon(beamZ + (targetZ-recoilZ), beamA + (targetA-recoilA),0);
     theRecoilDefinition = G4ParticleTable::GetParticleTable()->GetIonTable()->GetIon(recoilZ,recoilA,0);
   
   
-G4cout << "TRANSFER::ReadXSecTable XSEC from file " << XSecFile << G4endl;
+if(talk) G4cout << "TRANSFER::ReadXSecTable XSEC from file " << XSecFile << G4endl;
 	ParseXSecFile(XSecFile);
 	{	// angle-sampling check in the end-of-run summary
 		std::vector<G4double> tE, tA;
@@ -154,7 +158,7 @@ G4cout << "TRANSFER::ReadXSecTable XSEC from file " << XSecFile << G4endl;
 	}
 
 if(xsecTable.size()>0){
-  G4cout << "TRANSFER::ReadXSecTable finsihed. Read XSecs for " << xsecTable.size() << " energies and " <<xsecTable[0].xsec.size() << " angles"<<G4endl;
+  if(talk) G4cout << "TRANSFER::ReadXSecTable finsihed. Read XSecs for " << xsecTable.size() << " energies and " <<xsecTable[0].xsec.size() << " angles"<<G4endl;
  
   G4int nEbins=G4int(xsecTable.size());
   G4double* E_vals = new G4double[nEbins];
@@ -184,8 +188,8 @@ if(xsecTable.size()>0){
 //   create histogramm with cross sections
   StopSimHisto::getInstance()->XSecHistoTransfer(nEbins, E_vals, nTbins, T_vals, beamZ, beamA, targetZ, targetA, diffXsec);
   
-  delete E_vals;
-  delete T_vals;
+  delete[] E_vals;
+  delete[] T_vals;
   
 }else G4cout << "TRANSFER::ReadXSecTable NOT READ!" << G4endl;
 
@@ -293,7 +297,7 @@ G4double G4TransferReaction::GetMeanFreePath(const G4Track& aTrack, G4double,
     }
     if(id==-1){  //current Material not yet in the list
       
-        G4cout << "COULEX::GMFP: Calculating cross sections for projectile " << projectileDefinition->GetParticleName()<<" in material "<<  prevMat->GetName() << G4endl;
+        if(G4Threading::IsMasterThread()) G4cout << "TRANSFER::GMFP: Calculating cross sections for projectile " << projectileDefinition->GetParticleName()<<" in material "<<  prevMat->GetName() << G4endl;
 	if(VerboseLevel>1) G4cout<<"COULEX::GMFP: Material " << prevMat->GetName() <<" is unknown and consists of " <<prevMat->GetNumberOfElements()<<" Element(s)"<<G4endl;
 	AddMaterial(prevMat);
     }
@@ -390,12 +394,9 @@ G4VParticleChange* G4TransferReaction::PostStepDoIt(const G4Track& track, const 
 	G4int iE0, iE1;
 	EnergyBracket(pKinE, iE0, iE1);	//outside the table: clamped to the edge value
     {
+      const G4Event* ev = G4EventManager::GetEventManager()->GetConstCurrentEvent();
       std::lock_guard<std::mutex> lock(sCountersMutex);
-      sCounters.n++;
-      if(pKinE < xsecTable.front().en) sCounters.below++;
-      else if(pKinE > xsecTable.back().en) sCounters.above++;
-      sCounters.eMin = std::min(sCounters.eMin, pKinE);
-      sCounters.eMax = std::max(sCounters.eMax, pKinE);
+      sSampled.push_back({ev ? long(ev->GetEventID()) : 0L, pKinE});
     }
 
     //linear interpolation of inverse mean free path for each isotope in this material
@@ -703,7 +704,7 @@ void G4TransferReaction::ParseXSecFile(const G4String& file)
        << " (/StopSim/Transfer/aboveMaxAngle).\n";
   os << "=======================================================================\n";
   fTableSummary = os.str();
-  G4cout << fTableSummary << G4endl;
+  if(G4Threading::IsMasterThread()) G4cout << fTableSummary << G4endl;   // once, not per thread
   StopSimReport::Instance()->SetSection("1 transfer cross-section table", fTableSummary);
 }
 
@@ -726,12 +727,21 @@ void G4TransferReaction::EnergyBracket(G4double E, G4int& i0, G4int& i1) const
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
-G4String G4TransferReaction::ReactionSummary() const
+G4String G4TransferReaction::ReactionSummary(long nEvents) const
 {
-  Counters c;
-  { std::lock_guard<std::mutex> lock(sCountersMutex); c = sCounters; }
-  const long nReactions = c.n, nBelow = c.below, nAbove = c.above;
-  const G4double reacEmin = c.eMin, reacEmax = c.eMax;
+  long nReactions = 0, nBelow = 0, nAbove = 0;
+  G4double reacEmin = DBL_MAX, reacEmax = 0;
+  {
+    std::lock_guard<std::mutex> lock(sCountersMutex);
+    for(const Sampled& r : sSampled){
+      if(r.event >= nEvents) continue;
+      nReactions++;
+      if(!xsecTable.empty() && r.E < xsecTable.front().en) nBelow++;
+      else if(!xsecTable.empty() && r.E > xsecTable.back().en) nAbove++;
+      reacEmin = std::min(reacEmin, r.E);
+      reacEmax = std::max(reacEmax, r.E);
+    }
+  }
   std::ostringstream os;
   os << "\n================ StopSim: transfer reactions vs. cross-section table ================\n";
   if(nReactions == 0 || xsecTable.empty()){

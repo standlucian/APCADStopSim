@@ -38,6 +38,7 @@
 
 // GEANT4 Headers
 #include "globals.hh"
+#include "G4Threading.hh"   // setting echoes: master thread only (workers replay the commands)
 #include "G4ios.hh"
 #include "Randomize.hh" 
 #include "G4VDiscreteProcess.hh"
@@ -115,42 +116,44 @@ public:
 
   void SetVerboseLevel(G4int ver){VerboseLevel=ver;}
 
-  void SetgsE(G4double en){gsE=en; G4cout << "** Transfer Reaction: Ground state energy set to " << gsE/MeV << "MeV" << G4endl;}
+  void SetgsE(G4double en){gsE=en; if(G4Threading::IsMasterThread()) G4cout << "** Transfer Reaction: Ground state energy set to " << gsE/MeV << "MeV" << G4endl;}
   
-  void SetExE(G4double en){ExE=en; G4cout << "** Transfer Reaction: Excitation energy set to " << ExE/MeV << "MeV" << G4endl;}
+  void SetExE(G4double en){ExE=en; if(G4Threading::IsMasterThread()) G4cout << "** Transfer Reaction: Excitation energy set to " << ExE/MeV << "MeV" << G4endl;}
 
-  void SetXSecFile(G4String file){XSecFile=file; G4cout << "** Transfer Reaction: XSec in file " << XSecFile << G4endl;};
+  void SetXSecFile(G4String file){XSecFile=file; if(G4Threading::IsMasterThread()) G4cout << "** Transfer Reaction: XSec in file " << XSecFile << G4endl;};
 
-  void SetTargetZ(G4int z){targetZ=z; G4cout << "** Transfer Reaction: Target nucleus Z=" << targetZ << G4endl;};
+  void SetTargetZ(G4int z){targetZ=z; if(G4Threading::IsMasterThread()) G4cout << "** Transfer Reaction: Target nucleus Z=" << targetZ << G4endl;};
 
-  void SetTargetA(G4int a){targetA=a; G4cout << "** Transfer Reaction: Target nucleus A=" << targetA << G4endl;};
+  void SetTargetA(G4int a){targetA=a; if(G4Threading::IsMasterThread()) G4cout << "** Transfer Reaction: Target nucleus A=" << targetA << G4endl;};
 
-  void SetRecoilZ(G4int z){recoilZ=z; G4cout << "** Transfer Reaction: Target-like recoil Z=" << recoilZ << G4endl;};
+  void SetRecoilZ(G4int z){recoilZ=z; if(G4Threading::IsMasterThread()) G4cout << "** Transfer Reaction: Target-like recoil Z=" << recoilZ << G4endl;};
 
-  void SetRecoilA(G4int a){recoilA=a; G4cout << "** Transfer Reaction: Target-like recoil A=" << recoilA << G4endl;};
+  void SetRecoilA(G4int a){recoilA=a; if(G4Threading::IsMasterThread()) G4cout << "** Transfer Reaction: Target-like recoil A=" << recoilA << G4endl;};
 
-  void SetBeamZ(G4int z){beamZ=z; G4cout << "** Transfer Reaction: Beam ion Z=" << beamZ << G4endl;};
+  void SetBeamZ(G4int z){beamZ=z; if(G4Threading::IsMasterThread()) G4cout << "** Transfer Reaction: Beam ion Z=" << beamZ << G4endl;};
 
   // reactions sampled outside the table's energy range (cross-section clamped
   // to the edge value) and the energy range of the sampled reactions
   // (summed over all threads' instances)
   void ResetCounters();
   G4String TableSummary() const { return fTableSummary; }
-  G4String ReactionSummary() const;
+  // reactions of events 0..nEvents-1 (a run stopped at the reaction target
+  // drops the later events)
+  G4String ReactionSummary(long nEvents) const;
   // table grid: ascending energies, angle grid
   void GetTableGrid(std::vector<G4double>& energies_MeV, std::vector<G4double>& angles_deg) const;
   // cross-section above the table's last angle (only matters if it is < 180 deg):
   // 0 = zero (theta_cm sampled only up to the last angle), 1 = last value up to 180 deg
-  void SetAboveMaxAngle(G4int mode){ fAboveMax = mode; G4cout << "** Transfer Reaction: cross-section above the table's last angle = " << (mode==0 ? "0" : "last value") << G4endl; }
+  void SetAboveMaxAngle(G4int mode){ fAboveMax = mode; if(G4Threading::IsMasterThread()) G4cout << "** Transfer Reaction: cross-section above the table's last angle = " << (mode==0 ? "0" : "last value") << G4endl; }
   // which particle's CM angle the table gives: 0 = ejectile (beam-like, default),
   // 1 = recoil (target-like residual); theta_ejectile = 180 deg - theta_recoil
-  void SetTableAngle(G4int mode){ fTableAngleRecoil = (mode==1); G4cout << "** Transfer Reaction: table angle is the " << (fTableAngleRecoil ? "recoil (target-like)" : "ejectile (beam-like)") << " CM angle" << G4endl; }
+  void SetTableAngle(G4int mode){ fTableAngleRecoil = (mode==1); if(G4Threading::IsMasterThread()) G4cout << "** Transfer Reaction: table angle is the " << (fTableAngleRecoil ? "recoil (target-like)" : "ejectile (beam-like)") << " CM angle" << G4endl; }
   G4bool TableAngleIsRecoil() const { return fTableAngleRecoil; }
   // read the cross-section table now if it has not been read yet (otherwise it
   // is read at the first step); the master thread, which tracks nothing in
   // multithreaded mode, calls it at the start of the run
   void EnsureTableRead(){ if(xsecTable.empty()) ReadXSecTable(); }
-  void SetBeamA(G4int a){beamA=a; G4cout << "** Transfer Reaction: Beam ion A=" << beamA << G4endl;};
+  void SetBeamA(G4int a){beamA=a; if(G4Threading::IsMasterThread()) G4cout << "** Transfer Reaction: Beam ion A=" << beamA << G4endl;};
   G4int GetTargetZ() const {return targetZ;}
   G4int GetTargetA() const {return targetA;}
   G4int GetRecoilZ() const {return recoilZ;}
@@ -158,7 +161,7 @@ public:
   G4int GetBeamZ() const {return beamZ;}
   G4int GetBeamA() const {return beamA;}
   
-  void SetEnhance(G4double en){Enhance = en; G4cout << "** Transfer Reaction: Enhancing XSec by a factor of " << Enhance << G4endl;};
+  void SetEnhance(G4double en){Enhance = en; if(G4Threading::IsMasterThread()) G4cout << "** Transfer Reaction: Enhancing XSec by a factor of " << Enhance << G4endl;};
 
 
   G4ParticleDefinition* GetEjectileDefinition(){return theEjectileDefinition;};
@@ -211,9 +214,9 @@ private:
   G4int fAboveMax = -1;      // -1 = not set by the user
   G4bool fTableAngleRecoil = false;
   G4double fMaxAngle = 180;  // last angle of the table [deg]
-  // sampled reactions, shared by all threads' instances
-  struct Counters { long n = 0, below = 0, above = 0; G4double eMin = DBL_MAX, eMax = 0; };
-  static Counters sCounters;
+  // sampled reactions (event, beam energy), shared by all threads' instances
+  struct Sampled { long event; G4double E; };
+  static std::vector<Sampled> sSampled;
   static std::mutex sCountersMutex;
   G4ParticleDefinition* theEjectileDefinition;
   G4ParticleDefinition* theRecoilDefinition;

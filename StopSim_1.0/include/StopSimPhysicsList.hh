@@ -57,12 +57,14 @@ public:
   void ConstructProcess() override;
   
   bool IsTransfer(){return SelectedList==2;};
+  bool IsCoulex(){return use_coulex;};
   G4ParticleDefinition* GetTransferEjectileDefinition();
   G4ParticleDefinition* GetTransferRecoilDefinition();
   
   inline StopSimElStopModel* GetElStopModel(){return ionElStopModel;};
   inline StopSimNucStopModel* GetNucStopModel(){return ionNucStopModel;};
   inline G4TransferReaction* GetTransferClass(){return trans;};
+  inline G4InelasticCoulombScattering* GetCoulexClass(){return CoulIn;};
 
 private:
   // hide assignment operator

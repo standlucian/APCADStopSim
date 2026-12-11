@@ -73,6 +73,9 @@ public:
 
   // clears the counts of all threads (call when no worker is tracking)
   void ResetCounters();
+  // the step counts include this many events after the last one written (a
+  // run stopped at the reaction target on several threads)
+  void SetExtraEvents(long n) { fExtraEvents = n; }
 
 private:
   StopSimReport() = default;
@@ -103,6 +106,7 @@ private:
   std::mutex fThreadsMutex;
   std::vector<std::unique_ptr<ThreadCounts>> fThreads;
   std::map<Key, Usage> fUsage;   // merged
+  long fExtraEvents = 0;
   mutable G4String fLastStartup;
   std::map<std::string, G4String> fSections;
 };

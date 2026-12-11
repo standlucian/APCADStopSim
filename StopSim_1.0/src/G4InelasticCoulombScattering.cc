@@ -56,6 +56,12 @@ struct xsecentry{
     G4double partial_inv_mfp;
 };
 
+#include "G4Threading.hh"
+#include <algorithm>
+#include <map>
+#include <mutex>
+#include <tuple>
+
 // Constructor
 G4InelasticCoulombScattering::G4InelasticCoulombScattering(const G4String& processName):
   G4VDiscreteProcess(processName, fHadronic)
@@ -110,27 +116,7 @@ G4double G4InelasticCoulombScattering::GetMeanFreePath(const G4Track& aTrack, G4
 {
 
   //array with energies in the cross section tables; calculation of the bins for the energie gates of clx and dweiko
-  if(!E_vals){
-      nEbins=int(((Emax+BinWidth-ExE)/MeV)/BinWidth)+1;
-      E_vals = new G4double[nEbins];
-      lowerBinDweiko=-1;
-      upperBinClx=-1;
-      for(int i=0; i<nEbins; i++){
-        E_vals[i]=ExE+i*BinWidth;
-	if(lowerBinDweiko<0 && E_vals[i]>minEnergyDweiko)	lowerBinDweiko=i;
-	if(upperBinClx<0 && E_vals[i]>maxEnergyClx)	upperBinClx=i;
-      }
-      if(minEnergyDweiko > Emax) lowerBinDweiko = nEbins;
-      if(maxEnergyClx > Emax) upperBinClx = nEbins;
-      G4cout << "Using DWEIKO for cross sections calculation at energies above " <<(ExE+BinWidth*lowerBinDweiko)/MeV << " MeV"<<G4endl;
-      if(SafeCoulexDweiko) G4cout << "      safe coulex condition active for DWEIKO cross sections" << G4endl;
-      else G4cout << "      safe coulex condition -NOT- active for DWEIKO cross sections" << G4endl;
-      G4cout << "      DWEIKO cross sections cut at "<<maxThetaCOM << "deg" << G4endl;
-      G4cout << "Using CLX for cross sections calculation at energies below " <<(ExE+BinWidth*upperBinClx)/MeV << " MeV"<<G4endl;
-      if(SafeCoulexClx) G4cout << "      safe coulex condition active for CLX cross sections" << G4endl;
-      else G4cout << "      safe coulex condition -NOT- active for CLX cross sections" << G4endl;
-      
-  }
+  if(!E_vals) InitEnergyBins();
 
 /// Allow this process for Primaries only
  if(aTrack.GetParentID()!=0) return DBL_MAX;
@@ -183,7 +169,6 @@ G4double G4InelasticCoulombScattering::GetMeanFreePath(const G4Track& aTrack, G4
     }
     if(id==-1){  //current Material not yet in the list
       
-        G4cout << "COULEX::GMFP: Calculating cross sections for projectile " << projectileDefinition->GetParticleName() << G4endl;
 	AddMaterial(prevMat, pZ, pA);
 	if(VerboseLevel>1) G4cout<<"COULEX::GMFP: Material " << prevMat->GetName() <<" is unknown and consists of " <<nE<<" Element(s)"<<G4endl;
     }
@@ -236,10 +221,65 @@ G4double G4InelasticCoulombScattering::GetMeanFreePath(const G4Track& aTrack, G4
      //return 0.001*nanometer;  //dummy output: forcing reaction
 }
 
+/// Energy grid of the cross-section tables, and the CLX/DWEIKO energy ranges
+void G4InelasticCoulombScattering::InitEnergyBins(){
+      const G4bool talk = G4Threading::IsMasterThread();   // once, not once per thread
+      nEbins=int(((Emax+BinWidth-ExE)/MeV)/BinWidth)+1;
+      E_vals = new G4double[nEbins];
+      lowerBinDweiko=-1;
+      upperBinClx=-1;
+      for(int i=0; i<nEbins; i++){
+        E_vals[i]=ExE+i*BinWidth;
+	if(lowerBinDweiko<0 && E_vals[i]>minEnergyDweiko)	lowerBinDweiko=i;
+	if(upperBinClx<0 && E_vals[i]>maxEnergyClx)	upperBinClx=i;
+      }
+      if(minEnergyDweiko > Emax) lowerBinDweiko = nEbins;
+      if(maxEnergyClx > Emax) upperBinClx = nEbins;
+      if(talk) G4cout << "Using DWEIKO for cross sections calculation at energies above " <<(ExE+BinWidth*lowerBinDweiko)/MeV << " MeV"<<G4endl;
+      if(talk && SafeCoulexDweiko) G4cout << "      safe coulex condition active for DWEIKO cross sections" << G4endl;
+      else if(talk) G4cout << "      safe coulex condition -NOT- active for DWEIKO cross sections" << G4endl;
+      if(talk) G4cout << "      DWEIKO cross sections cut at "<<maxThetaCOM << "deg" << G4endl;
+      if(talk) G4cout << "Using CLX for cross sections calculation at energies below " <<(ExE+BinWidth*upperBinClx)/MeV << " MeV"<<G4endl;
+      if(talk && SafeCoulexClx) G4cout << "      safe coulex condition active for CLX cross sections" << G4endl;
+      else if(talk) G4cout << "      safe coulex condition -NOT- active for CLX cross sections" << G4endl;
+      
+  }
+
+namespace {
+  // coulex tables of all threads, by (material, projectile Z, A); the mutex
+  // also keeps CLX/DWEIKO (fixed file names) to one thread at a time
+  std::mutex gCoulexMutex;
+  std::map<std::tuple<const G4Material*, G4int, G4int>, std::vector<isotope> > gCoulexTables;
+}
+
+void G4InelasticCoulombScattering::AddMaterial(G4Material* newMat, G4int pZ, G4int pA){
+  std::lock_guard<std::mutex> lock(gCoulexMutex);
+  const auto key = std::make_tuple(static_cast<const G4Material*>(newMat), pZ, pA);
+  auto it = gCoulexTables.find(key);
+  if(it != gCoulexTables.end()){   // computed already (by the master, or another thread)
+    Materials.push_back(newMat);
+    id = Materials.size()-1;
+    Isotopes.push_back(it->second);
+    return;
+  }
+  G4cout << "COULEX::GMFP: Calculating cross sections for projectile Z=" << pZ << " A=" << pA << " in " << newMat->GetName() << G4endl;
+  ComputeTables(newMat, pZ, pA);
+  gCoulexTables[key] = Isotopes.back();
+}
+
+void G4InelasticCoulombScattering::PrepareTables(const G4ParticleDefinition* projectile, const std::vector<G4Material*>& mats){
+  if(!E_vals) InitEnergyBins();
+  const G4int pZ = static_cast<G4int>(projectile->GetPDGCharge());   // as in GetMeanFreePath
+  const G4int pA = projectile->GetBaryonNumber();
+  for(G4Material* m : mats)
+    if(std::find(Materials.begin(), Materials.end(), m) == Materials.end()) AddMaterial(m, pZ, pA);
+  prevMat = 0;   // GetMeanFreePath looks the material up again
+}
+
 /// /////////////////////////////////////////////// ///
 /// AddMaterial: Comp. Xsecs for a certain material ///
 /// /////////////////////////////////////////////// ///
-void G4InelasticCoulombScattering::AddMaterial(G4Material* newMat, G4int pZ, G4int pA){
+void G4InelasticCoulombScattering::ComputeTables(G4Material* newMat, G4int pZ, G4int pA){
         
         Materials.push_back(newMat);
         id=Materials.size()-1;

@@ -73,10 +73,16 @@ void StopSimRunControl::BeginRun(long eventsRequested)
 {
   fRequested = eventsRequested;
   fEvents = fReactions = fRecorded = 0;
-  { std::lock_guard<std::mutex> lock(fReactionMutex); fReactionEvents.clear(); }
+  { std::lock_guard<std::mutex> lock(fReactionMutex); fReactionEvents.clear(); fTrimmed = 0; }
   fStoppedOnTarget = fWarnedNoReactions = fStoppedByUser = false;
   fStart = fLastPrint = std::chrono::steady_clock::now();
-  G4cout << "\n[StopSim] Run started: up to " << fRequested << " beam ions";
+  G4int threads = 1;
+#ifdef G4MULTITHREADED
+  if (G4Threading::IsMultithreadedApplication())
+    threads = G4MTRunManager::GetMasterRunManager()->GetNumberOfThreads();
+#endif
+  G4cout << "\n[StopSim] Run started on " << threads << (threads == 1 ? " thread" : " threads")
+         << ": up to " << fRequested << " beam ions";
   if (fTarget > 0) G4cout << ", stopping after " << fTarget << " recorded reactions";
   G4cout << G4endl;
 }
@@ -91,6 +97,7 @@ void StopSimRunControl::ReactionHappened(long eventID)
 void StopSimRunControl::TrimToEvent(long lastEvent, long recorded)
 {
   std::lock_guard<std::mutex> lock(fReactionMutex);
+  fTrimmed = std::max(0L, fEvents - (lastEvent + 1));
   fEvents = lastEvent + 1;
   fReactions = std::count_if(fReactionEvents.begin(), fReactionEvents.end(),
                              [lastEvent](long id) { return id <= lastEvent; });

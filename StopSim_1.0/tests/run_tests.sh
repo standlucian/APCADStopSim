@@ -7,6 +7,8 @@
 #   OUTPUT_DIR      where per-case run folders and <case>.txt summaries go
 #   case            subset of cases/*.mac names (default: all of cases/*.mac);
 #                   long cases in cases/long/ only run when named
+# Environment: STOPSIM_THREADS=N runs every case on N threads (multithreaded
+#   builds; default: StopSim's own, all hardware threads)
 #
 # Compare two summary folders with compare.py.
 set -u
@@ -24,6 +26,10 @@ for c in "${cases[@]}"; do
   start=$(date +%s)
   mac="$here/cases/$c.mac"; [ -f "$mac" ] || mac="$here/cases/long/$c.mac"
   if [ ! -f "$mac" ]; then echo "   no such case"; status=1; continue; fi
+  if [ -n "${STOPSIM_THREADS:-}" ]; then   # thread count must come before /run/initialize
+    printf '/run/numberOfThreads %s\n/control/execute %s\n' "$STOPSIM_THREADS" "$mac" > "$d/threads.mac"
+    mac="$d/threads.mac"
+  fi
   (cd "$d" && "$bin" "$mac" > run.log 2>&1)
   rc=$?
   echo "   exit=$rc  time=$(( $(date +%s) - start ))s"

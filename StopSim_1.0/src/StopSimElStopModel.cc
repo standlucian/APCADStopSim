@@ -107,8 +107,20 @@ void StopSimElStopModel::CorrectionsAlongStep(const G4Material* material,
                                               const G4double cutEnergy,
                                               const G4double& length,
                                               G4double& eloss) {
-  if(!TableAlongStep(CurrentCouple(), material, particle, kineticEnergy, length, eloss))
-    G4IonParametrisedLossModel::CorrectionsAlongStep(material, particle, kineticEnergy, cutEnergy, length, eloss);
+  if(TableAlongStep(CurrentCouple(), material, particle, kineticEnergy, length, eloss)) return;
+  // Geant4's correction scales the loss by q2(mid-step)/chargeSquareRatio,
+  // its member meant to hold the effective charge^2 at the start of the step.
+  // Rebuilding its caches overwrites that member (dE/dx cache: for a new ion
+  // or material, at the transition energy; range vectors, built the first time
+  // an ion/material is used: up to the fully stripped charge). So the first
+  // step of a track depended on which ion the thread had tracked before, and
+  // the results on the thread count. Fill the caches first, then set the
+  // start-of-step value; the correction then hits every cache, as on any
+  // other step.
+  G4IonParametrisedLossModel::ComputeLossForStep(CurrentCouple(), particle, kineticEnergy, length);   // range vectors
+  G4IonParametrisedLossModel::ComputeDEDXPerVolume(material, particle, kineticEnergy, cutEnergy);   // dE/dx cache, this cut
+  GetChargeSquareRatio(particle, material, kineticEnergy);
+  G4IonParametrisedLossModel::CorrectionsAlongStep(material, particle, kineticEnergy, cutEnergy, length, eloss);
 }
 #else
 void StopSimElStopModel::CorrectionsAlongStep(
@@ -355,7 +367,7 @@ void StopSimElStopModel::ComputeExternalRangeTables(){
   
   for(unsigned int c=0; c<TableMaterial.size(); c++){
 
-      G4ParticleDefinition* theProjectile = G4ParticleTable::GetParticleTable()->GetIonTable()->FindIon(TableZ[c],TableA[c],0);
+      G4ParticleDefinition* theProjectile = G4ParticleTable::GetParticleTable()->GetIonTable()->GetIon(TableZ[c],TableA[c],0.);   // FindIon: only this thread's ions in MT
       G4double projMass=theProjectile -> GetPDGMass();
       
       //nuclean mass over projectile mass

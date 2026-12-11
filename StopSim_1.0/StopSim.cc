@@ -35,20 +35,21 @@
 
 
 #include "G4RunManager.hh"
+#ifdef G4MULTITHREADED
+#include "G4MTRunManager.hh"
+#include "G4Threading.hh"
+#endif
 #include "G4Version.hh"
 #if G4VERSION_NUMBER < 1060
 #include "G4coutDestination.hh"
 #include "G4strstreambuf.hh"
 #endif
-#include "StopSimEventAction.hh"
 #include "StopSimRunControl.hh"
 #include "G4UImanager.hh"
 
 #include "StopSimDetectorConstruction.hh"
 #include "StopSimPhysicsList.hh"
-#include "StopSimRunAction.hh"
-#include "StopSimSteppingAction.hh"
-#include "StopSimPrimaryGeneratorAction.hh"
+#include "StopSimActionInitialization.hh"
 #include "StopSimHisto.hh"
 #include "Randomize.hh"
 
@@ -57,6 +58,7 @@
 #endif
 
 #include "time.h"
+#include <chrono>
 
 int main(int argc,char** argv)
 {
@@ -66,8 +68,22 @@ int main(int argc,char** argv)
   CLHEP::HepRandom::setTheSeed(myseed);
   G4cout << "Using random seed : " << CLHEP::HepRandom::getTheSeed() << G4endl;
 
-  // Construct the default run manager
+  // Construct the run manager
+#ifdef G4MULTITHREADED
+  // Multithreaded: one master (books, reports, writes the output) and worker
+  // threads that track the ions. Threads: all hardware threads by default;
+  // /run/numberOfThreads N in the macro (before /run/initialize) or the
+  // environment variable G4FORCENUMBEROFTHREADS change it. Results do not
+  // depend on the thread count: every event's random seed comes from the
+  // master in event order, and the traces are written in event order.
+  G4MTRunManager* runManager = new G4MTRunManager;
+  runManager->SetNumberOfThreads(G4Threading::G4GetNumberOfCores());
+  // threads take one event at a time, so when a run stops early (reaction
+  // target, Ctrl-C) every event before the last one started is complete
+  runManager->SetEventModulo(1);
+#else
   G4RunManager* runManager = new G4RunManager;
+#endif
   
   // set mandatory initialization classes
   StopSimDetectorConstruction* Detector = new StopSimDetectorConstruction;
@@ -76,22 +92,18 @@ int main(int argc,char** argv)
   
   runManager->SetUserInitialization(PhysList);
 
-  // set mandatory user action class
-  StopSimPrimaryGeneratorAction *pga;
-  runManager->SetUserAction(pga = new StopSimPrimaryGeneratorAction);
-  runManager->SetUserAction(new StopSimRunAction(PhysList, pga, Detector));
-  runManager->SetUserAction(new StopSimSteppingAction);
-  runManager->SetUserAction(new StopSimEventAction);
-  StopSimRunControl::Instance();   // registers /StopSim/run/ commands
-  StopSimRunControl::InstallSignalHandlers();
-  
-  // Creation of the analysis manager
+  // Creation of the analysis manager (before the actions: they use its settings)
   StopSimHisto* analysis = StopSimHisto::getInstance();
   //avoid compiler message
   if(analysis){};
-  
+
+  // user actions: per worker thread, and the run action on the master
+  runManager->SetUserInitialization(new StopSimActionInitialization(PhysList, Detector));
+  StopSimRunControl::Instance();   // registers /StopSim/run/ commands
+  StopSimRunControl::InstallSignalHandlers();
+
   //t=0 for time measurement
-  double t1 = clock();
+  const auto t1 = std::chrono::steady_clock::now();   // wall clock (clock() adds up all threads)
   
   if (argc==1)   // Define UI session for interactive mode.
     {
@@ -139,7 +151,7 @@ int main(int argc,char** argv)
   delete runManager;
 
 
-G4cout << "Simulation took dT="<<(clock()-t1)/CLOCKS_PER_SEC<<"s"<<G4endl;
+G4cout << "Simulation took dT="<<std::chrono::duration<double>(std::chrono::steady_clock::now()-t1).count()<<"s"<<G4endl;
 
   if (macroFailed) {
     G4cerr << "StopSim: macro '" << fileName << "' was interrupted by a failed command" << G4endl;

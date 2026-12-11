@@ -78,6 +78,7 @@ void StopSimReport::ResetCounters()
   std::lock_guard<std::mutex> lock(fThreadsMutex);
   for (auto& t : fThreads) { t->usage.clear(); t->lastKey = Key(); t->lastUsage = nullptr; }
   fUsage.clear();
+  fExtraEvents = 0;
 }
 
 void StopSimReport::MergeThreads()
@@ -237,6 +238,10 @@ G4String StopSimReport::EndOfRunReport() const
       }
       os << "\n";
     }
+    if (fExtraEvents > 0)
+      warnings.push_back("the step counts include " + std::to_string(fExtraEvents) +
+                         " beam ions simulated by other threads after the reaction target was reached"
+                         " (not written to the output)");
     if (!warnings.empty()) {
       os << "\n  Notes:\n";
       for (const auto& w : warnings) os << "   - " << w << "\n";

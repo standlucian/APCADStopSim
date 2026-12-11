@@ -5,4 +5,8 @@
 # Geant4 10.4 build: stopsim-g4-10.4; original unfixed code: stopsim-legacy.
 for v in $(env | grep -oE '^G4[A-Z0-9_]*DATA'); do unset "$v"; done
 source /home/lucian/geant4-v11.5-install/bin/geant4.sh
+# StopSim uses all hardware threads by default; the thread count is set by
+# /run/numberOfThreads in the macro, which G4FORCENUMBEROFTHREADS (set in
+# ~/.bashrc) would override
+unset G4FORCENUMBEROFTHREADS
 exec /home/lucian/APCADStopSim/StopSim_build_main/StopSim "$@"

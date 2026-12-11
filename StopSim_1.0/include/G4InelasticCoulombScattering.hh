@@ -118,7 +118,15 @@ public:
   void AddMaterial(G4Material* newMat, G4int pZ, G4int pA);
   // Calculates Cross-Sections and inverse mean free pathes for a couple of Projectile with Z=pZ and A=pA with the Material "newMat"
   // This routine is called for every material penetrated by the primary beam, the GetMeanFreePath - function returns interpolated values
-  // from the tables created by this function
+  // from the tables created by this function.
+  // The tables are shared by all threads: computed once per material and
+  // projectile, one thread at a time (CLX and DWEIKO run through fixed file
+  // names in the working directory).
+
+  void PrepareTables(const G4ParticleDefinition* projectile, const std::vector<G4Material*>& mats);
+  // Computes the tables for the projectile in these materials now (called
+  // by the master at the start of the run: the cross-section histograms are
+  // only made there)
  
   G4VParticleChange* PostStepDoIt(const G4Track& aTrack, const G4Step& aStep) override; 
   // It computes the final state of the process (at end of step),
@@ -207,6 +215,9 @@ private:
 
   // Copy constructor
   G4InelasticCoulombScattering(const G4InelasticCoulombScattering&);
+
+  void InitEnergyBins();   // energy grid of the tables (E_vals)
+  void ComputeTables(G4Material* newMat, G4int pZ, G4int pA);   // AddMaterial without the shared cache
   
   //instance of the Nuclear properties class
   G4NucleiProperties NucProp;
