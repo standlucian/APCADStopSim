@@ -1,11 +1,12 @@
 # StopSim reference tests
 
 Regression tests for the StopSim rewrite. Every change to StopSim is checked
-against `reference/` (and `reference_long/`), produced by the Geant4 11.5 build
-(`bin/stopsim`) of commit 7d85cf4. The same commit built against Geant4 10.4.3
-(`bin/stopsim-g4-10.4`) reproduces `reference_g4-10.4/` and
-`reference_long_g4-10.4/` exactly; the differences between the two versions are
-explained in ../ROADMAP.md (step 3).
+against `reference/` (and `reference_long/`), produced by the multithreaded
+Geant4 11.5 build (`bin/stopsim`), after the multithreading step (ROADMAP step
+4); any thread count reproduces them. The same code built against Geant4
+10.4.3 (`bin/stopsim-g4-10.4`, sequential) reproduces `reference_g4-10.4/` and
+`reference_long_g4-10.4/` exactly (unchanged since commit 7d85cf4); the
+differences between the two versions are explained in ../ROADMAP.md (step 3).
 
 ## Cases (`cases/`)
 
@@ -37,7 +38,13 @@ the `STOPSIM_TESTDATA` environment variable, which `run_tests.sh` sets.
 ./run_tests.sh /path/to/StopSim /some/output/dir sorin    # one case
 ./compare.py reference /some/output/dir --exact           # bit-identical?
 ./compare.py reference /some/output/dir                   # within 3 sigma?
+STOPSIM_THREADS=1 ./run_tests.sh ../../bin/stopsim /out/t1   # thread count
 ```
+
+The Geant4 11.5 build is multithreaded (all hardware threads by default).
+`STOPSIM_THREADS=N` runs every case on N threads (it puts
+`/run/numberOfThreads N` before the case macro). The output must not depend
+on N: `./compare.py /out/t1 /out/t20 --exact` has to pass.
 
 `summarise.C` turns a `Stopmat.root` into `name value error` lines: physics
 quantities with a statistical error (mean stopping time, initial beta and
