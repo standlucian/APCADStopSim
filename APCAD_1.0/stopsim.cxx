@@ -1305,7 +1305,8 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 	  const char *tip = "Number of threads StopSim simulates on (/run/numberOfThreads).\n"
 	                    "0 = all hardware threads of this computer. The results do not depend on it;\n"
 	                    "fewer threads leave the computer free for other work.\n"
-	                    "Ignored by a single-threaded StopSim build (Geant4 10.4).";
+	                    "Ignored by a single-threaded StopSim build (Geant4 10.4).\n"
+	                    "Coulomb excitation: use 1 (CLX/DWEIKO are not tested with several threads).";
 	  TGLabel *ThreadsLabel = new TGLabel(ThreadsHFrame, "CPU threads:");
 	  ThreadsHFrame->AddFrame(ThreadsLabel, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 	  RunThreadsNumber = new TGNumberEntry(ThreadsHFrame, (Double_t) 0, 4, -1, TGNumberFormat::kNESInteger,
@@ -1391,6 +1392,20 @@ void StopSim::RunStopSim(){
   }
   
   if(!SetupMacro()) return;
+  
+  // Coulex runs the external programs CLX and DWEIKO through fixed file names
+  // in the working directory; not tested with several threads (manual addendum)
+  if(pUseCLX->IsDown() && int(RunThreadsNumber->GetNumber()) != 1){
+    bool dec=false;
+    string q = "WARNING: Coulomb excitation may interfere with multithreading.\n\n"
+               "CLX and DWEIKO exchange their input and output through fixed file\n"
+               "names in the working directory (clx.dat, clxout, dweiko.in,\n"
+               "dweiko.out, ...). This has not been tested with several threads.\n"
+               "To be safe, set \"CPU threads\" to 1.\n\n"
+               "Run on several threads anyway?";
+    new ShowYesNo(gClient->GetRoot(), MainWin, const_cast<char*>(q.c_str()), dec);
+    if(!dec) return;
+  }
   
   // output file, absolute
   string out = oFileName->GetText();

@@ -116,7 +116,10 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
            commands. Coulex: one table cache for all threads (CLX/DWEIKO use
            fixed file names, so one thread at a time), filled by the master at
            the start of the run (histograms); untested, CLX/DWEIKO are not
-           installed here. Worker threads print no table/settings echoes.
+           installed here. Coulex is left as is for now (2026-12-11): warning
+           in the code, in the manual addendum (last page of Manual.pdf), in
+           the log (StopSimCoulexMT) and in APCAD (confirmation before a Coulex
+           run on several threads). Worker threads print no table/settings echoes.
            Wall-clock run time (clock() added up all threads). Thread count in
            the "Run started" line.
      - [x] Geant4 11.5 bug, found by 1 vs N threads: G4IonParametrisedLossModel

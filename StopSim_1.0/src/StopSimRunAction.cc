@@ -31,6 +31,10 @@
 #include "StopSimPhysicsList.hh"
 
 #include "G4Run.hh"
+#include "G4Threading.hh"
+#ifdef G4MULTITHREADED
+#include "G4MTRunManager.hh"
+#endif
 #include "G4Version.hh"
 #include <sstream>
 #include <algorithm>
@@ -84,6 +88,24 @@ void StopSimRunAction::BeginOfRunAction(const G4Run* aRun)
   // read the cross-section table now (after book(): it is also histogrammed);
   // in multithreaded mode the master tracks nothing and would never read it
   if(PhysList->IsTransfer()) PhysList->GetTransferClass()->EnsureTableRead();
+  {  // WARNING: Coulex is not tested with multithreading (see G4InelasticCoulombScattering.cc)
+    G4int threads = 1;
+#ifdef G4MULTITHREADED
+    if(G4Threading::IsMultithreadedApplication())
+      threads = G4MTRunManager::GetMasterRunManager()->GetNumberOfThreads();
+#endif
+    if(PhysList->IsCoulex() && threads > 1){
+      G4cout << "[StopSim] WARNING: Coulomb excitation may interfere with multithreading ("
+             << threads << " threads): CLX/DWEIKO use fixed file names in the working directory"
+             << " and are untested with several threads. To be safe: /run/numberOfThreads 1." << G4endl;
+      G4ExceptionDescription d;
+      d << "Coulomb excitation may interfere with multithreading (" << threads << " threads).\n"
+        << "CLX and DWEIKO exchange data through fixed file names in the working directory;\n"
+        << "this is not tested with several threads. To be safe, run Coulex on one thread:\n"
+        << "/run/numberOfThreads 1 before /run/initialize (APCAD: CPU threads = 1).";
+      G4Exception("StopSimRunAction::BeginOfRunAction", "StopSimCoulexMT", JustWarning, d);
+    }
+  }
   // coulex cross-sections (external programs CLX/DWEIKO) for the beam in each
   // layer: computed here, on this thread, so they are histogrammed; all
   // threads share them

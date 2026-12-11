@@ -245,6 +245,16 @@ void G4InelasticCoulombScattering::InitEnergyBins(){
       
   }
 
+// WARNING - COULEX AND MULTITHREADING: CLX and DWEIKO are external programs
+// that exchange input and output with StopSim through fixed file names in the
+// working directory (clx.dat, clxout, clxdcy.dat, dweiko.in, dweiko.out,
+// dweiko_inel.out; kine.dat). Two threads computing tables at the same time
+// would overwrite each other's files. The mutex and shared cache below are
+// meant to prevent that (tables computed one at a time, by the master at the
+// start of the run), but this has NOT been tested with several threads, and
+// two StopSim runs in the same directory still clash. Until it is tested, run
+// Coulex on one thread (/run/numberOfThreads 1). StopSim and APCAD warn when
+// Coulex is run on several threads; see also the manual addendum.
 namespace {
   // coulex tables of all threads, by (material, projectile Z, A); the mutex
   // also keeps CLX/DWEIKO (fixed file names) to one thread at a time
