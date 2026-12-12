@@ -159,9 +159,16 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
            material checks as in StopSim; user materials removable; CsI, Air,
            HeGold offered; gas densities written in full (%.10g); target
            rotation limited to |rot| < 90 deg; CenterAtOrigin checkbox
-     - [x] built-in monoisotopic elements, in StopSim and the form, with
-           Geant4 NIST densities: Be, Sc, Mn, Co, As, Y, Nb, Rh, Pr, Tb, Ho,
-           Tm, Bi (Al and Au were there already)
+     - [x] built-in single-element targets, in StopSim and the form: every
+           element solid at room temperature and long-lived up to U (74
+           materials with Air, CsI, HeGold)
+     - [x] all single elements on the Geant4 NIST densities, the older
+           entries too: Al 2.7->2.699, Si 2.329->2.33, C 2.26->2.0,
+           Cu 8.92->8.96, Pb 11.3->11.35, Ta 16.65->16.654,
+           Gd 7.901->7.9004, Ti 4.506->4.54; Ni (8.9->8.902) and Eu
+           (5.24->5.243) now built in (the test macros no longer define
+           them). Same um thickness = different mg/cm2, so the
+           references were regenerated
      - [x] form import: starts from StopSim's defaults, reads thickness units,
            applies them with the layer's final material, and lists what
            StopSim would ignore or refuse

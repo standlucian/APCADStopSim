@@ -47,11 +47,11 @@ StopSimMaterial::StopSimMaterial ()
     AddMaterial("Air", "N0.78-O0.22", density, "gas");
 
     // aluminium
-    density=2.700*g/cm3 ;
+    density=2.699*g/cm3 ;   // Geant4 NIST
     AddMaterial ("Aluminium", "Al", density,"");
     
      //silicon
-    density=2.3290*g/cm3 ;
+    density=2.33*g/cm3 ;    // Geant4 NIST
     AddMaterial ("Silicon", "Si", density,"");
 
    //Gold enriched with 3He

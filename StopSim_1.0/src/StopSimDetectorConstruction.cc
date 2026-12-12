@@ -87,25 +87,25 @@ void StopSimDetectorConstruction::DefineMaterials()
 
   materialsManager = new StopSimMaterial();
   // Lead
-  materialsManager->AddMaterial("Lead","Pb",11.3*g/cm3,"");
+  materialsManager->AddMaterial("Lead","Pb",11.35*g/cm3,"");
   //Germanium
   materialsManager->AddMaterial("Germanium","Ge",5.323*g/cm3,""); 
   //CsI
   materialsManager->AddMaterial("CsI","Cs-I",4.51*g/cm3,"");
   //Copper
-  materialsManager->AddMaterial("Copper","Cu",8.92*g/cm3,"");
+  materialsManager->AddMaterial("Copper","Cu",8.96*g/cm3,"");
   //Tantalum
-  materialsManager->AddMaterial("Tantalum","Ta",16.65*g/cm3,"");
+  materialsManager->AddMaterial("Tantalum","Ta",16.654*g/cm3,"");
   //Gadolinium
-  materialsManager->AddMaterial("Gadolinium","Gd",7.901*g/cm3,"");
+  materialsManager->AddMaterial("Gadolinium","Gd",7.9004*g/cm3,"");
   //Gold
   materialsManager->AddMaterial("Gold","Au",19.32*g/cm3,"");
   //Carbon
-  materialsManager->AddMaterial("Carbon","C",2.26*g/cm3,"");
+  materialsManager->AddMaterial("Carbon","C",2.0*g/cm3,"");
   //Titanium
-  materialsManager->AddMaterial("Titanium", "Ti", 4.506*g/cm3, "");
-  // monoisotopic elements (Al and Au are above / in StopSimMaterial), with the
-  // Geant4 NIST densities (G4NistMaterialBuilder). APCAD's form lists all the
+  materialsManager->AddMaterial("Titanium", "Ti", 4.54*g/cm3, "");
+  // monoisotopic elements (Al and Au are above / in StopSimMaterial). All
+  // single elements have the Geant4 NIST densities (G4NistMaterialBuilder). APCAD's form lists all the
   // built-in materials with the same densities: keep the two lists in step
   materialsManager->AddMaterial("Beryllium", "Be", 1.848*g/cm3, "");
   materialsManager->AddMaterial("Scandium", "Sc", 2.989*g/cm3, "");
@@ -121,9 +121,7 @@ void StopSimDetectorConstruction::DefineMaterials()
   materialsManager->AddMaterial("Thulium", "Tm", 9.321*g/cm3, "");
   materialsManager->AddMaterial("Bismuth", "Bi", 9.747*g/cm3, "");
   // further single-element targets: every element that is solid at room
-  // temperature and long-lived, up to U. Geant4 NIST densities, except Nickel
-  // and Europium, which have the values earlier macros defined them with
-  // (8.9, 5.24), so that those definitions match these
+  // temperature and long-lived, up to U. Geant4 NIST densities
   materialsManager->AddMaterial("Lithium", "Li", 0.534*g/cm3, "");
   materialsManager->AddMaterial("Boron", "B", 2.37*g/cm3, "");
   materialsManager->AddMaterial("Sodium", "Na", 0.971*g/cm3, "");
@@ -135,7 +133,7 @@ void StopSimDetectorConstruction::DefineMaterials()
   materialsManager->AddMaterial("Vanadium", "V", 6.11*g/cm3, "");
   materialsManager->AddMaterial("Chromium", "Cr", 7.18*g/cm3, "");
   materialsManager->AddMaterial("Iron", "Fe", 7.874*g/cm3, "");
-  materialsManager->AddMaterial("Nickel", "Ni", 8.9*g/cm3, "");
+  materialsManager->AddMaterial("Nickel", "Ni", 8.902*g/cm3, "");
   materialsManager->AddMaterial("Zinc", "Zn", 7.133*g/cm3, "");
   materialsManager->AddMaterial("Gallium", "Ga", 5.904*g/cm3, "");
   materialsManager->AddMaterial("Selenium", "Se", 4.5*g/cm3, "");
@@ -158,7 +156,7 @@ void StopSimDetectorConstruction::DefineMaterials()
   materialsManager->AddMaterial("Cerium", "Ce", 6.657*g/cm3, "");
   materialsManager->AddMaterial("Neodymium", "Nd", 6.9*g/cm3, "");
   materialsManager->AddMaterial("Samarium", "Sm", 7.46*g/cm3, "");
-  materialsManager->AddMaterial("Europium", "Eu", 5.24*g/cm3, "");
+  materialsManager->AddMaterial("Europium", "Eu", 5.243*g/cm3, "");
   materialsManager->AddMaterial("Dysprosium", "Dy", 8.55*g/cm3, "");
   materialsManager->AddMaterial("Erbium", "Er", 9.066*g/cm3, "");
   materialsManager->AddMaterial("Ytterbium", "Yb", 6.73*g/cm3, "");
