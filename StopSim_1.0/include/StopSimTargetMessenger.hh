@@ -49,6 +49,8 @@ class StopSimTargetMessenger: public G4UImessenger
     void SetNewValue(G4UIcommand*, G4String) override;
     
   private:
+    void SetMaterial(G4UIcommand*, const G4String& name, G4int layerNo);
+
     StopSimDetectorConstruction* myDetector;
     G4UIdirectory*             StopSimDir;
     G4UIdirectory*             targetDir;

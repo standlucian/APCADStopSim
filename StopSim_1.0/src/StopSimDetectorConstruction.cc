@@ -62,6 +62,7 @@ StopSimDetectorConstruction::StopSimDetectorConstruction()
   fTargetLength2  = 0.1 * mm;
   fTargetLength3  = 0.1 * mm;
   fTargetLength4  = 0.1 * mm;
+  fTargetLength5  = 0.1 * mm;
   fTargetRotY = 0*deg;
   layer=1;  //number of target layers
 
@@ -103,6 +104,74 @@ void StopSimDetectorConstruction::DefineMaterials()
   materialsManager->AddMaterial("Carbon","C",2.26*g/cm3,"");
   //Titanium
   materialsManager->AddMaterial("Titanium", "Ti", 4.506*g/cm3, "");
+  // monoisotopic elements (Al and Au are above / in StopSimMaterial), with the
+  // Geant4 NIST densities (G4NistMaterialBuilder). APCAD's form lists all the
+  // built-in materials with the same densities: keep the two lists in step
+  materialsManager->AddMaterial("Beryllium", "Be", 1.848*g/cm3, "");
+  materialsManager->AddMaterial("Scandium", "Sc", 2.989*g/cm3, "");
+  materialsManager->AddMaterial("Manganese", "Mn", 7.44*g/cm3, "");
+  materialsManager->AddMaterial("Cobalt", "Co", 8.9*g/cm3, "");
+  materialsManager->AddMaterial("Arsenic", "As", 5.73*g/cm3, "");
+  materialsManager->AddMaterial("Yttrium", "Y", 4.469*g/cm3, "");
+  materialsManager->AddMaterial("Niobium", "Nb", 8.57*g/cm3, "");
+  materialsManager->AddMaterial("Rhodium", "Rh", 12.41*g/cm3, "");
+  materialsManager->AddMaterial("Praseodymium", "Pr", 6.71*g/cm3, "");
+  materialsManager->AddMaterial("Terbium", "Tb", 8.229*g/cm3, "");
+  materialsManager->AddMaterial("Holmium", "Ho", 8.795*g/cm3, "");
+  materialsManager->AddMaterial("Thulium", "Tm", 9.321*g/cm3, "");
+  materialsManager->AddMaterial("Bismuth", "Bi", 9.747*g/cm3, "");
+  // further single-element targets: every element that is solid at room
+  // temperature and long-lived, up to U. Geant4 NIST densities, except Nickel
+  // and Europium, which have the values earlier macros defined them with
+  // (8.9, 5.24), so that those definitions match these
+  materialsManager->AddMaterial("Lithium", "Li", 0.534*g/cm3, "");
+  materialsManager->AddMaterial("Boron", "B", 2.37*g/cm3, "");
+  materialsManager->AddMaterial("Sodium", "Na", 0.971*g/cm3, "");
+  materialsManager->AddMaterial("Magnesium", "Mg", 1.74*g/cm3, "");
+  materialsManager->AddMaterial("Phosphorus", "P", 2.2*g/cm3, "");
+  materialsManager->AddMaterial("Sulfur", "S", 2.0*g/cm3, "");
+  materialsManager->AddMaterial("Potassium", "K", 0.862*g/cm3, "");
+  materialsManager->AddMaterial("Calcium", "Ca", 1.55*g/cm3, "");
+  materialsManager->AddMaterial("Vanadium", "V", 6.11*g/cm3, "");
+  materialsManager->AddMaterial("Chromium", "Cr", 7.18*g/cm3, "");
+  materialsManager->AddMaterial("Iron", "Fe", 7.874*g/cm3, "");
+  materialsManager->AddMaterial("Nickel", "Ni", 8.9*g/cm3, "");
+  materialsManager->AddMaterial("Zinc", "Zn", 7.133*g/cm3, "");
+  materialsManager->AddMaterial("Gallium", "Ga", 5.904*g/cm3, "");
+  materialsManager->AddMaterial("Selenium", "Se", 4.5*g/cm3, "");
+  materialsManager->AddMaterial("Rubidium", "Rb", 1.532*g/cm3, "");
+  materialsManager->AddMaterial("Strontium", "Sr", 2.54*g/cm3, "");
+  materialsManager->AddMaterial("Zirconium", "Zr", 6.506*g/cm3, "");
+  materialsManager->AddMaterial("Molybdenum", "Mo", 10.22*g/cm3, "");
+  materialsManager->AddMaterial("Ruthenium", "Ru", 12.41*g/cm3, "");
+  materialsManager->AddMaterial("Palladium", "Pd", 12.02*g/cm3, "");
+  materialsManager->AddMaterial("Silver", "Ag", 10.5*g/cm3, "");
+  materialsManager->AddMaterial("Cadmium", "Cd", 8.65*g/cm3, "");
+  materialsManager->AddMaterial("Indium", "In", 7.31*g/cm3, "");
+  materialsManager->AddMaterial("Tin", "Sn", 7.31*g/cm3, "");
+  materialsManager->AddMaterial("Antimony", "Sb", 6.691*g/cm3, "");
+  materialsManager->AddMaterial("Tellurium", "Te", 6.24*g/cm3, "");
+  materialsManager->AddMaterial("Iodine", "I", 4.93*g/cm3, "");
+  materialsManager->AddMaterial("Caesium", "Cs", 1.873*g/cm3, "");
+  materialsManager->AddMaterial("Barium", "Ba", 3.5*g/cm3, "");
+  materialsManager->AddMaterial("Lanthanum", "La", 6.154*g/cm3, "");
+  materialsManager->AddMaterial("Cerium", "Ce", 6.657*g/cm3, "");
+  materialsManager->AddMaterial("Neodymium", "Nd", 6.9*g/cm3, "");
+  materialsManager->AddMaterial("Samarium", "Sm", 7.46*g/cm3, "");
+  materialsManager->AddMaterial("Europium", "Eu", 5.24*g/cm3, "");
+  materialsManager->AddMaterial("Dysprosium", "Dy", 8.55*g/cm3, "");
+  materialsManager->AddMaterial("Erbium", "Er", 9.066*g/cm3, "");
+  materialsManager->AddMaterial("Ytterbium", "Yb", 6.73*g/cm3, "");
+  materialsManager->AddMaterial("Lutetium", "Lu", 9.84*g/cm3, "");
+  materialsManager->AddMaterial("Hafnium", "Hf", 13.31*g/cm3, "");
+  materialsManager->AddMaterial("Tungsten", "W", 19.3*g/cm3, "");
+  materialsManager->AddMaterial("Rhenium", "Re", 21.02*g/cm3, "");
+  materialsManager->AddMaterial("Osmium", "Os", 22.57*g/cm3, "");
+  materialsManager->AddMaterial("Iridium", "Ir", 22.42*g/cm3, "");
+  materialsManager->AddMaterial("Platinum", "Pt", 21.45*g/cm3, "");
+  materialsManager->AddMaterial("Thallium", "Tl", 11.72*g/cm3, "");
+  materialsManager->AddMaterial("Thorium", "Th", 11.72*g/cm3, "");
+  materialsManager->AddMaterial("Uranium", "U", 18.95*g/cm3, "");
   
   // G4cout << G4endl << "The materials defined are : " << G4endl << G4endl;
   // G4cout << *(G4Material::GetMaterialTable()) << G4endl;
@@ -181,11 +250,14 @@ G4VPhysicalVolume* StopSimDetectorConstruction::Construct()
   //origin is at the center of the world volume, target center will be at the origin 
   //target expands to the +z - direction
   fWorldLength = 1.5*(std::abs(fTargetSize/2.*std::sin(fTargetRotY)) + std::abs(fTargetFullLength*std::cos(fTargetRotY)))+targetOffset;
-  //half size in direction transversal to the beam
+  //half size in x (transversal to the beam, in the rotation plane)
   fWorldSize = 1.5*(std::abs(fTargetSize/2.*std::cos(fTargetRotY)) + std::abs(fTargetFullLength*std::sin(fTargetRotY)));
+  //half size in y: the rotation is around Y, so the target keeps its full height
+  //(using the x half size here made the target stick out of the world above ~48 deg)
+  G4double worldSizeY = 1.5*fTargetSize/2.;
   
-  G4cout << G4endl << "** World size: " << fWorldLength/micrometer << "µm in beam direction, " << fWorldSize/micrometer << "µm transversal to it" << G4endl;
-  solidWorld= new G4Box("world",fWorldSize,fWorldSize,fWorldLength);
+  G4cout << G4endl << "** World size: " << fWorldLength/micrometer << "µm in beam direction, " << fWorldSize/micrometer << "µm (x) and " << worldSizeY/micrometer << "µm (y) transversal to it" << G4endl;
+  solidWorld= new G4Box("world",fWorldSize,worldSizeY,fWorldLength);
   logicWorld= new G4LogicalVolume( solidWorld, DefaultMater, "World", 0, 0, 0);
   //  Must place the World Physical volume unrotated at (0,0,0).
   physiWorld = new G4PVPlacement(0,               // no rotation
@@ -349,10 +421,11 @@ G4VPhysicalVolume* StopSimDetectorConstruction::Construct()
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
  
-void StopSimDetectorConstruction::setTargMat(G4String materialName, G4int no)
+G4bool StopSimDetectorConstruction::setTargMat(G4String materialName, G4int no)
 {
   // search the material by its name 
-  G4Material* pttoMaterial = G4Material::GetMaterial(materialName);  
+  G4Material* pttoMaterial = G4Material::GetMaterial(materialName, false);
+  if (!pttoMaterial) return false;
   if (pttoMaterial)
      {
 	      if(no==1){
@@ -388,6 +461,7 @@ void StopSimDetectorConstruction::setTargMat(G4String materialName, G4int no)
 	}else G4cout << "WRONG LAYER NUMBER CALLED FOR CHANGE OF TARGET MATERIAL! Called change of Layer "<<no<<", but Number of Layers is "<<this->GetLayerNumber()
 			<<"\n. Simulation can be run anyways, call with wrong layer number is ignored.\n"<< G4endl;
      }
+  return true;
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo.....

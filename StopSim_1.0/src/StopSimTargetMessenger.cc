@@ -52,7 +52,8 @@ StopSimTargetMessenger::StopSimTargetMessenger(StopSimDetectorConstruction* myDe
   TargSizeCmd->AvailableForStates(G4State_PreInit);
 
   TargLayerCmd = new G4UIcmdWithAnInteger("/StopSim/target/setLayerNumber", this);
-  TargLayerCmd->SetGuidance("Select Number of target layers (1-4)");
+  TargLayerCmd->SetGuidance("Select Number of target layers (1-5)");
+  TargLayerCmd->SetRange("choice>=1 && choice<=5");
   TargLayerCmd->SetParameterName("choice",false);
   TargLayerCmd->AvailableForStates(G4State_PreInit);
   
@@ -147,18 +148,31 @@ StopSimTargetMessenger::~StopSimTargetMessenger()
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
+void StopSimTargetMessenger::SetMaterial(G4UIcommand* command, const G4String& name, G4int layerNo)
+{
+  // an unknown material must not leave the layer silently at its old material
+  if (!myDetector->setTargMat(name, layerNo)) {
+    G4ExceptionDescription ed;
+    ed << "Material '" << name << "' for target layer " << layerNo << " is not defined. "
+       << "Define it first with /geometry/material/add (/geometry/material/list shows the known ones).";
+    command->CommandFailed(ed);
+  }
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
 void StopSimTargetMessenger::SetNewValue(G4UIcommand* command,G4String newValue)
 { 
   if( command == TargMat1Cmd )
-    { myDetector->setTargMat(newValue, 1);}
+    { SetMaterial(command, newValue, 1);}
   else if( command == TargMat2Cmd )
-    { myDetector->setTargMat(newValue, 2);}
+    { SetMaterial(command, newValue, 2);}
   else if( command == TargMat3Cmd )
-    { myDetector->setTargMat(newValue, 3);}
+    { SetMaterial(command, newValue, 3);}
   else if( command == TargMat4Cmd )
-    { myDetector->setTargMat(newValue, 4);}
+    { SetMaterial(command, newValue, 4);}
   else if( command == TargMat5Cmd )
-    { myDetector->setTargMat(newValue, 5);}
+    { SetMaterial(command, newValue, 5);}
   else if( command == TargLayerCmd )
     { myDetector->setLayerNumber(TargLayerCmd->GetNewIntValue(newValue));}
   else if ( command == TargThick1Cmd ) 

@@ -70,7 +70,7 @@ class StopSimDetectorConstruction : public G4VUserDetectorConstruction
                                     else if(i==5) return TargetMater5;
                                     else return NULL;};
      
-     void setTargMat(G4String, G4int);
+     G4bool setTargMat(G4String, G4int);   // false: no material of that name
 
      void setTargetSize (G4double value) { fTargetSize = value; };
      void setTarg1Thick(G4double value){ fTargetLength1 = value; };
@@ -129,7 +129,7 @@ class StopSimDetectorConstruction : public G4VUserDetectorConstruction
      G4double fTargetLength4;           // Full length of the target layer 4 (thickness)
      G4double fTargetLength5;           // Full length of the target layer 5 (thickness)
      G4double fTargetFullLength;	// Full length of the complete target (including all layers) (thickness)
-     G4double fWorldSize;            // latral size of  the world volume (sides in x and y direction)
+     G4double fWorldSize;            // half size of the world volume in x (y uses the target size)
      G4double fTargetSize;           // latral size of  the target (sides in x and y direction)
      G4double fTargetRotY;	       // rotation of the target around the y axis
      G4int layer;		       // number of target layers

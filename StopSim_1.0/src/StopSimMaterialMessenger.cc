@@ -94,24 +94,16 @@ void StopSimMaterialMessenger::SetNewValue (G4UIcommand* command,G4String newVal
     materialsManager->ListMaterial();
 
   } else if (command == AddCmd) {
-    G4double den, tem, pres ;
-    G4String state;
-    char mat[80], form[80], stat[10];
-    stat[0] = ' ';
-    tem = pres = -1.;
-    const char* t = newValue;
-    std::istringstream is(t);
+    G4double den = 0., tem = -1., pres = -1.;
+    std::string mat, form, stat;
+    std::istringstream is(newValue);
     is >>mat >>form >>den >>stat >> tem >> pres ;
-    G4String material=mat;
-    G4String formula=form;
-    if (pres == -1.) { 
-      state = "";
-    } else {
-      state = stat;
+    G4String state = (pres == -1.) ? G4String("") : G4String(stat);
+    if (!materialsManager->AddMaterial(mat,form,den*g/cm3,state,tem,pres)) {
+      G4ExceptionDescription ed;
+      ed << "Material " << mat << " could not be defined (see the message above).";
+      command->CommandFailed(ed);
     }
-    //    G4cout<< "stat = " <<state<< "tem = " << tem<< " pre = " << pres << G4endl;
-    //     tick *= G4UIcommand::ValueOf(unt);
-    materialsManager->AddMaterial(material,formula,den*g/cm3,state,tem,pres);
   }
 }
 ////////////////////////////////////////////////////////////////////////////////

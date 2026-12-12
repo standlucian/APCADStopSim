@@ -48,9 +48,13 @@ public:
 
 public:
 
-  void  AddMaterial (G4String, G4String, G4double, G4String, 
+  // false if the material could not be made (bad formula, state, ...);
+  // a name that already exists is only a warning (the old definition is kept)
+  G4bool AddMaterial (G4String, G4String, G4double, G4String, 
 		     G4double tem = CLHEP::STP_Temperature, 
 		     G4double pres = CLHEP::STP_Pressure);
+  // checks a formula like "H2-O" or "N0.78-O0.22" before anything is built
+  G4bool CheckFormula (const G4String& formula, G4String& why) const;
   G4Material* GetMaterial (G4int i)  {return Material[i];};
   G4Material* GetMaterial (G4String name)
     {return G4Material::GetMaterial(name);} ;

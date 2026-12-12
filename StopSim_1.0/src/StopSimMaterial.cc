@@ -26,6 +26,9 @@
 
 #include "StopSimMaterial.hh"
 #include "StopSimMaterialData.hh"
+#include <sstream>
+#include <cmath>
+#include <cstdlib>
 
 StopSimMaterial::StopSimMaterial ()
 {
@@ -80,17 +83,93 @@ StopSimMaterial::~StopSimMaterial ()
 }
 ////////////////////////////////////////////////////////////////////////////////
 //
-void StopSimMaterial::AddMaterial (G4String name, G4String formula, G4double density,
+G4bool StopSimMaterial::CheckFormula (const G4String& formula, G4String& why) const
+{
+  // Mirrors the parsing in AddMaterial, so that a bad formula is refused
+  // before a half-built G4Material ends up in the material table.
+  std::vector<std::string> tokens;
+  std::string f = formula;
+  size_t start = 0;
+  while (start <= f.size()) {
+    size_t end = f.find('-', start);
+    if (end == std::string::npos) end = f.size();
+    if (end > start) tokens.push_back(f.substr(start, end-start));
+    start = end + 1;
+  }
+  if (tokens.empty()) { why = "empty formula"; return false; }
+
+  G4int nCounts = 0, nFractions = 0;
+  G4double fractionSum = 0.;
+  for (size_t t = 0; t < tokens.size(); t++) {
+    const std::string& s = tokens[t];
+    size_t ll = s.find("("), lr = s.find(")");
+    std::string element;
+    if (ll == lr) {
+      size_t id = s.find_first_of("0123456789");
+      element = s.substr(0, id);
+      if (id != std::string::npos) {
+        std::string amount = s.substr(id);
+        if (atoi(amount.c_str()) >= 1) nCounts++;
+        else {
+          G4double frac = atof(amount.c_str());
+          if (!(frac > 0.)) { why = "bad amount in '" + s + "'"; return false; }
+          nFractions++;
+          fractionSum += frac;
+        }
+      } else nCounts++;
+      if (element.length() == 1) element.insert(0, " ");
+      G4bool found = false;
+      for (G4int i = 0; i < 109; i++) if (element == ELU[i]) { found = true; break; }
+      if (!found) { why = "unknown element in '" + s + "' (symbols are case sensitive, e.g. Cu)"; return false; }
+    } else {
+      element = s.substr(0, ll);
+      if (element.length() == 1) element.insert(0, " ");
+      G4bool found = false;
+      for (G4int i = 0; i < 110 && !found; i++)
+        if (element == ELU[i] || element == ELL[i] || element == EUU[i]) found = true;
+      if (!found) { why = "unknown element in '" + s + "'"; return false; }
+      nCounts++;
+    }
+  }
+  if (nCounts > 0 && nFractions > 0) {
+    why = "mixes atom counts and mass fractions";
+    return false;
+  }
+  if (nFractions > 0 && std::fabs(fractionSum - 1.) > 0.001) {
+    std::ostringstream os;
+    os << "mass fractions add up to " << fractionSum << ", not 1";
+    why = os.str();
+    return false;
+  }
+  return true;
+}
+////////////////////////////////////////////////////////////////////////////////
+//
+G4bool StopSimMaterial::AddMaterial (G4String name, G4String formula, G4double density,
 			      G4String state, G4double tem, G4double pres)
 {
   size_t i;
   for (i = 0; i<Material.size(); i++) {
     if (Material[i]->GetName() == name) {
       G4cerr <<" AddMaterial : material " <<name
-             <<" already exists." <<G4endl;
-      G4cerr <<"--> Command rejected." <<G4endl;
-      return;
+             <<" already exists; the new definition is ignored." <<G4endl;
+      return true;
     }
+  }
+  if (!(density > 0.)) {
+    G4cerr <<" AddMaterial : material " <<name <<": density must be > 0." <<G4endl;
+    return false;
+  }
+  G4String why;
+  if (!CheckFormula(formula, why)) {
+    G4cerr <<" AddMaterial : material " <<name <<", formula '" <<formula
+           <<"': " <<why <<"." <<G4endl;
+    return false;
+  }
+  if (state != "" && state != "solid" && state != "gas") {
+    G4cerr <<" AddMaterial : material " <<name <<": state must be 'solid' or 'gas', not '"
+           <<state <<"'." <<G4endl;
+    return false;
   }
   
   char *tokenPtr1 = NULL;
@@ -125,9 +204,10 @@ void StopSimMaterial::AddMaterial (G4String name, G4String formula, G4double den
 					   kStateGas, tem, pres );
   }
   if (aMaterial == 0) {
-    G4cerr <<" AddMaterial : Name " <<name <<"." <<G4endl;
+    G4cerr <<" AddMaterial : Name " <<name <<": a "<<state<<" needs a positive "
+           <<(state == "gas" ? "pressure" : "temperature") <<"." <<G4endl;
     G4cerr <<"--> Command failed." <<G4endl;
-    return;
+    return false;
   }
 
   sname=new char[strlen(formula)+1];
@@ -172,7 +252,7 @@ void StopSimMaterial::AddMaterial (G4String name, G4String formula, G4double den
         G4cerr <<"AddMaterial : Invalid element in material formula."
                <<element <<G4endl;
         G4cerr <<"--> Command rejected." <<G4endl;
-        return;
+        return false;   // cannot happen: CheckFormula refused it above
       }
 
       element     = ELU[i];
@@ -210,6 +290,7 @@ void StopSimMaterial::AddMaterial (G4String name, G4String formula, G4double den
   delete[] sname;
   
   Material.push_back(aMaterial);
+  return true;
   //G4cout <<" Material:" <<name <<" with formula: " <<formula <<" added! "
   //       <<G4endl;
 }
