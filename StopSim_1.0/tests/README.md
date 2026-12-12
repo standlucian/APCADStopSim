@@ -2,11 +2,12 @@
 
 Regression tests for the StopSim rewrite. Every change to StopSim is checked
 against `reference/` (and `reference_long/`), produced by the multithreaded
-Geant4 11.5 build (`bin/stopsim`), after the multithreading step (ROADMAP step
-4); any thread count reproduces them. The same code built against Geant4
-10.4.3 (`bin/stopsim-g4-10.4`, sequential) reproduces `reference_g4-10.4/` and
-`reference_long_g4-10.4/` exactly (unchanged since commit 7d85cf4); the
+Geant4 11.5 build (`bin/stopsim`); any thread count reproduces them. The same
+code built against Geant4 10.4.3 (`bin/stopsim-g4-10.4`, sequential)
+reproduces `reference_g4-10.4/` and `reference_long_g4-10.4/` exactly; the
 differences between the two versions are explained in ../ROADMAP.md (step 3).
+All four were last regenerated when the built-in materials moved to the
+Geant4 NIST densities (2026-12-12).
 
 ## Cases (`cases/`)
 

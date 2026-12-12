@@ -6,8 +6,6 @@
 ####       Target Setup	###
 ##################################
 
-### User-defined Materials:
-/geometry/material/add Europium Eu 5.240000
 
 /StopSim/target/setTargetSize 10. mm
 /StopSim/target/setLayerNumber 3

@@ -4,8 +4,6 @@
 ####       Target Setup	###
 ##################################
 
-### User-defined Materials:
-/geometry/material/add Nickel Ni 8.900000
 
 /StopSim/target/setTargetSize 10. mm
 /StopSim/target/setLayerNumber 1
