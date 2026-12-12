@@ -149,6 +149,22 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
            imported from macros)
    - [x] APCAD StopSim form: **Run** button (writes `<out>_run.mac`, launches
          `bin/stopsim` in the background, progress bar, Stop = graceful SIGINT)
+   - [x] Target audit before the drawing (2026-12-12):
+     - [x] StopSim: world volume has its own y half-size (the target stuck
+           out of it above ~48 deg rotation; overlap check now clean up to 89)
+     - [x] StopSim: unknown material in setMatN, a bad formula/state in
+           /geometry/material/add, or setLayerNumber outside 1-5 now stop the
+           macro (were: layer silently Lead, or a half-built material)
+     - [x] form: layers keep material/thickness when the layer count changes;
+           material checks as in StopSim; user materials removable; CsI, Air,
+           HeGold offered; gas densities written in full (%.10g); target
+           rotation limited to |rot| < 90 deg; CenterAtOrigin checkbox
+     - [x] built-in monoisotopic elements, in StopSim and the form, with
+           Geant4 NIST densities: Be, Sc, Mn, Co, As, Y, Nb, Rh, Pr, Tb, Ho,
+           Tm, Bi (Al and Au were there already)
+     - [x] form import: starts from StopSim's defaults, reads thickness units,
+           applies them with the layer's final material, and lists what
+           StopSim would ignore or refuse
    - [ ] APCAD StopSim form: **2D drawing of the target layers**
    - [ ] APCAD StopSim form: show the end-of-run summary and the diagnostics
          plots in the app after a run (from the StopSimReport and the

@@ -69,11 +69,11 @@ class TGraph;
 
 struct DefinedMaterial{
   string name;
-  Double_t dens;
-  Double_t temp;
-  Double_t pres;
+  Double_t dens = 0;     // g/cm3
+  Double_t temp = 0;     // K   (gas only)
+  Double_t pres = 0;     // Pa  (gas only)
   string form;
-  bool IsGas;
+  bool IsGas = false;
 };
 
 struct DEDXdata{
@@ -92,7 +92,8 @@ public:
   
   bool SetupMacro();
   
-  void LoadMacro();
+  void LoadMacro();                      // asks for the file
+  void LoadMacroFile(string fileName);
   void ProcessCommand(string cmd, char* arg1, char* arg2, char* arg3, char* arg4, char* arg5, char* arg6);
   
   void SaveMacro();
@@ -100,6 +101,10 @@ public:
   void SetLayerNum(Int_t num);
   
   void DefineMaterial();
+  
+  void RemoveMaterial();                 // remove the user material chosen in UserMatCombo
+  
+  void SelectUserMaterial(Int_t id);     // show a user material's definition in the fields
   
   void ToggleGasState();
   
@@ -223,7 +228,25 @@ private:
   
   static const string ELU[111];
   
-  int tMat1num, tMat2num, tMat3num, tMat4num, tMat5num;
+  // Target layers. The rows are rebuilt when the number of layers changes;
+  // these keep each layer's material and thickness (mg/cm2) meanwhile.
+  static const int kMaxLayers = 5;
+  string LayerMatName[kMaxLayers];
+  Double_t LayerThick[kMaxLayers];
+  void SaveLayerState();
+  void BuildLayerRows(int n);
+  void RefreshMaterialCombos();          // after Materials changed
+  int MaterialIndex(const string& name) const;   // -1 if unknown
+  bool CheckMaterial(const DefinedMaterial& m, string& why) const;
+  void ResetTarget();                    // before loading a macro
+  TGComboBox *UserMatCombo;
+  TGTextButton *RemMatButton;
+  TGCheckButton *TcenterCheck;           // /StopSim/target/CenterAtOrigin
+  
+  // macro import: what the macro set for each layer, applied after reading it
+  bool ImportMatSet[kMaxLayers], ImportThickSet[kMaxLayers];
+  Double_t ImportThickUm[kMaxLayers];
+  string ImportWarnings;
   bool killIn2, killIn3, tExitLimit, bExitLimit;
 
 };

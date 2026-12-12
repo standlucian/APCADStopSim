@@ -13,11 +13,13 @@
 #include "TColor.h"
 #include "TGFont.h"
 #include "TSystem.h"
+#include "TMath.h"
 #include <fcntl.h>
 #include <signal.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #include <iterator>
+#include <map>
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
@@ -49,53 +51,103 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
   MainWin = const_cast<TGWindow*>(main);
   rApp = reinterpret_cast<RootApp*>(const_cast<TGWindow*>(main));
   
-  tMat1num=0;
-  tMat2num=0;
-  tMat3num=0;
-  tMat4num=0;
-  tMat5num=0;
+  UserMatCombo=0; RemMatButton=0; TcenterCheck=0;
+  for(int i=0; i<kMaxLayers; i++){
+    LayerMatName[i]="Aluminium";
+    LayerThick[i]=1.;
+    ImportMatSet[i]=ImportThickSet[i]=false;
+    ImportThickUm[i]=0.;
+  }
   
-  //Predefined Materials
-  
-  aMat.name=stringify("Aluminium");
-  aMat.dens=2.7;
-  Materials.push_back(aMat);
-  
-  aMat.name=stringify("Carbon");
-  aMat.dens=2.26;
-  Materials.push_back(aMat);
-  
-  aMat.name=stringify("Copper");
-  aMat.dens=8.92;
-  Materials.push_back(aMat);
- 
-  aMat.name=stringify("Gadolinium");
-  aMat.dens=7.901;
-  Materials.push_back(aMat);
-  
-  aMat.name=stringify("Germanium");
-  aMat.dens=5.323;
-  Materials.push_back(aMat);
-  
-  aMat.name=stringify("Gold");
-  aMat.dens=19.32;
-  Materials.push_back(aMat);
-  
-  aMat.name=stringify("Lead");
-  aMat.dens=11.3;
-  Materials.push_back(aMat);
-  
-  aMat.name=stringify("Silicon");
-  aMat.dens=2.3290;
-  Materials.push_back(aMat);
-  
-  aMat.name=stringify("Tantalum");
-  aMat.dens=16.65;
-  Materials.push_back(aMat);
-  
-  aMat.name=stringify("Titanium");
-  aMat.dens=4.506;
-  Materials.push_back(aMat);
+  //Predefined Materials: the materials StopSim itself defines (StopSimMaterial.cc,
+  //StopSimDetectorConstruction.cc), with the same densities: keep them in step.
+  //Single elements: every element solid at room temperature and long-lived up to U,
+  //Geant4 NIST densities except the older entries (Al, C, Cu, Pb, ...) and Ni, Eu. They are not written
+  //to the macro. Vacuum is StopSim's world material and not offered here.
+  struct { const char* name; Double_t dens; bool gas; } preDef[] = {
+    {"Air", 0.00129, true},
+    {"Aluminium", 2.7, false},
+    {"Antimony", 6.691, false},
+    {"Arsenic", 5.73, false},
+    {"Barium", 3.5, false},
+    {"Beryllium", 1.848, false},
+    {"Bismuth", 9.747, false},
+    {"Boron", 2.37, false},
+    {"Cadmium", 8.65, false},
+    {"Caesium", 1.873, false},
+    {"Calcium", 1.55, false},
+    {"Carbon", 2.26, false},
+    {"Cerium", 6.657, false},
+    {"Chromium", 7.18, false},
+    {"Cobalt", 8.9, false},
+    {"Copper", 8.92, false},
+    {"CsI", 4.51, false},
+    {"Dysprosium", 8.55, false},
+    {"Erbium", 9.066, false},
+    {"Europium", 5.24, false},
+    {"Gadolinium", 7.901, false},
+    {"Gallium", 5.904, false},
+    {"Germanium", 5.323, false},
+    {"Gold", 19.32, false},
+    {"Hafnium", 13.31, false},
+    {"HeGold", 19.395, false},    // gold with 0.3853 % (by mass) 3He
+    {"Holmium", 8.795, false},
+    {"Indium", 7.31, false},
+    {"Iodine", 4.93, false},
+    {"Iridium", 22.42, false},
+    {"Iron", 7.874, false},
+    {"Lanthanum", 6.154, false},
+    {"Lead", 11.3, false},
+    {"Lithium", 0.534, false},
+    {"Lutetium", 9.84, false},
+    {"Magnesium", 1.74, false},
+    {"Manganese", 7.44, false},
+    {"Molybdenum", 10.22, false},
+    {"Neodymium", 6.9, false},
+    {"Nickel", 8.9, false},
+    {"Niobium", 8.57, false},
+    {"Osmium", 22.57, false},
+    {"Palladium", 12.02, false},
+    {"Phosphorus", 2.2, false},
+    {"Platinum", 21.45, false},
+    {"Potassium", 0.862, false},
+    {"Praseodymium", 6.71, false},
+    {"Rhenium", 21.02, false},
+    {"Rhodium", 12.41, false},
+    {"Rubidium", 1.532, false},
+    {"Ruthenium", 12.41, false},
+    {"Samarium", 7.46, false},
+    {"Scandium", 2.989, false},
+    {"Selenium", 4.5, false},
+    {"Silicon", 2.329, false},
+    {"Silver", 10.5, false},
+    {"Sodium", 0.971, false},
+    {"Strontium", 2.54, false},
+    {"Sulfur", 2.0, false},
+    {"Tantalum", 16.65, false},
+    {"Tellurium", 6.24, false},
+    {"Terbium", 8.229, false},
+    {"Thallium", 11.72, false},
+    {"Thorium", 11.72, false},
+    {"Thulium", 9.321, false},
+    {"Tin", 7.31, false},
+    {"Titanium", 4.506, false},
+    {"Tungsten", 19.3, false},
+    {"Uranium", 18.95, false},
+    {"Vanadium", 6.11, false},
+    {"Ytterbium", 6.73, false},
+    {"Yttrium", 4.469, false},
+    {"Zinc", 7.133, false},
+    {"Zirconium", 6.506, false},
+  };
+  for(auto &m : preDef){
+    aMat.name = m.name;
+    aMat.dens = m.dens;
+    aMat.IsGas = m.gas;
+    if(m.gas){ aMat.temp = 293.15; aMat.pres = 101325.; }
+    else { aMat.temp = 0; aMat.pres = 0; }
+    Materials.push_back(aMat);
+  }
   
   NoPreDefMat=Materials.size();
   
@@ -145,6 +197,12 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 		TrotLabel2->SetMargins(0,0,0,0);
 		TrotLabel2->SetWrapLength(-1);
 		TSetupHFrame->AddFrame(TrotLabel2, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+		TrotLabelNumber->SetToolTipText("Rotation of the target around the vertical (Y) axis.\nMust be between -90 and 90 deg (exclusive);\nfor the beam to enter through the last layer, reverse the layer order instead.");
+
+	TcenterCheck = new TGCheckButton(tSetupFrame,"Output positions relative to the target centre (off: to its front face)");
+	TcenterCheck->SetState(kButtonDown);   // StopSim's default
+	TcenterCheck->SetToolTipText("/StopSim/target/CenterAtOrigin: the reaction vertices in the output\nare given relative to the centre of the whole target (on)\nor to the point where the beam enters it (off).");
+	tSetupFrame->AddFrame(TcenterCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(22),UIS(2),UIS(4),UIS(2)));
 
 	TListFrame = new TGVerticalFrame(tSetupFrame,UIS(119),UIS(26),kVerticalFrame);
 	tSetupFrame->AddFrame(TListFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),UIS(2),UIS(2),UIS(2)));
@@ -194,7 +252,7 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 			TGHorizontalFrame *DefMatFormulaHFrame = new TGHorizontalFrame(TdefineGFrame,UIS(233),UIS(26),kHorizontalFrame);
 			TdefineGFrame->AddFrame(DefMatFormulaHFrame, new TGLayoutHints(kLHintsLeft| kLHintsTop,UIS(2),UIS(2),UIS(2),0));
 			
-				TGLabel *DefMatFormulaLabel = new TGLabel(DefMatFormulaHFrame,"Fomula (e.g. H2-O for water)");
+				TGLabel *DefMatFormulaLabel = new TGLabel(DefMatFormulaHFrame,"Formula (e.g. H2-O for water, N0.78-O0.22 by mass)");
 				DefMatFormulaLabel->SetTextJustify(36);
 				DefMatFormulaLabel->SetMargins(0,0,0,0);
 				DefMatFormulaLabel->SetWrapLength(-1);
@@ -245,9 +303,26 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 				DefMatPresUnitLabel->SetMargins(0,0,0,0);
 				DefMatPresUnitLabel->SetWrapLength(-1);
 			
-	DefMatButton = new TGTextButton(TdefineGFrame, "Add to List");
-	TdefineGFrame->AddFrame(DefMatButton, new TGLayoutHints(kLHintsLeft|kLHintsExpandX|kLHintsExpandY|kLHintsFillX|kLHintsFillY,UIS(30),UIS(30),UIS(10),UIS(5)));
-	DefMatButton->Connect("Clicked()","StopSim",this,"DefineMaterial()");
+	TGHorizontalFrame *DefMatButtonHFrame = new TGHorizontalFrame(TdefineGFrame,UIS(400),UIS(30),kHorizontalFrame);
+	TdefineGFrame->AddFrame(DefMatButtonHFrame, new TGLayoutHints(kLHintsLeft|kLHintsExpandX,UIS(2),UIS(2),UIS(10),UIS(5)));
+	
+		DefMatButton = new TGTextButton(DefMatButtonHFrame, "Add to List");
+		DefMatButtonHFrame->AddFrame(DefMatButton, new TGLayoutHints(kLHintsLeft|kLHintsCenterY|kLHintsExpandX,UIS(2),UIS(10),UIS(2),UIS(2)));
+		DefMatButton->Connect("Clicked()","StopSim",this,"DefineMaterial()");
+		
+		TGLabel *UserMatLabel = new TGLabel(DefMatButtonHFrame,"User materials:");
+		DefMatButtonHFrame->AddFrame(UserMatLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+		
+		UserMatCombo = new TGComboBox(DefMatButtonHFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
+		DefMatButtonHFrame->AddFrame(UserMatCombo, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+		UserMatCombo->Resize(UIS(100),UIS(22));
+		UserMatCombo->Connect("Selected(Int_t)", "StopSim", this, "SelectUserMaterial(Int_t)");
+		
+		RemMatButton = new TGTextButton(DefMatButtonHFrame, "Remove");
+		RemMatButton->SetToolTipText("Remove the user-defined material chosen on the left.\n(Choosing one also shows its definition above.)");
+		DefMatButtonHFrame->AddFrame(RemMatButton, new TGLayoutHints(kLHintsLeft|kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+		RemMatButton->Connect("Clicked()","StopSim",this,"RemoveMaterial()");
+		RefreshMaterialCombos();
 
 /// Beam Setup
 	bSetupFrame = TabFrame->AddTab("Beam");
@@ -1551,7 +1626,33 @@ void StopSim::CheckRun(){
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
+void StopSim::SaveLayerState(){
+  for(int i=0; i<nLayers && i<kMaxLayers; i++){
+    int sel = TmatCombo[i]->GetSelected();
+    if(sel>=0 && sel<(int)Materials.size()) LayerMatName[i] = Materials[sel].name;
+    LayerThick[i] = TthickNumber[i]->GetNumber();
+  }
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+int StopSim::MaterialIndex(const string& name) const{
+  for(unsigned int i=0; i<Materials.size(); i++) if(Materials[i].name == name) return i;
+  return -1;
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
 void StopSim::SetLayerNum(Int_t num){ 
+  SaveLayerState();   // keep what the existing rows show
+  BuildLayerRows(num+1);
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+void StopSim::BuildLayerRows(int n){
+  if(n<1) n=1;
+  if(n>kMaxLayers) n=kMaxLayers;
   // Remove the old layer rows. Deleting a parent frame first (as this code
   // used to) destroys the children's X windows behind their backs, and doing
   // it synchronously inside the combo box's own Selected() signal leaves
@@ -1568,7 +1669,7 @@ void StopSim::SetLayerNum(Int_t num){
     delete[] TthickLabel; delete[] TthickNumber; delete[] TthickUnitLabel;
   }
 
-  nLayers=num+1;
+  nLayers=n;
   
   THFrame = new TGHorizontalFrame *[nLayers];
   TmatCombo = new TGComboBox *[nLayers];
@@ -1601,7 +1702,9 @@ void StopSim::SetLayerNum(Int_t num){
 	  TmatCombo[i]->AddEntry(const_cast<char*>(Materials[k].name.c_str()),k);
 	}	
 	TmatCombo[i]->Resize(UIS(86),UIS(22));
-	TmatCombo[i]->Select(0);
+	int sel = MaterialIndex(LayerMatName[i]);
+	if(sel<0) sel = max(0, MaterialIndex("Aluminium"));
+	TmatCombo[i]->Select(sel, kFALSE);
 	
 	TthickLabel[i] = new TGLabel(THFrame[i],"Thickness:");
 	TthickLabel[i]->SetTextJustify(36);
@@ -1609,7 +1712,7 @@ void StopSim::SetLayerNum(Int_t num){
 	TthickLabel[i]->SetWrapLength(-1);
 	THFrame[i]->AddFrame(TthickLabel[i], new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(15),UIS(2),UIS(2),UIS(2)));
 	
-	TthickNumber[i] = new TGNumberEntryField(THFrame[i], -1, 1, TGNumberFormat::kNESReal,TGNumberFormat::kNEANonNegative);
+	TthickNumber[i] = new TGNumberEntryField(THFrame[i], -1, LayerThick[i], TGNumberFormat::kNESReal,TGNumberFormat::kNEANonNegative);
 	TthickNumber[i]->Resize(UIS(56),UIS(22));
 	THFrame[i]->AddFrame(TthickNumber[i], new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 	
@@ -1627,6 +1730,78 @@ void StopSim::SetLayerNum(Int_t num){
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
+void StopSim::RefreshMaterialCombos(){
+  // Entry ids are indices into Materials, so rebuild the lists and reselect by
+  // name. Callers must SaveLayerState() BEFORE changing Materials.
+  for(int i=0; i<nLayers; i++){
+    TmatCombo[i]->RemoveAll();
+    for(unsigned int k=0; k<Materials.size(); k++)
+      TmatCombo[i]->AddEntry(const_cast<char*>(Materials[k].name.c_str()),k);
+    int sel = MaterialIndex(LayerMatName[i]);
+    if(sel<0) sel = max(0, MaterialIndex("Aluminium"));
+    TmatCombo[i]->Select(sel, kFALSE);
+  }
+  if(UserMatCombo){
+    UserMatCombo->RemoveAll();
+    for(unsigned int k=NoPreDefMat; k<Materials.size(); k++)
+      UserMatCombo->AddEntry(const_cast<char*>(Materials[k].name.c_str()),k);
+    if(Materials.size()>NoPreDefMat) UserMatCombo->Select(Materials.size()-1, kFALSE);
+    RemMatButton->SetEnabled(Materials.size()>NoPreDefMat);
+  }
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+bool StopSim::CheckMaterial(const DefinedMaterial& m, string& why) const{
+  // the same checks StopSim makes (StopSimMaterial::AddMaterial/CheckFormula)
+  if(m.name.empty()){ why = "The material needs a name."; return false; }
+  if(m.name.find_first_of(" \t") != string::npos){ why = "The material name must not contain spaces."; return false; }
+  if(m.name == "Vacuum"){ why = "'Vacuum' is StopSim's world material; choose another name."; return false; }
+  if(m.form.empty()){ why = "The material needs a formula, e.g. H2-O for water."; return false; }
+  if(m.form.find_first_of(" \t") != string::npos){ why = "The formula must not contain spaces; separate the elements with '-', e.g. H2-O."; return false; }
+  if(!(m.dens > 0)){ why = "The density must be larger than 0."; return false; }
+  if(m.IsGas && !(m.temp > 0 && m.pres > 0)){ why = "A gas needs a positive temperature and pressure."; return false; }
+  
+  int nCounts=0, nFractions=0;
+  double fractionSum=0;
+  size_t start=0;
+  while(start <= m.form.size()){
+    size_t end = m.form.find('-', start);
+    if(end == string::npos) end = m.form.size();
+    if(end > start){
+      string tok = m.form.substr(start, end-start);
+      size_t ll = tok.find('(');
+      string el;
+      if(ll == string::npos && tok.find(')') == string::npos){
+        size_t id = tok.find_first_of("0123456789");
+        el = tok.substr(0, id);
+        if(id == string::npos || atoi(tok.substr(id).c_str()) >= 1) nCounts++;
+        else{
+          double f = atof(tok.substr(id).c_str());
+          if(!(f > 0)){ why = "Bad amount in '" + tok + "'."; return false; }
+          nFractions++; fractionSum += f;
+        }
+      }else{ el = tok.substr(0, ll); nCounts++; }
+      bool found=false;
+      for(int i=1; i<=109; i++){   // ELU[0] is blank, ELU[110] is not an element
+        if(ll == string::npos ? (el == ELU[i]) : (TString(el.c_str()).EqualTo(ELU[i].c_str(), TString::kIgnoreCase))){ found=true; break; }
+      }
+      if(!found){ why = "Unknown element in '" + tok + "' (symbols are case sensitive, e.g. Cu)."; return false; }
+    }
+    start = end+1;
+  }
+  if(nCounts==0 && nFractions==0){ why = "The formula has no elements."; return false; }
+  if(nCounts>0 && nFractions>0){ why = "The formula mixes atom counts (H2-O) and mass fractions (N0.78-O0.22)."; return false; }
+  if(nFractions>0 && fabs(fractionSum-1.) > 0.001){
+    char msg[200];
+    sprintf(msg, "The mass fractions add up to %g, not 1.", fractionSum);
+    why = msg; return false;
+  }
+  return true;
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
 void StopSim::DefineMaterial(){
   DefinedMaterial aMat;
   aMat.name = stringify(DefMatNameEntry->GetText());
@@ -1638,17 +1813,75 @@ void StopSim::DefineMaterial(){
     aMat.IsGas = true;
   }else aMat.IsGas = false;
   
-  for(unsigned int i=0; i<Materials.size(); i++){
-    if(Materials[i].name == aMat.name){
-      new ShowMessage(gClient->GetRoot(), MainWin, (char*) "A Material with this name already exists!");
+  if(MaterialIndex(aMat.name) >= 0){
+    new ShowMessage(gClient->GetRoot(), MainWin, (char*) "A Material with this name already exists!");
+    return;
+  }
+  string why;
+  if(!CheckMaterial(aMat, why)){
+    new ShowMessage(gClient->GetRoot(), MainWin, const_cast<char*>(why.c_str()));
+    return;
+  }
+  
+  SaveLayerState();
+  Materials.push_back(aMat);
+  RefreshMaterialCombos();
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+void StopSim::SelectUserMaterial(Int_t id){
+  if(id < (int)NoPreDefMat || id >= (int)Materials.size()) return;
+  const DefinedMaterial &m = Materials[id];
+  DefMatNameEntry->SetText(m.name.c_str());
+  DefMatFormEntry->SetText(m.form.c_str());
+  DefMatDensEntry->SetNumber(m.dens);
+  if(m.IsGas){
+    DefMatTempEntry->SetNumber(m.temp);
+    DefMatPresEntry->SetNumber(m.pres);
+  }
+  if(m.IsGas != DefMatGasRadio->IsDown()){
+    DefMatGasRadio->SetState(m.IsGas ? kButtonDown : kButtonUp);
+    DefMatSolidRadio->SetState(m.IsGas ? kButtonUp : kButtonDown);
+    ToggleGasState();
+  }
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+void StopSim::RemoveMaterial(){
+  int id = UserMatCombo->GetSelected();
+  if(id < (int)NoPreDefMat || id >= (int)Materials.size()) return;
+  for(int i=0; i<nLayers; i++){
+    if(TmatCombo[i]->GetSelected() == id){
+      char msg[300];
+      sprintf(msg, "Material %s is used by layer %i.\nChoose another material for that layer first.", Materials[id].name.c_str(), i+1);
+      new ShowMessage(gClient->GetRoot(), MainWin, msg);
       return;
     }
   }
-  
-  Materials.push_back(aMat);
-  for(int i=0; i<nLayers; i++){
-     TmatCombo[i]->AddEntry(const_cast<char*>((Materials.back()).name.c_str()),Materials.size()-1);
+  SaveLayerState();
+  Materials.erase(Materials.begin()+id);
+  RefreshMaterialCombos();
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+void StopSim::ResetTarget(){
+  // StopSim's defaults for everything a macro may leave out
+  Materials.resize(NoPreDefMat);
+  for(int i=0; i<kMaxLayers; i++){
+    LayerMatName[i]="Aluminium";
+    LayerThick[i]=1.;
+    ImportMatSet[i]=ImportThickSet[i]=false;
+    ImportThickUm[i]=0.;
   }
+  ImportWarnings.clear();
+  TnumCombo->Select(0, kFALSE);
+  BuildLayerRows(1);
+  RefreshMaterialCombos();
+  TrotLabelNumber->SetNumber(0);
+  TcenterCheck->SetState(kButtonDown);
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -2246,11 +2479,27 @@ bool StopSim::SetupMacro(){
   if(Materials.size()>NoPreDefMat)  macro.append("\n### User-defined Materials:\n");
   
   for(unsigned int i=NoPreDefMat; i<Materials.size(); i++){
-    if(Materials[i].IsGas) sprintf(tmp, "/geometry/material/add %s %s %f gas %f %f\n", const_cast<char*>(Materials[i].name.c_str()), const_cast<char*>(Materials[i].form.c_str()), Materials[i].dens, Materials[i].temp, Materials[i].pres);
-    else sprintf(tmp, "/geometry/material/add %s %s %f\n", const_cast<char*>(Materials[i].name.c_str()), const_cast<char*>(Materials[i].form.c_str()), Materials[i].dens);    
+    // %.10g: a gas density like 1.66e-7 g/cm3 must not be rounded to 0.000000
+    if(Materials[i].IsGas) sprintf(tmp, "/geometry/material/add %s %s %.10g gas %.10g %.10g\n", const_cast<char*>(Materials[i].name.c_str()), const_cast<char*>(Materials[i].form.c_str()), Materials[i].dens, Materials[i].temp, Materials[i].pres);
+    else sprintf(tmp, "/geometry/material/add %s %s %.10g\n", const_cast<char*>(Materials[i].name.c_str()), const_cast<char*>(Materials[i].form.c_str()), Materials[i].dens);    
     macro.append(tmp);
   }
   macro.append("\n");
+  
+  //check the target before writing it
+  Double_t rotY = TrotLabelNumber->GetNumber();
+  if(!(fabs(rotY) < 90.)){
+    new ShowMessage(gClient->GetRoot(), MainWin, (char*) "The target rotation must be between -90 and 90 deg.\nFor the beam to enter through the last layer, reverse the layer order instead.");
+    return false;
+  }
+  for(int i=0; i<nLayers; i++){
+    if(!(TthickNumber[i]->GetNumber() > 0)){
+      char msg[200];
+      sprintf(msg, "Layer %i has no thickness. Give it a thickness above 0,\nor reduce the number of layers.", i+1);
+      new ShowMessage(gClient->GetRoot(), MainWin, msg);
+      return false;
+    }
+  }
   
   //proper transversal size of the target:
   if(BSizeCheck->IsDown()){
@@ -2278,7 +2527,8 @@ bool StopSim::SetupMacro(){
 	Double_t WX=2*((BWidthXNumber->GetNumber())*WXunitFac + 7*(BSigmaXNumber->GetNumber())*SXunitFac);
 	Double_t WY=2*((BWidthYNumber->GetNumber())*WYunitFac + 7*(BSigmaYNumber->GetNumber())*SYunitFac);
 	
-	Double_t NeedeWidth=max(10., 1.5*max(WX, WY)/cos(TrotLabelNumber->GetNumber()*3.141586/180.));
+	// the rotation around Y shortens the target's extent in x by cos(rotY)
+	Double_t NeedeWidth=max(10., 1.5*max(WX, WY)/fabs(cos(rotY*TMath::Pi()/180.)));
 	
 	sprintf(tmp, "/StopSim/target/setTargetSize %f mm\n", NeedeWidth);
 	macro.append(tmp);
@@ -2290,12 +2540,14 @@ bool StopSim::SetupMacro(){
   for(int i=0; i<nLayers; i++){
 	sprintf(tmp, "/StopSim/target/setMat%i %s\n", i+1, const_cast<char*>(Materials[TmatCombo[i]->GetSelected()].name.c_str()));
 	macro.append(tmp);
-	sprintf(tmp, "/StopSim/target/setThickness%i %f %s\n", i+1, 10*TthickNumber[i]->GetNumber()/Materials[TmatCombo[i]->GetSelected()].dens," micrometer");
+	sprintf(tmp, "/StopSim/target/setThickness%i %.10g %s\n", i+1, 10*TthickNumber[i]->GetNumber()/Materials[TmatCombo[i]->GetSelected()].dens,"micrometer");
 	macro.append(tmp);
   }
   
-  sprintf(tmp, "/StopSim/target/setTargetRotY %f deg\n", TrotLabelNumber->GetNumber());
+  sprintf(tmp, "/StopSim/target/setTargetRotY %f deg\n", rotY);
   macro.append(tmp);
+  
+  macro.append(TcenterCheck->IsDown() ? "/StopSim/target/CenterAtOrigin true\n" : "/StopSim/target/CenterAtOrigin false\n");
   
   macro.append("\n\n");
   macro.append("##################################\n");
@@ -2688,12 +2940,20 @@ void StopSim::LoadMacro(){
       fi.fIniDir    = StrDup(dir);
       new TGFileDialog(fClient->GetRoot(), this, kFDOpen, &fi);
       if(! fi.fFilename) return; //no file? cancel here.
-	   
+      LoadMacroFile(fi.fFilename);
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+void StopSim::LoadMacroFile(string tmp_string){
       ifstream fs; 
 
-      string tmp_string(fi.fFilename);
-      
+
       fs.open(const_cast<char*>(tmp_string.c_str())); // data file
+      if(!fs.is_open()){
+	new ShowMessage(gClient->GetRoot(), MainWin, (char*) "Cannot open the macro file.");
+	return;
+      }
       
       string OneLine;
       
@@ -2717,6 +2977,7 @@ void StopSim::LoadMacro(){
       BreacCheck->SetState(kButtonUp);
       ToggleReactionTarget();
       RunThreadsNumber->SetNumber(0);   // all threads unless the macro sets /run/numberOfThreads
+      ResetTarget();                    // StopSim's target defaults; drops user materials
       pTransferAboveMaxCombo->Select(0);
       pTransferTableAngleCombo->Select(0);
       
@@ -2757,13 +3018,35 @@ void StopSim::LoadMacro(){
       }
   
       //settings after full macro was read
+      
+      // target layers: what StopSim would use for what the macro leaves out
+      for(int i=0; i<nLayers; i++){
+	char msg[300];
+	if(!ImportMatSet[i]){
+	  TmatCombo[i]->Select(MaterialIndex("Lead"), kFALSE);
+	  sprintf(msg, "Layer %i: the macro sets no material; StopSim then uses Lead.\n", i+1);
+	  ImportWarnings += msg;
+	}
+	if(!ImportThickSet[i]){
+	  ImportThickUm[i] = 100.;
+	  sprintf(msg, "Layer %i: the macro sets no thickness; StopSim then uses 0.1 mm.\n", i+1);
+	  ImportWarnings += msg;
+	}
+	// mg/cm2 = um * (g/cm3) / 10, with the layer's final material
+	TthickNumber[i]->SetNumber(ImportThickUm[i]*Materials[TmatCombo[i]->GetSelected()].dens/10.);
+      }
+      SaveLayerState();
       if(killIn2==false && killIn3==false) oKillTrackCombo->Select(0);
       else if (killIn2==true) oKillTrackCombo->Select(1);
       else if(killIn2==false && killIn3==true) oKillTrackCombo->Select(2);
       
       if(tExitLimit) oTExitAngle->SetState(kButtonDown);
       if(bExitLimit) oBExitAngle->SetState(kButtonDown);
-  
+      
+      if(!ImportWarnings.empty()){
+	string msg = "The macro was loaded, with these remarks:\n\n" + ImportWarnings;
+	new ShowMessage(gClient->GetRoot(), MainWin, const_cast<char*>(msg.c_str()));
+      }
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -2777,89 +3060,86 @@ void StopSim::ProcessCommand(string cmd, char* arg1, char* arg2, char* arg3, cha
 	aMat.name = string(arg1);
 	aMat.form = string(arg2);
 	aMat.dens=  atof(arg3);
-	if(string(arg4)=="gas"){
+	// StopSim reads a state only when a pressure follows it
+	if(string(arg4)=="gas" && string(arg6)!=""){
 	  aMat.IsGas = true;
 	  aMat.temp = atof(arg5);
 	  aMat.pres = atof(arg6);
 	}else aMat.IsGas = false;
 	
-	for(unsigned int i=0; i<Materials.size(); i++){
-	  if(Materials[i].name == aMat.name){
-	    if((Materials[i].form == aMat.form) && (Materials[i].dens== aMat.dens) && (Materials[i].IsGas == aMat.IsGas) && (Materials[i].temp == aMat.temp) && (Materials[i].pres == aMat.pres)){ 
-	      //material identical to the existing one, all fine
-	    }else{
-	      //overwrite material properties
-	      Materials[i].form = aMat.form;
-	      Materials[i].dens= aMat.dens;
-	      Materials[i].IsGas = aMat.IsGas;
-	      Materials[i].temp = aMat.temp;
-	      Materials[i].pres = aMat.pres;
-	      char msg[512];
-	      sprintf(msg, "Material %s was replaced by the definition in imported macro file", arg1);
-	      new ShowMessage(gClient->GetRoot(), MainWin, msg);
-	    }
-	    return;
+	char msg[600];
+	int known = MaterialIndex(aMat.name);
+	if(known >= 0){
+	  // StopSim keeps the first definition of a name and ignores the new one
+	  const DefinedMaterial &k = Materials[known];
+	  if(k.form != aMat.form || k.dens != aMat.dens || k.IsGas != aMat.IsGas){
+	    sprintf(msg, "Material %s is defined again; StopSim keeps the %s definition (%g g/cm3).\n", arg1, known < (int)NoPreDefMat ? "built-in" : "first", k.dens);
+	    ImportWarnings += msg;
 	  }
+	  return;
 	}
-	
-	Materials.push_back(aMat);   
+	string why;
+	if(!CheckMaterial(aMat, why)){
+	  snprintf(msg, sizeof(msg), "Material %s is not loaded, StopSim would refuse it: %s\n", arg1, why.c_str());
+	  ImportWarnings += msg;
+	  return;
+	}
+	SaveLayerState();
+	Materials.push_back(aMat);
+	RefreshMaterialCombos();
  }else if(cmd == "/StopSim/target/setLayerNumber"){
-    TnumCombo->Select(atoi(arg1)-1);
- }else if(cmd == "/StopSim/target/setMat1"){
-    for(unsigned int i=0; i<Materials.size(); i++){
-      if(Materials[i].name == arg1){
-	TmatCombo[0]->Select(i);
-	tMat1num=i;
-	break;
-      }
+    int n = atoi(arg1);
+    if(n < 1 || n > kMaxLayers){
+      char msg[200];
+      sprintf(msg, "setLayerNumber %s is out of range (1-5); StopSim would stop here.\n", arg1);
+      ImportWarnings += msg;
+      return;
     }
- }else if(cmd == "/StopSim/target/setMat2"){
-    for(unsigned int i=0; i<Materials.size(); i++){
-      if(Materials[i].name == arg1){
-	TmatCombo[1]->Select(i);
-	tMat2num=i;
-	break;
-      }
+    TnumCombo->Select(n-1);   // rebuilds the rows (SetLayerNum)
+ }else if(cmd.compare(0, 22, "/StopSim/target/setMat") == 0 && cmd.size() == 23 && cmd[22] >= '1' && cmd[22] <= '5'){
+    int layer = cmd[22]-'1';
+    char msg[300];
+    int k = MaterialIndex(arg1);
+    if(k < 0){
+      sprintf(msg, "Layer %i: material '%s' is not defined; StopSim would stop here.\n", layer+1, arg1);
+      ImportWarnings += msg;
+    }else if(layer >= nLayers){
+      sprintf(msg, "Layer %i: material %s comes before the layer number allows %i layers; StopSim ignores it.\n", layer+1, arg1, layer+1);
+      ImportWarnings += msg;
+    }else{
+      TmatCombo[layer]->Select(k, kFALSE);
+      ImportMatSet[layer] = true;
     }
- }else if(cmd == "/StopSim/target/setMat3"){
-    for(unsigned int i=0; i<Materials.size(); i++){
-      if(Materials[i].name == arg1){
-	TmatCombo[2]->Select(i);
-	tMat3num=i;
-	break;
-      }
+ }else if(cmd.compare(0, 28, "/StopSim/target/setThickness") == 0 && cmd.size() == 29 && cmd[28] >= '1' && cmd[28] <= '5'){
+    int layer = cmd[28]-'1';
+    // Geant4 length units -> um
+    static const map<string, double> toUm = {
+      {"um",1.}, {"micrometer",1.}, {"nm",1e-3}, {"nanometer",1e-3}, {"Ang",1e-4}, {"angstrom",1e-4},
+      {"fm",1e-9}, {"fermi",1e-9}, {"mm",1e3}, {"millimeter",1e3}, {"cm",1e4}, {"centimeter",1e4},
+      {"m",1e6}, {"meter",1e6}, {"km",1e9}, {"kilometer",1e9}};
+    auto u = toUm.find(string(arg2));
+    if(u == toUm.end()){
+      char msg[300];
+      sprintf(msg, "Layer %i: thickness unit '%s' is not a length unit; the thickness is not loaded.\n", layer+1, arg2);
+      ImportWarnings += msg;
+    }else{
+      ImportThickUm[layer] = atof(arg1)*u->second;
+      ImportThickSet[layer] = true;
     }
- }else if(cmd == "/StopSim/target/setMat4"){
-    for(unsigned int i=0; i<Materials.size(); i++){
-      if(Materials[i].name == arg1){
-	TmatCombo[3]->Select(i);
-	tMat4num=i;
-	break;
-      }
-    }
- }else if(cmd == "/StopSim/target/setMat5"){
-    for(unsigned int i=0; i<Materials.size(); i++){
-      if(Materials[i].name == arg1){
-	TmatCombo[4]->Select(i);
-	tMat5num=i;
-	break;
-      }
-    }
- }else if(cmd == "/StopSim/target/setThickness1"){
-      TthickNumber[0]->SetNumber(atof(arg1)*Materials[tMat1num].dens/10);
- }else if(cmd == "/StopSim/target/setThickness2"){
-      TthickNumber[1]->SetNumber(atof(arg1)*Materials[tMat2num].dens/10);
- }else if(cmd == "/StopSim/target/setThickness3"){
-      TthickNumber[2]->SetNumber(atof(arg1)*Materials[tMat3num].dens/10);
- }else if(cmd == "/StopSim/target/setThickness4"){
-      TthickNumber[3]->SetNumber(atof(arg1)*Materials[tMat4num].dens/10);
- }else if(cmd == "/StopSim/target/setThickness5"){
-      TthickNumber[4]->SetNumber(atof(arg1)*Materials[tMat5num].dens/10);
  }else if(cmd == "/StopSim/target/setTargetRotY"){
       double rot=atof(arg1);
-      if(string(arg2)=="rad") rot*=180./3.14159;
-      else if(string(arg2)=="mrad") rot*=180./3.14159/1000.;
+      string unit(arg2);
+      if(unit=="rad" || unit=="radian") rot*=180./TMath::Pi();
+      else if(unit=="mrad" || unit=="milliradian") rot*=180./TMath::Pi()/1000.;
+      else if(unit!="deg" && unit!="degree"){
+	ImportWarnings += "Target rotation: unit '" + unit + "' is not an angle unit; taken as deg.\n";
+      }
+      if(!(fabs(rot) < 90.)) ImportWarnings += "Target rotation is outside -90..90 deg; the form will not write it like this.\n";
       TrotLabelNumber->SetNumber(rot);
+ }else if(cmd == "/StopSim/target/CenterAtOrigin"){
+      string v(arg1);
+      bool on = !(v=="false" || v=="0" || v=="False" || v=="FALSE");
+      TcenterCheck->SetState(on ? kButtonDown : kButtonUp);
  }else if(cmd == "/StopSim/phys/SelectPhysics"){
    if(string(arg1) == "coulex"){
      pUseTransfer->SetState(kButtonUp);
@@ -3287,6 +3567,7 @@ void StopSim::SetSRIMfile(){
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
 void StopSim::SelectSRIMtarget(int i){
+ if(TmatComboSRIM->GetSelected() < 0 || TmatComboSRIM->GetSelected() >= (int)Materials.size()) return;   // material removed meanwhile
  SRIMtargetText->SetText(const_cast<char*>(Materials[TmatComboSRIM->GetSelected()].name.c_str()));  
 } 
 
