@@ -233,7 +233,9 @@ G4VPhysicalVolume* StopSimDetectorConstruction::Construct()
   //it will be substracted from the reaction vertices
   //--> output data looks like center of the target was at the origin
   histo->SetTargetCenterOffset(targetOffset);
-  if(CenterTarget) histo->SetTargetCenterOffset(targetOffset+0.5*fTargetFullLength);
+  // centre: the middle of the target along the beam axis (x=0), which crosses
+  // the layers over fTargetFullLength/cos(rotation), not fTargetFullLength
+  if(CenterTarget) histo->SetTargetCenterOffset(targetOffset+0.5*fTargetFullLength/std::cos(fTargetRotY));
   else histo->SetTargetCenterOffset(targetOffset);
   
   
