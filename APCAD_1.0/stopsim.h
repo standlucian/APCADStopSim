@@ -106,6 +106,8 @@ public:
   
   void SelectUserMaterial(Int_t id);     // show a user material's definition in the fields
   
+  void DrawTarget();                     // redraw the 2D view of the target (Target tab)
+  
   void ToggleGasState();
   
   void ToggleGauss();
@@ -239,6 +241,10 @@ private:
   int MaterialIndex(const string& name) const;   // -1 if unknown
   bool CheckMaterial(const DefinedMaterial& m, string& why) const;
   void ResetTarget();                    // before loading a macro
+  void BeamSpotMm(Double_t &halfX, Double_t &sigX, Double_t &halfY, Double_t &sigY);
+  Double_t TargetSizeMm(Double_t rotY);  // what setTargetSize is given
+  TRootEmbeddedCanvas *TdrawECanvas;     // 2D drawing of the target
+  bool TargetDrawReady;                  // set at the end of the constructor
   TGComboBox *UserMatCombo;
   TGTextButton *RemMatButton;
   TGCheckButton *TcenterCheck;           // /StopSim/target/CenterAtOrigin

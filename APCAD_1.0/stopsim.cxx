@@ -14,6 +14,12 @@
 #include "TGFont.h"
 #include "TSystem.h"
 #include "TMath.h"
+#include "TCanvas.h"
+#include "TLine.h"
+#include "TBox.h"
+#include "TArrow.h"
+#include "TPolyLine.h"
+#include "TLatex.h"
 #include <fcntl.h>
 #include <signal.h>
 #include <sys/wait.h>
@@ -51,7 +57,7 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
   MainWin = const_cast<TGWindow*>(main);
   rApp = reinterpret_cast<RootApp*>(const_cast<TGWindow*>(main));
   
-  UserMatCombo=0; RemMatButton=0; TcenterCheck=0;
+  UserMatCombo=0; RemMatButton=0; TcenterCheck=0; TdrawECanvas=0; TargetDrawReady=false;
   for(int i=0; i<kMaxLayers; i++){
     LayerMatName[i]="Aluminium";
     LayerThick[i]=1.;
@@ -197,6 +203,7 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 		TrotLabel2->SetMargins(0,0,0,0);
 		TrotLabel2->SetWrapLength(-1);
 		TSetupHFrame->AddFrame(TrotLabel2, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+		TrotLabelNumber->Connect("TextChanged(char*)", "StopSim", this, "DrawTarget()");
 		TrotLabelNumber->SetToolTipText("Rotation of the target around the vertical (Y) axis.\nMust be between -90 and 90 deg (exclusive);\nfor the beam to enter through the last layer, reverse the layer order instead.");
 
 	TcenterCheck = new TGCheckButton(tSetupFrame,"Output positions relative to the target centre (off: to its front face)");
@@ -214,6 +221,11 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 	TdefineGFrame->SetLayoutManager(new TGVerticalLayout(TdefineGFrame));
 	TdefineGFrame->Resize(UIS(672),UIS(280));
 	tSetupFrame->AddFrame(TdefineGFrame, new TGLayoutHints(kLHintsLeft | kLHintsBottom | kLHintsExpandX,UIS(5),UIS(5),UIS(2),UIS(2)));
+	
+	// 2D drawing of the target (top view), right above "Define Material"
+	TdrawECanvas = new TRootEmbeddedCanvas("TargetDrawing", tSetupFrame, UIS(430), UIS(118));
+	TabFrame->Connect("Selected(Int_t)", "StopSim", this, "DrawTarget()");   // beam settings live on another tab
+	tSetupFrame->AddFrame(TdrawECanvas, new TGLayoutHints(kLHintsLeft | kLHintsBottom | kLHintsExpandX,UIS(5),UIS(5),UIS(2),UIS(2)));
 	
 		// horizontal frame
 		TGHorizontalFrame *DefMatHFrame = new TGHorizontalFrame(TdefineGFrame,UIS(368),UIS(64),kHorizontalFrame);
@@ -265,7 +277,7 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 				DefMatFormulaHFrame->AddFrame(DefMatFormEntry, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(10),UIS(2),UIS(2),0));
 				
 			// horizontal frame
-			TGHorizontalFrame *DefMatStateHFrame = new TGHorizontalFrame(TdefineGFrame,UIS(370),UIS(50),kHorizontalFrame|kFixedSize);
+			TGHorizontalFrame *DefMatStateHFrame = new TGHorizontalFrame(TdefineGFrame,UIS(370),UIS(30),kHorizontalFrame|kFixedSize);
 			TdefineGFrame->AddFrame(DefMatStateHFrame, new TGLayoutHints(kLHintsLeft| kLHintsTop,0,0,0,0));
 			
 				TGButtonGroup *DefMatStateBGroup = new TGButtonGroup(DefMatStateHFrame,328,26,kHorizontalFrame);
@@ -1431,6 +1443,9 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
   //don't show the transfer and CLX setup unless the checkbox is marked
   ToggleCLX();
   ToggleTransfer();
+  
+  TargetDrawReady = true;   // every widget the drawing reads exists now
+  DrawTarget();
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -1705,6 +1720,7 @@ void StopSim::BuildLayerRows(int n){
 	int sel = MaterialIndex(LayerMatName[i]);
 	if(sel<0) sel = max(0, MaterialIndex("Aluminium"));
 	TmatCombo[i]->Select(sel, kFALSE);
+	TmatCombo[i]->Connect("Selected(Int_t)", "StopSim", this, "DrawTarget()");
 	
 	TthickLabel[i] = new TGLabel(THFrame[i],"Thickness:");
 	TthickLabel[i]->SetTextJustify(36);
@@ -1714,6 +1730,7 @@ void StopSim::BuildLayerRows(int n){
 	
 	TthickNumber[i] = new TGNumberEntryField(THFrame[i], -1, LayerThick[i], TGNumberFormat::kNESReal,TGNumberFormat::kNEANonNegative);
 	TthickNumber[i]->Resize(UIS(56),UIS(22));
+	TthickNumber[i]->Connect("TextChanged(char*)", "StopSim", this, "DrawTarget()");
 	THFrame[i]->AddFrame(TthickNumber[i], new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 	
 	TthickUnitLabel[i] = new TGLabel(THFrame[i],"mg/cm2");
@@ -1726,6 +1743,7 @@ void StopSim::BuildLayerRows(int n){
     Layout();
     tSetupFrame->MapSubwindows();
     MapWindow();
+    DrawTarget();
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -1748,6 +1766,7 @@ void StopSim::RefreshMaterialCombos(){
     if(Materials.size()>NoPreDefMat) UserMatCombo->Select(Materials.size()-1, kFALSE);
     RemMatButton->SetEnabled(Materials.size()>NoPreDefMat);
   }
+  DrawTarget();
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -1784,7 +1803,8 @@ bool StopSim::CheckMaterial(const DefinedMaterial& m, string& why) const{
       }else{ el = tok.substr(0, ll); nCounts++; }
       bool found=false;
       for(int i=1; i<=109; i++){   // ELU[0] is blank, ELU[110] is not an element
-        if(ll == string::npos ? (el == ELU[i]) : (TString(el.c_str()).EqualTo(ELU[i].c_str(), TString::kIgnoreCase))){ found=true; break; }
+        TString sym = ELU[i].c_str(); sym = sym.Strip(TString::kBoth);   // ELU has " W"
+        if(ll == string::npos ? (TString(el.c_str()) == sym) : (TString(el.c_str()).EqualTo(sym, TString::kIgnoreCase))){ found=true; break; }
       }
       if(!found){ why = "Unknown element in '" + tok + "' (symbols are case sensitive, e.g. Cu)."; return false; }
     }
@@ -2461,6 +2481,200 @@ void StopSim::SaveMacro(){
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
+void StopSim::DrawTarget(){
+  // Top view of the target as StopSim builds it (StopSimDetectorConstruction):
+  // beam along +z (to the right), x upwards, y out of the screen. The layers
+  // are a stack of square slabs whose normal is (x,z) = (-sin rot, cos rot);
+  // layer 1 is hit first. Thin layers are drawn thicker than they are
+  // (marked in the drawing); the legend gives the real thicknesses.
+  if(!TargetDrawReady || nLayers<1) return;
+  TCanvas *c = TdrawECanvas->GetCanvas();
+  if(!c) return;
+  TVirtualPad *oldPad = gPad;
+  c->cd();
+  c->Clear();
+  c->SetFillColor(kWhite);
+  c->SetBorderMode(0);
+  const Double_t W = c->GetWw(), H = c->GetWh();
+  c->Range(0, 0, W, H);          // drawing in pixels: angles look right
+  
+  auto keep = [](TObject *o){ o->SetBit(kCanDelete); };
+  auto text = [&](Double_t x, Double_t y, const char *t, Int_t align=12, Int_t col=kBlack){
+    TLatex *l = new TLatex(x, y, t); keep(l);
+    l->SetTextFont(43); l->SetTextSize(UIS(10)); l->SetTextAlign(align); l->SetTextColor(col);
+    l->Draw();
+  };
+  
+  const Double_t rot = TrotLabelNumber->GetNumber();
+  if(!(fabs(rot) < 90.)){
+    text(W/2, H/2, "Rotation must be between -90 and 90 deg", 22, kRed+1);
+    c->Modified(); c->Update(); if(oldPad) oldPad->cd();
+    return;
+  }
+  
+  // layers: thickness in um from mg/cm2 and density
+  vector<Double_t> tUm(nLayers);
+  Double_t totalUm = 0;
+  for(int i=0; i<nLayers; i++){
+    int m = TmatCombo[i]->GetSelected();
+    Double_t dens = (m>=0 && m<(int)Materials.size()) ? Materials[m].dens : 0;
+    tUm[i] = dens>0 ? 10*TthickNumber[i]->GetNumber()/dens : 0;
+    totalUm += tUm[i];
+  }
+  
+  // model coordinates in mm: (z, x), target centre at the origin
+  const Double_t S = TargetSizeMm(rot), h = S/2.;
+  const Double_t r = rot*TMath::Pi()/180.;
+  const Double_t nz = cos(r), nx = -sin(r);      // layer normal
+  const Double_t uz = sin(r), ux = cos(r);       // along the face
+  // drawn thicknesses: to scale if the stack is at least 12% of the width,
+  // otherwise scaled up to that, with a minimum per layer
+  const Double_t minDrawn = 0.015*S, wanted = 0.12*S;
+  vector<Double_t> d(nLayers);
+  Double_t k = (totalUm/1000. >= wanted || totalUm <= 0) ? 1. : wanted/(totalUm/1000.);
+  bool enlarged = false;
+  Double_t T = 0;
+  for(int i=0; i<nLayers; i++){
+    d[i] = tUm[i]/1000.*k;
+    if(d[i] < minDrawn){ d[i] = minDrawn; enlarged = true; }
+    T += d[i];
+  }
+  
+  // bounding box of target and beam spot, plus room for the incoming beam
+  Double_t halfX, sigX, halfY, sigY;
+  BeamSpotMm(halfX, sigX, halfY, sigY);
+  const Double_t beamOuter = halfX + 3*sigX;     // beam band drawn to +-(half + 3 sigma)
+  Double_t zmin=1e30, zmax=-1e30, xmin=1e30, xmax=-1e30;
+  for(Double_t a : {-T/2, T/2}) for(Double_t b : {-h, h}){
+    Double_t z = a*nz + b*uz, x = a*nx + b*ux;
+    zmin=min(zmin,z); zmax=max(zmax,z); xmin=min(xmin,x); xmax=max(xmax,x);
+  }
+  xmin = min(xmin, -beamOuter); xmax = max(xmax, beamOuter);
+  const Double_t span = max(zmax-zmin, xmax-xmin);
+  const Double_t zlo = zmin - 0.55*span, zhi = zmax + 0.2*span;
+  
+  // drawing area: left part of the canvas; legend on the right
+  // (a text line at the top and one at the bottom)
+  const Double_t pad = UIS(5), band = UIS(14), areaW = 0.5*W - 2*pad, areaH = H - 2*pad - 2*band;
+  const Double_t sc = min(areaW/(zhi-zlo), areaH/(xmax-xmin));
+  const Double_t cx = pad + (0 - zlo)*sc;        // pixel position of the target centre
+  const Double_t cy = H/2. - (xmax+xmin)/2.*sc;
+  auto px = [&](Double_t z){ return cx + z*sc; };
+  auto py = [&](Double_t x){ return cy + x*sc; };
+  
+  // beam spot band (behind the target) and beam axis
+  if(beamOuter > 0){
+    Double_t bx[4] = {px(zlo), px(zhi), px(zhi), px(zlo)};
+    Double_t by[4] = {py(-beamOuter), py(-beamOuter), py(beamOuter), py(beamOuter)};
+    TPolyLine *band = new TPolyLine(4, bx, by); keep(band);
+    band->SetFillColor(TColor::GetColor("#dbe9f6")); band->Draw("f");
+    if(halfX > 0){
+      Double_t ix[4] = {px(zlo), px(zhi), px(zhi), px(zlo)};
+      Double_t iy[4] = {py(-halfX), py(-halfX), py(halfX), py(halfX)};
+      TPolyLine *core = new TPolyLine(4, ix, iy); keep(core);
+      core->SetFillColor(TColor::GetColor("#b4d2ee")); core->Draw("f");
+    }
+  }
+  TLine *axis = new TLine(px(zlo), py(0), px(zhi), py(0)); keep(axis);
+  axis->SetLineStyle(2); axis->SetLineColor(kGray+1); axis->Draw();
+  
+  // layers
+  static const char *colours[5] = {"#4477aa", "#ee6677", "#228833", "#ccbb44", "#aa3377"};
+  Double_t a0 = -T/2;
+  for(int i=0; i<nLayers; i++){
+    Double_t a1 = a0 + d[i];
+    Double_t lz[5], lx[5];
+    Double_t aa[4] = {a0, a1, a1, a0}, bb[4] = {-h, -h, h, h};
+    for(int j=0; j<4; j++){ lz[j] = px(aa[j]*nz + bb[j]*uz); lx[j] = py(aa[j]*nx + bb[j]*ux); }
+    lz[4] = lz[0]; lx[4] = lx[0];
+    TPolyLine *fill = new TPolyLine(5, lz, lx); keep(fill);
+    fill->SetFillColor(TColor::GetColor(colours[i%5])); fill->Draw("f");
+    TPolyLine *edge = new TPolyLine(5, lz, lx); keep(edge);
+    edge->SetLineColor(kGray+3); edge->SetLineWidth(1); edge->Draw();
+    a0 = a1;
+  }
+  
+  // incoming beam arrow, up to where the beam axis meets the front face
+  const Double_t zFront = (-T/2)/nz;            // a = z*nz along x=0
+  TArrow *arrow = new TArrow(px(zlo)+UIS(4), py(0), px(zFront)-UIS(3), py(0), 0.012, "|>"); keep(arrow);
+  arrow->SetLineColor(kRed+1); arrow->SetFillColor(kRed+1); arrow->SetLineWidth(2); arrow->Draw();
+  text(px(zlo)+UIS(4), py(0)+UIS(4), "beam", 11, kRed+1);
+  
+  // header and notes
+  char buf[300];
+  sprintf(buf, "Top view, rotation %g#circ", rot);
+  text(pad, H-pad, buf, 13);
+  if(k > 1.0001 || enlarged) text(pad, pad, "layer thickness not to scale", 11, kGray+2);
+  else text(pad, pad, "to scale", 11, kGray+2);
+  // axes: z (beam) to the right, x up
+  {
+    const Double_t ax = 0.5*W - UIS(22), ay = pad + UIS(3), al = UIS(14);
+    TArrow *az = new TArrow(ax, ay, ax+al, ay, 0.008, "|>"); keep(az);
+    TArrow *axx = new TArrow(ax, ay, ax, ay+al, 0.008, "|>"); keep(axx);
+    for(TArrow *a : {az, axx}){ a->SetLineColor(kGray+2); a->SetFillColor(kGray+2); a->Draw(); }
+    text(ax+al+UIS(2), ay, "z", 12, kGray+2);
+    text(ax+UIS(3), ay+al, "x", 13, kGray+2);
+  }
+  
+  // legend
+  const Double_t lx0 = 0.52*W, line = UIS(13);
+  Double_t ly = H - pad;
+  sprintf(buf, "Target %.3g #times %.3g mm", S, S);
+  text(lx0, ly, buf, 13); ly -= line;
+  if(beamOuter > 0){
+    sprintf(buf, "Beam spot x: #pm%.3g mm, #sigma %.3g mm", halfX, sigX);
+    text(lx0, ly, buf, 13, kAzure+2); ly -= line;
+  }
+  for(int i=0; i<nLayers; i++){
+    TBox *sw = new TBox(lx0, ly-UIS(9), lx0+UIS(9), ly); keep(sw);
+    sw->SetFillColor(TColor::GetColor(colours[i%5])); sw->SetLineColor(kGray+3); sw->Draw("l");
+    int m = TmatCombo[i]->GetSelected();
+    const char *name = (m>=0 && m<(int)Materials.size()) ? Materials[m].name.c_str() : "?";
+    Double_t um = tUm[i];
+    if(um >= 1000) sprintf(buf, "%i  %s  %g mg/cm^{2} = %.4g mm", i+1, name, TthickNumber[i]->GetNumber(), um/1000.);
+    else sprintf(buf, "%i  %s  %g mg/cm^{2} = %.4g #mum", i+1, name, TthickNumber[i]->GetNumber(), um);
+    text(lx0+UIS(13), ly, buf, 13);
+    ly -= line;
+  }
+  
+  c->Modified();
+  c->Update();
+  if(oldPad) oldPad->cd();
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+void StopSim::BeamSpotMm(Double_t &halfX, Double_t &sigX, Double_t &halfY, Double_t &sigY){
+  // beam spot of the "spatially extended beam" in mm (0 for a pencil beam):
+  // GPS spreads it uniformly over +-half and adds a Gaussian of width sigma
+  auto toMm = [](TGComboBox *unit){
+    if(unit->GetSelected()==0) return 0.001;	//unit=um
+    else if(unit->GetSelected()==2) return 10.;	//unit=cm
+    return 1.;					//unit=mm
+  };
+  halfX=sigX=halfY=sigY=0;
+  if(!BSizeCheck->IsDown()) return;
+  halfX = BWidthXNumber->GetNumber()*toMm(BWidthXUnit);
+  sigX  = BSigmaXNumber->GetNumber()*toMm(BSigmaXUnit);
+  halfY = BWidthYNumber->GetNumber()*toMm(BWidthYUnit);
+  sigY  = BSigmaYNumber->GetNumber()*toMm(BSigmaYUnit);
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+Double_t StopSim::TargetSizeMm(Double_t rotY){
+  // side length of the (square) target that StopSim is given
+  if(!BSizeCheck->IsDown()) return 10.;
+  Double_t halfX, sigX, halfY, sigY;
+  BeamSpotMm(halfX, sigX, halfY, sigY);
+  Double_t WX=2*(halfX + 7*sigX);
+  Double_t WY=2*(halfY + 7*sigY);
+  // the rotation around Y shortens the target's extent in x by cos(rotY)
+  return max(10., 1.5*max(WX, WY)/fabs(cos(rotY*TMath::Pi()/180.)));
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
 bool StopSim::SetupMacro(){
   if(int(BZnumber->GetNumber())>int(BAnumber->GetNumber())){
     new ShowMessage(gClient->GetRoot(), MainWin,(char*) "You defined the Beam with Z<A. Consider that again maybe..");
@@ -2503,34 +2717,7 @@ bool StopSim::SetupMacro(){
   
   //proper transversal size of the target:
   if(BSizeCheck->IsDown()){
-	//check for the dimension of the beam spot
-	Double_t WXunitFac=1;	//converts to mm
-	if(BWidthXUnit->GetSelected()==0) WXunitFac=0.001;	//unit=um
-	else if(BWidthXUnit->GetSelected()==1) WXunitFac=1;	//unit=mm
-	else if(BWidthXUnit->GetSelected()==2) WXunitFac=10;	//unit=cm
-	  
-	Double_t WYunitFac=1;	//converts to mm
-	if(BWidthYUnit->GetSelected()==0) WYunitFac=0.001;	//unit=um
-	else if(BWidthYUnit->GetSelected()==1) WYunitFac=1;	//unit=mm
-	else if(BWidthYUnit->GetSelected()==2) WYunitFac=10;	//unit=cm
-	  
-	Double_t SXunitFac=1;	//converts to mm
-	if(BSigmaXUnit->GetSelected()==0) SXunitFac=0.001;	//unit=um
-	else if(BSigmaXUnit->GetSelected()==1) SXunitFac=1;	//unit=mm
-	else if(BSigmaXUnit->GetSelected()==2) SXunitFac=10;	//unit=cm
-	  
-	Double_t SYunitFac=1;	//converts to mm
-	if(BSigmaYUnit->GetSelected()==0) SYunitFac=0.001;	//unit=um
-	else if(BSigmaYUnit->GetSelected()==1) SYunitFac=1;	//unit=mm
-	else if(BSigmaYUnit->GetSelected()==2) SYunitFac=10;	//unit=cm
-	  
-	Double_t WX=2*((BWidthXNumber->GetNumber())*WXunitFac + 7*(BSigmaXNumber->GetNumber())*SXunitFac);
-	Double_t WY=2*((BWidthYNumber->GetNumber())*WYunitFac + 7*(BSigmaYNumber->GetNumber())*SYunitFac);
-	
-	// the rotation around Y shortens the target's extent in x by cos(rotY)
-	Double_t NeedeWidth=max(10., 1.5*max(WX, WY)/fabs(cos(rotY*TMath::Pi()/180.)));
-	
-	sprintf(tmp, "/StopSim/target/setTargetSize %f mm\n", NeedeWidth);
+	sprintf(tmp, "/StopSim/target/setTargetSize %f mm\n", TargetSizeMm(rotY));
 	macro.append(tmp);
   }else  macro.append("/StopSim/target/setTargetSize 10. mm\n");
   

@@ -169,10 +169,20 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
            (5.24->5.243) now built in (the test macros no longer define
            them). Same um thickness = different mg/cm2, so the
            references were regenerated
+     - [x] StopSim: CenterAtOrigin for rotated targets: the output origin is
+           now the middle of the target along the beam axis
+           (offset + full thickness/(2 cos rot)); it used full thickness/2,
+           short of the middle by up to ~20% of the thickness at 45 deg.
+           ni10um at 60 deg: mean vertex -9.3 um (0 deg: -4.3 um)
      - [x] form import: starts from StopSim's defaults, reads thickness units,
            applies them with the layer's final material, and lists what
            StopSim would ignore or refuse
-   - [ ] APCAD StopSim form: **2D drawing of the target layers**
+   - [x] APCAD StopSim form: **2D drawing of the target layers** (Target
+         tab, above "Define Material"): top view as StopSimDetectorConstruction
+         builds it (rotation sign checked against the layer centres StopSim
+         prints), beam arrow and beam spot (+-half, 3 sigma), target size as
+         written to the macro; thin layers enlarged ("not to scale"), legend
+         with mg/cm2 and um; redraws on every target change and tab switch
    - [ ] APCAD StopSim form: show the end-of-run summary and the diagnostics
          plots in the app after a run (from the StopSimReport and the
          `Diagnostics/` folder of the output file)
