@@ -183,6 +183,11 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
          prints), beam arrow and beam spot (+-half, 3 sigma), target size as
          written to the macro; thin layers enlarged ("not to scale"), legend
          with mg/cm2 and um; redraws on every target change and tab switch
+   - [x] form: material lists jump to the next material starting with a
+         typed letter (either case, repeat = next); list ~20 rows tall.
+         Imported thicknesses rounded to the shortest mg/cm2 that gives the
+         um the macro wrote (old %f macros: 0.155280 um Au -> 0.3, not
+         0.300001), never by more than 1e-5
    - [ ] APCAD StopSim form: show the end-of-run summary and the diagnostics
          plots in the app after a run (from the StopSimReport and the
          `Diagnostics/` folder of the output file)

@@ -14,6 +14,7 @@
 #include "TGFont.h"
 #include "TSystem.h"
 #include "TMath.h"
+#include "TGListBox.h"
 #include "TCanvas.h"
 #include "TLine.h"
 #include "TBox.h"
@@ -63,6 +64,7 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
     LayerThick[i]=1.;
     ImportMatSet[i]=ImportThickSet[i]=false;
     ImportThickUm[i]=0.;
+    ImportThickTolUm[i]=0.;
   }
   
   //Predefined Materials: the materials StopSim itself defines (StopSimMaterial.cc,
@@ -329,6 +331,7 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 		DefMatButtonHFrame->AddFrame(UserMatCombo, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 		UserMatCombo->Resize(UIS(100),UIS(22));
 		UserMatCombo->Connect("Selected(Int_t)", "StopSim", this, "SelectUserMaterial(Int_t)");
+		UserMatCombo->GetListBox()->GetContainer()->Connect("KeyPressed(TGFrame*,UInt_t,UInt_t)", "StopSim", this, "MaterialListKey(TGFrame*,UInt_t,UInt_t)");
 		
 		RemMatButton = new TGTextButton(DefMatButtonHFrame, "Remove");
 		RemMatButton->SetToolTipText("Remove the user-defined material chosen on the left.\n(Choosing one also shows its definition above.)");
@@ -1717,10 +1720,12 @@ void StopSim::BuildLayerRows(int n){
 	  TmatCombo[i]->AddEntry(const_cast<char*>(Materials[k].name.c_str()),k);
 	}	
 	TmatCombo[i]->Resize(UIS(86),UIS(22));
+	TmatCombo[i]->GetListBox()->Resize(TmatCombo[i]->GetListBox()->GetWidth(), UIS(230));   // ~20 rows instead of 7
 	int sel = MaterialIndex(LayerMatName[i]);
 	if(sel<0) sel = max(0, MaterialIndex("Aluminium"));
 	TmatCombo[i]->Select(sel, kFALSE);
 	TmatCombo[i]->Connect("Selected(Int_t)", "StopSim", this, "DrawTarget()");
+	TmatCombo[i]->GetListBox()->GetContainer()->Connect("KeyPressed(TGFrame*,UInt_t,UInt_t)", "StopSim", this, "MaterialListKey(TGFrame*,UInt_t,UInt_t)");
 	
 	TthickLabel[i] = new TGLabel(THFrame[i],"Thickness:");
 	TthickLabel[i]->SetTextJustify(36);
@@ -1895,6 +1900,7 @@ void StopSim::ResetTarget(){
     LayerThick[i]=1.;
     ImportMatSet[i]=ImportThickSet[i]=false;
     ImportThickUm[i]=0.;
+    ImportThickTolUm[i]=0.;
   }
   ImportWarnings.clear();
   TnumCombo->Select(0, kFALSE);
@@ -2477,6 +2483,40 @@ void StopSim::SaveMacro(){
 
  of << macro << endl;
  of.close();
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+void StopSim::MaterialListKey(TGFrame*, UInt_t keysym, UInt_t){
+  // Open material list + a letter: highlight the next material starting with
+  // it (either case; again = the next one), Return or a click takes it.
+  // ROOT's own search is case sensitive and does not move the selection.
+  if(keysym > 255 || !isalpha((int)keysym)) return;
+  TGFrame *sender = (TGFrame*) gTQSender;
+  TGListBox *lb = 0;
+  for(int i=0; i<nLayers && !lb; i++)
+    if(TmatCombo[i]->GetListBox()->GetContainer()==sender) lb = TmatCombo[i]->GetListBox();
+  if(!lb && UserMatCombo && UserMatCombo->GetListBox()->GetContainer()==sender) lb = UserMatCombo->GetListBox();
+  if(!lb) return;
+  
+  // entries in display order
+  vector<pair<int,string> > entries;
+  TIter next(((TGCompositeFrame*)lb->GetContainer())->GetList());
+  while(TGFrameElement *el = (TGFrameElement*) next()){
+    TGTextLBEntry *e = dynamic_cast<TGTextLBEntry*>(el->fFrame);
+    if(e) entries.push_back(make_pair(e->EntryId(), string(e->GetText()->GetString())));
+  }
+  int n = entries.size(), cur = -1, sel = lb->GetSelected();
+  for(int k=0; k<n; k++) if(entries[k].first == sel) cur = k;
+  const char c = toupper((int)keysym);
+  for(int step=1; step<=n; step++){
+    const pair<int,string> &e = entries[(cur+step+n)%n];
+    if(!e.second.empty() && toupper((unsigned char)e.second[0]) == c){
+      lb->Select(e.first);
+      lb->SetTopEntry(e.first);
+      return;
+    }
+  }
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -3219,8 +3259,24 @@ void StopSim::LoadMacroFile(string tmp_string){
 	  sprintf(msg, "Layer %i: the macro sets no thickness; StopSim then uses 0.1 mm.\n", i+1);
 	  ImportWarnings += msg;
 	}
-	// mg/cm2 = um * (g/cm3) / 10, with the layer's final material
-	TthickNumber[i]->SetNumber(ImportThickUm[i]*Materials[TmatCombo[i]->GetSelected()].dens/10.);
+	// mg/cm2 = um * (g/cm3) / 10, with the layer's final material. The um the
+	// macro wrote are rounded, so show the shortest mg/cm2 that gives back
+	// the same written number (e.g. 0.155280 um Au -> 0.3, not 0.300001),
+	// but never move it by more than 1e-5 of itself.
+	{
+	  Double_t dens = Materials[TmatCombo[i]->GetSelected()].dens;
+	  Double_t mg = ImportThickUm[i]*dens/10.;
+	  Double_t tol = min(ImportThickTolUm[i], 1e-5*fabs(ImportThickUm[i]))*dens/10.*1.0001;
+	  Double_t best = mg;
+	  if(mg > 0){
+	    for(int digits=1; digits<=15; digits++){
+	      Double_t scale = pow(10., digits - 1 - (int)floor(log10(mg)));
+	      Double_t r = round(mg*scale)/scale;
+	      if(fabs(r - mg) <= tol){ best = r; break; }
+	    }
+	  }
+	  TthickNumber[i]->SetNumber(best);
+	}
       }
       SaveLayerState();
       if(killIn2==false && killIn3==false) oKillTrackCombo->Select(0);
@@ -3312,6 +3368,15 @@ void StopSim::ProcessCommand(string cmd, char* arg1, char* arg2, char* arg3, cha
     }else{
       ImportThickUm[layer] = atof(arg1)*u->second;
       ImportThickSet[layer] = true;
+      // precision of the number as written: half a unit of its last digit
+      // (older macros wrote um with %f, i.e. only 6 decimals)
+      string num(arg1), mant = num;
+      int expo = 0;
+      size_t epos = num.find_first_of("eE");
+      if(epos != string::npos){ mant = num.substr(0, epos); expo = atoi(num.c_str()+epos+1); }
+      size_t dot = mant.find('.');
+      int decimals = (dot == string::npos) ? 0 : int(mant.size() - dot - 1);
+      ImportThickTolUm[layer] = 0.5*pow(10., expo - decimals)*u->second;
     }
  }else if(cmd == "/StopSim/target/setTargetRotY"){
       double rot=atof(arg1);

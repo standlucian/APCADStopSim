@@ -108,6 +108,8 @@ public:
   
   void DrawTarget();                     // redraw the 2D view of the target (Target tab)
   
+  void MaterialListKey(TGFrame*, UInt_t keysym, UInt_t mask);   // first-letter search in material lists
+  
   void ToggleGasState();
   
   void ToggleGauss();
@@ -252,6 +254,7 @@ private:
   // macro import: what the macro set for each layer, applied after reading it
   bool ImportMatSet[kMaxLayers], ImportThickSet[kMaxLayers];
   Double_t ImportThickUm[kMaxLayers];
+  Double_t ImportThickTolUm[kMaxLayers];  // half a unit of the last digit the macro wrote
   string ImportWarnings;
   bool killIn2, killIn3, tExitLimit, bExitLimit;
 
