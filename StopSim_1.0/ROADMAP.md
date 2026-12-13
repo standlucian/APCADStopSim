@@ -188,9 +188,62 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
          Imported thicknesses rounded to the shortest mg/cm2 that gives the
          um the macro wrote (old %f macros: 0.155280 um Au -> 0.3, not
          0.300001), never by more than 1e-5
+   - [x] form, Target tab finishing touches (2026-12-13):
+     - thickness unit per layer (mg/cm2 or um); switching converts the
+       number shown, changing the material keeps the number in its unit;
+       the macro still gets um (a um entry is written exactly). Import
+       shows mg/cm2 as before
+     - up/down buttons per layer and a "Reverse" button (the Output tab's
+       kill-tracking layer is not renumbered: it counts from the beam side)
+     - totals under the layers: mg/cm2 and um, and along the beam
+       (/ cos rot) for a rotated target
+     - drawing hatches the layers where unexcited ions are not tracked
+       (Output tab, with Coulex or transfer on)
+     - "Save drawing..." as PNG, PDF, SVG or EPS (vector page sized to the
+       drawing); default name `<output>_target.png`
+     - "Origin at target centre" checkbox moved into the top row to make room
+   - [x] form, Beam tab audit (2026-12-13):
+     - import: a sharp energy (/gps/energy) now sets the unit to MeV; it
+       stayed at MeV/u if the form showed that, so 60 MeV 13C came back
+       as 780 MeV on export
+     - import lists what the form drops (any unknown command, e.g.
+       /gps/ang/..., /gps/ene/type Lin; /gps/direction other than 0 0 1,
+       /gps/pos/centre other than 0, /gps/particle other than ion);
+       /gps/ene/type Mono and /gps/pos/type Point are understood
+     - checks before writing: Z, A >= 1, Z <= A (message said "Z<A"),
+       energy > 0, widths and spot sizes >= 0, ion and reaction counts >= 1
+     - energy-width and beam-spot rows built once and shown/hidden (the
+       width unit menu sat in two rows; hidden widgets left fragments)
+     - Coulex energy range: a width in % is taken of the beam energy (was
+       of the energy plus two bins); shared BeamEnergyMeV/BeamSigmaMeV
+     - initial charge state field removed for now: the form writes
+       `/gps/ion Z A Z 0` (fully stripped, Geant4's default; the old default
+       0 started every ion neutral). Import keeps no other Q and says so.
+       See "To investigate"
    - [ ] APCAD StopSim form: show the end-of-run summary and the diagnostics
          plots in the app after a run (from the StopSimReport and the
          `Diagnostics/` folder of the output file)
+
+## To investigate
+
+- **Initial charge state of the beam ions.** The ions start with Q from
+  `/gps/ion Z A Q`, but Geant4's ion energy loss and StopSim's electronic
+  stopping (`StopSimElStopModel`, `GetChargeSquareRatio`) use the
+  equilibrium effective charge from the first step on; there is no
+  charge-exchange model. ni10um with Q = 0, 3, 6 and the same seed: results
+  agree to ~8 digits (only the first step differs). To find out: where
+  exactly Q still enters; whether non-equilibrium charge states matter for
+  any target StopSim is used for (thin or gas layers, where equilibrium
+  takes longer); whether the form should offer Q again (removed 2026-12-13,
+  Q = Z written).
+- **Target thickness uncertainty, single layer.** How an uncertainty on one
+  layer's thickness propagates into the results (stopping time, reaction
+  vertex depth, exit energies and angles, the lifetime APCAD fits); whether
+  StopSim/APCAD should offer it (e.g. runs at +-1 sigma, or sampling the
+  thickness per event).
+- **Target thickness uncertainty, several layers.** The same for multi-layer
+  targets: each layer's uncertainty and their correlations (e.g. a total
+  thickness known better than its parts), and how they combine.
 
 ## Decisions
 

@@ -108,6 +108,14 @@ public:
   
   void DrawTarget();                     // redraw the 2D view of the target (Target tab)
   
+  void SetThickUnit(Int_t row, Int_t unit);   // a layer's thickness unit menu: 0 mg/cm2, 1 um
+  
+  void MoveLayer();                      // a layer row's up/down button (widget id = 2*row + down)
+  
+  void ReverseLayers();                  // last layer first
+  
+  void SaveTargetDrawing();              // the 2D drawing as PNG/PDF/SVG/EPS
+  
   void MaterialListKey(TGFrame*, UInt_t keysym, UInt_t mask);   // first-letter search in material lists
   
   void ToggleGasState();
@@ -186,7 +194,7 @@ private:
   TGNumberEntryField *pCLXexENumber, *pCLXmaxThetaCOMNumber, *pCLXmaxEnergyClxNumber, *pCLXminEnergyDweikoNumber, *pCLXangleBinningNumber;
   TGNumberEntryField *pCLXenhanceNumber, *pCLXtransM12Number, *pCLXtransM22Number,*pTransferexENumber, *pTransferEnhanceNumber, *oTExitAngleMaxNumber, *oTExitAngleMinNumber, *oBExitAngleMaxNumber, *oBExitAngleMinNumber;
   TGNumberEntryField *oTResNumber, *oTMaxNumber, *BWidthXNumber, *BWidthYNumber, *BSigmaXNumber, *BSigmaYNumber, *TrotLabelNumber;
-  TGNumberEntry *BAnumber, *BZnumber, *BinitChargeNumber, *pCLXexJNumber, *pCLXgsJNumber, *pCLXtransLNumber;
+  TGNumberEntry *BAnumber, *BZnumber, *pCLXexJNumber, *pCLXgsJNumber, *pCLXtransLNumber;
   TGLabel *BprimLabel;
   // running StopSim from the form
   TGHProgressBar *RunProgress;
@@ -203,7 +211,7 @@ private:
   TGNumberEntry *RunThreadsNumber;   // CPU threads (/run/numberOfThreads, 0 = all)
   TGNumberEntry *Bprimnumber, *betaNucNumber, *dDEDXNucnumber, *betaElNumber, *dDEDXElnumber, *uStatNumber;
   TGNumberEntry *pTransferTrecoil_A_number, *pTransferTrecoil_Z_number, *pTransferT_A_number, *pTransferT_Z_number;
-  TGLabel **TthickUnitLabel, **TmatLabel, *DefMatPresLabel, *DefMatPresUnitLabel, *DefMatTempLabel, *pCLXLabel, *pTransferLabel;
+  TGLabel **TmatLabel, *DefMatPresLabel, *DefMatPresUnitLabel, *DefMatTempLabel, *pCLXLabel, *pTransferLabel;
   TGTextEntry *DefMatNameEntry, *DefMatFormEntry, *oFileName, *TransferXSecFileName;
   TGRadioButton *DefMatSolidRadio, *DefMatGasRadio, *oUseTarget, *oUseProjectile;
   TGCheckButton *BEnGaussCheck, *BSizeCheck, *pUseCLX, *pUseTransfer, *oSafeCoulexDweiko, *oSafeCoulexClx, *oForceExc, *oForceTargetLikeExit, *oForceBeamLikeExit, *oTExitAngle, *oBExitAngle;
@@ -236,7 +244,14 @@ private:
   // these keep each layer's material and thickness (mg/cm2) meanwhile.
   static const int kMaxLayers = 5;
   string LayerMatName[kMaxLayers];
-  Double_t LayerThick[kMaxLayers];
+  Double_t LayerThick[kMaxLayers];        // in the layer's unit
+  int LayerUnit[kMaxLayers];              // 0 mg/cm2, 1 um
+  TGComboBox **TthickUnitCombo;
+  Double_t LayerDensity(int i) const;     // g/cm3 of the material layer i shows (0 if none)
+  Double_t LayerMgcm2(int i) const;       // thickness of row i in mg/cm2
+  Double_t LayerUm(int i) const;          // thickness of row i in um
+  void ApplyLayerState();                 // show LayerMatName/LayerThick/LayerUnit in the rows
+  TGLabel *TtotalLabel;                   // total thickness, under the layer rows
   void SaveLayerState();
   void BuildLayerRows(int n);
   void RefreshMaterialCombos();          // after Materials changed
@@ -245,6 +260,8 @@ private:
   void ResetTarget();                    // before loading a macro
   void BeamSpotMm(Double_t &halfX, Double_t &sigX, Double_t &halfY, Double_t &sigY);
   Double_t TargetSizeMm(Double_t rotY);  // what setTargetSize is given
+  Double_t BeamEnergyMeV();              // beam energy in MeV (MeV/u converted)
+  Double_t BeamSigmaMeV();               // width of the Gaussian beam energy in MeV
   TRootEmbeddedCanvas *TdrawECanvas;     // 2D drawing of the target
   bool TargetDrawReady;                  // set at the end of the constructor
   TGComboBox *UserMatCombo;
