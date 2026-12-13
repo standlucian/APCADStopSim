@@ -202,6 +202,10 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
      - "Save drawing..." as PNG, PDF, SVG or EPS (vector page sized to the
        drawing); default name `<output>_target.png`
      - "Origin at target centre" checkbox moved into the top row to make room
+     - rows fitted to the window at the default 1.5 scale (measured): top
+       row "Layers:" / "Rotation (Y):", layer rows "Layer n:", and the
+       along-beam total on a second line (the checkbox, the down arrow and
+       "Save drawing..." were off screen)
    - [x] form, Beam tab audit (2026-12-13):
      - import: a sharp energy (/gps/energy) now sets the unit to MeV; it
        stayed at MeV/u if the form showed that, so 60 MeV 13C came back
@@ -220,6 +224,31 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
        `/gps/ion Z A Z 0` (fully stripped, Geant4's default; the old default
        0 started every ion neutral). Import keeps no other Q and says so.
        See "To investigate"
+     - the isotope is shown next to Z and A (e.g. "11B"), with a hint
+       when A < Z or no element has that Z
+     - Gaussian energy: a small plot right of the energy rows (mean
+       +-4 sigma, +-1 sigma shaded, FWHM in MeV and %), redrawn on any
+       change of energy, width, units or A
+     - beam spot shape: Circle (default; /gps/pos/shape Circle +
+       /gps/pos/radius, sigma_x/sigma_y) or Rectangle (halfx/halfy, GPS's
+       default shape, so older macros import unchanged); import also reads
+       /gps/pos/radius and /gps/pos/sigma_r. Rows relabelled (Radius / Half
+       width X, Half width Y, Sigma X, Sigma Y) with tooltips
+     - beam spot plot right of those rows: beam's-eye view to scale
+       (uniform disc/rectangle smeared by the Gaussians, nominal edge
+       dashed), x projection above, y projection right
+     - "Stop after N recorded reactions" greys out the number of primary
+       ions and shows two optional caps under it: at most N beam ions
+       (/run/beamOn; unticked writes 2147483647 = none) and at most T of
+       run time (s/min/h, /StopSim/run/maxTime in s). Old macros import
+       with their /run/beamOn as the beam-ion cap. The Run progress bar
+       also follows the time limit
+   - [x] StopSim: /StopSim/run/maxTime T (2026-12-13): wall-clock limit;
+         soft stop like Ctrl-C (events in progress finish, output written
+         as usual; a stop on time does not bias the traces). /run/beamOn
+         2147483647 is reported as "no beam-ion limit". Progress lines show
+         "elapsed/limit"; summary gives the limit and "(time limit
+         reached)". References unchanged (all four cases exact)
    - [ ] APCAD StopSim form: show the end-of-run summary and the diagnostics
          plots in the app after a run (from the StopSimReport and the
          `Diagnostics/` folder of the output file)
@@ -244,6 +273,11 @@ silent physics bugs, add clarity and functionality, without breaking APCAD.
 - **Target thickness uncertainty, several layers.** The same for multi-layer
   targets: each layer's uncertainty and their correlations (e.g. a total
   thickness known better than its parts), and how they combine.
+- **Beam dispersion, error propagation.** How the spread of the beam (the
+  energy width, Gaussian sigma; and the spatial spot: radius / half widths
+  and sigmas, which matter for rotated targets) and the uncertainties on
+  them propagate into the results (stopping time, reaction vertex depth,
+  exit energies and angles, the lifetime APCAD fits).
 
 ## Decisions
 

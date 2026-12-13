@@ -4,6 +4,11 @@
 //                                      recorded (written as traces); /run/beamOn
 //                                      then only caps the number of beam ions.
 //                                      0 (default) = off.
+//  /StopSim/run/maxTime T              end the run once T of wall-clock time has
+//                                      passed (after the events in progress);
+//                                      the output is written as usual. 0
+//                                      (default) = off. /run/beamOn 2147483647
+//                                      (the largest) means no beam-ion cap.
 //  /StopSim/run/progressInterval T     print a progress line every T seconds of
 //                                      wall-clock time (default 10 s, 0 = off).
 //  /StopSim/run/diagnosticsPlots B     write <output>_diagnostics.pdf at the end
@@ -18,7 +23,8 @@
 // reactions, since those set the statistical precision.
 //
 // Bookkeeping draws no random numbers; it never changes a result. Stopping
-// on a count (not on what the events looked like) does not bias the traces.
+// on a count or on the time (not on what the events looked like) does not
+// bias the traces.
 //
 // Multithreading: the hooks are called by the worker threads (counters are
 // atomic); BeginRun/EndRun/Summary by the master. Stopping (target reached,
@@ -49,6 +55,8 @@ public:
   void SetReactionTarget(long n) { fTarget = n; }
   long GetReactionTarget() const { return fTarget; }
   void SetProgressInterval(G4double seconds) { fInterval = seconds; }
+  void SetMaxTime(G4double seconds) { fMaxTime = seconds; }
+  G4double GetMaxTime() const { return fMaxTime; }
 
   // hooks
   void BeginRun(long eventsRequested);
@@ -67,6 +75,8 @@ public:
   long GetRecorded() const { return fRecorded; }
   long GetEventsRequested() const { return fRequested; }
   G4bool StoppedOnTarget() const { return fStoppedOnTarget; }
+  G4bool StoppedOnTime() const { return fStoppedOnTime; }
+  G4bool NoEventCap() const;   // /run/beamOn 2147483647
 
   // Ctrl-C / SIGINT / SIGTERM: end the run after the current event and write
   // the output as usual. A second signal terminates immediately.
@@ -89,9 +99,11 @@ private:
   long fTarget = 0;
   G4bool fPrintBuiltin = false;
   G4double fInterval = 10.;   // s
+  G4double fMaxTime = 0.;     // s, 0 = no limit
   long fRequested = 0;
   std::atomic<long> fEvents{0}, fReactions{0}, fRecorded{0};
-  std::atomic<bool> fStoppedOnTarget{false}, fWarnedNoReactions{false}, fStoppedByUser{false};
+  std::atomic<bool> fStoppedOnTarget{false}, fWarnedNoReactions{false}, fStoppedByUser{false},
+                    fStoppedOnTime{false};
   std::chrono::steady_clock::time_point fStart, fLastPrint;
   std::mutex fPrintMutex;   // fLastPrint, progress line
   std::mutex fReactionMutex;
@@ -111,6 +123,7 @@ private:
   G4UIdirectory* fDir;
   G4UIcmdWithAnInteger* fTargetCmd;
   G4UIcmdWithADoubleAndUnit* fIntervalCmd;
+  G4UIcmdWithADoubleAndUnit* fMaxTimeCmd;
   G4UIcmdWithABool* fPlotsCmd;
   G4UIcmdWithABool* fBuiltinCmd;
 };

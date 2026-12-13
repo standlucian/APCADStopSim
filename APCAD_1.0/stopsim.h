@@ -122,11 +122,19 @@ public:
   
   void ToggleGauss();
   
+  void UpdateBeamIsotope();
+  
+  void DrawBeamEnergy();      // Gaussian beam energy, next to the energy rows   // e.g. "11B" next to the beam Z and A
+  
   void ToggleCLX();
   
   void ToggleTransfer();
   
   void ToggleBSize();
+  
+  void SetSpotShape();        // circle or rectangle beam spot: relabel/show rows
+  
+  void DrawBeamSpot();        // beam's-eye view of the spot and its x, y projections
   
   void ToggleReactionTarget();
   
@@ -195,7 +203,7 @@ private:
   TGNumberEntryField *pCLXenhanceNumber, *pCLXtransM12Number, *pCLXtransM22Number,*pTransferexENumber, *pTransferEnhanceNumber, *oTExitAngleMaxNumber, *oTExitAngleMinNumber, *oBExitAngleMaxNumber, *oBExitAngleMinNumber;
   TGNumberEntryField *oTResNumber, *oTMaxNumber, *BWidthXNumber, *BWidthYNumber, *BSigmaXNumber, *BSigmaYNumber, *TrotLabelNumber;
   TGNumberEntry *BAnumber, *BZnumber, *pCLXexJNumber, *pCLXgsJNumber, *pCLXtransLNumber;
-  TGLabel *BprimLabel;
+  TGLabel *BprimLabel, *BIsotopeLabel;
   // running StopSim from the form
   TGHProgressBar *RunProgress;
   TGLabel *RunStatus;
@@ -208,6 +216,14 @@ private:
   void SetRunButtonIdle(bool idle);
   TGCheckButton *BreacCheck;
   TGNumberEntry *BreacNumber;
+  // with a reaction target: optional caps on beam ions (/run/beamOn) and wall-clock time (/StopSim/run/maxTime)
+  TGVerticalFrame *BcapVFrame;
+  TGCheckButton *BcapEvCheck, *BcapTimeCheck;
+  TGNumberEntry *BcapEvNumber;
+  TGNumberEntryField *BcapTimeNumber;
+  TGComboBox *BcapTimeUnit;               // 0 s, 1 min, 2 h
+  void ToggleCaps();
+  Double_t MaxTimeSeconds();
   TGNumberEntry *RunThreadsNumber;   // CPU threads (/run/numberOfThreads, 0 = all)
   TGNumberEntry *Bprimnumber, *betaNucNumber, *dDEDXNucnumber, *betaElNumber, *dDEDXElnumber, *uStatNumber;
   TGNumberEntry *pTransferTrecoil_A_number, *pTransferTrecoil_Z_number, *pTransferT_A_number, *pTransferT_Z_number;
@@ -263,6 +279,12 @@ private:
   Double_t BeamEnergyMeV();              // beam energy in MeV (MeV/u converted)
   Double_t BeamSigmaMeV();               // width of the Gaussian beam energy in MeV
   TRootEmbeddedCanvas *TdrawECanvas;     // 2D drawing of the target
+  TRootEmbeddedCanvas *BEnDrawECanvas;   // Gaussian beam energy distribution
+  TRootEmbeddedCanvas *BSpotDrawECanvas; // beam spot, head on, with projections
+  TGHorizontalFrame *BSpotOuterHFrame;   // spot rows (left) + that plot (right)
+  TGComboBox *BSpotShapeCombo;           // 0 circle (/gps/pos/shape Circle), 1 rectangle (GPS default)
+  bool SpotIsCircle(){ return BSpotShapeCombo && BSpotShapeCombo->GetSelected()==0; }
+  TGHorizontalFrame *BEnOuterHFrame;     // energy rows (left) + that plot (right)
   bool TargetDrawReady;                  // set at the end of the constructor
   TGComboBox *UserMatCombo;
   TGTextButton *RemMatButton;

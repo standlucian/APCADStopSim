@@ -14,6 +14,7 @@
 #include "G4ios.hh"
 
 #include <algorithm>
+#include <climits>
 #include <cmath>
 #include <csignal>
 #include <cstdio>
@@ -64,6 +65,11 @@ G4RunManager* StopSimRunControl::MasterRunManager()
   return G4RunManager::GetRunManager();
 }
 
+G4bool StopSimRunControl::NoEventCap() const
+{
+  return fRequested >= INT_MAX;
+}
+
 G4double StopSimRunControl::Elapsed() const
 {
   return std::chrono::duration<double>(std::chrono::steady_clock::now() - fStart).count();
@@ -74,7 +80,7 @@ void StopSimRunControl::BeginRun(long eventsRequested)
   fRequested = eventsRequested;
   fEvents = fReactions = fRecorded = 0;
   { std::lock_guard<std::mutex> lock(fReactionMutex); fReactionEvents.clear(); fTrimmed = 0; }
-  fStoppedOnTarget = fWarnedNoReactions = fStoppedByUser = false;
+  fStoppedOnTarget = fWarnedNoReactions = fStoppedByUser = fStoppedOnTime = false;
   fStart = fLastPrint = std::chrono::steady_clock::now();
   G4int threads = 1;
 #ifdef G4MULTITHREADED
@@ -82,8 +88,11 @@ void StopSimRunControl::BeginRun(long eventsRequested)
     threads = G4MTRunManager::GetMasterRunManager()->GetNumberOfThreads();
 #endif
   G4cout << "\n[StopSim] Run started on " << threads << (threads == 1 ? " thread" : " threads")
-         << ": up to " << fRequested << " beam ions";
+         << ": ";
+  if (NoEventCap()) G4cout << "no beam-ion limit";
+  else G4cout << "up to " << fRequested << " beam ions";
   if (fTarget > 0) G4cout << ", stopping after " << fTarget << " recorded reactions";
+  if (fMaxTime > 0) G4cout << ", at most " << Duration(fMaxTime) << " (wall clock)";
   G4cout << G4endl;
 }
 
@@ -121,11 +130,20 @@ void StopSimRunControl::EndEvent()
            << " beam ions; the output is written as usual. (Signal again to kill.)" << G4endl;
     MasterRunManager()->AbortRun(true);
   }
+  if (fMaxTime > 0 && !fStoppedOnTime && !fStoppedByUser && !fStoppedOnTarget && Elapsed() >= fMaxTime
+      && !fStoppedOnTime.exchange(true)) {
+    G4cout << "[StopSim] Time limit " << Duration(fMaxTime) << " reached: ending the run after "
+           << nEvents << " beam ions; the output is written as usual." << G4endl;
+    MasterRunManager()->AbortRun(true);
+  }
   if (fTarget > 0 && fReactions == 0 && nEvents >= kNoReactionWarnEvents && !fWarnedNoReactions.exchange(true)) {
     G4cout << "[StopSim] WARNING: no reaction in the first " << nEvents
            << " beam ions. Check the cross-section table (energy range), the reaction"
-              " settings and the enhancement factor. The run continues up to "
-           << fRequested << " beam ions." << G4endl;
+              " settings and the enhancement factor. The run continues";
+    if (!NoEventCap()) G4cout << " up to " << fRequested << " beam ions";
+    else if (fMaxTime > 0) G4cout << " up to the time limit";
+    else G4cout << " with no beam-ion or time limit (stop it by hand)";
+    G4cout << "." << G4endl;
   }
   if (fInterval <= 0) return;
   // never wait: if another thread is printing, it covers this interval
@@ -144,14 +162,24 @@ void StopSimRunControl::PrintProgress(G4bool final)
   const long events = fEvents, reactions = fReactions, recorded = fRecorded;   // snapshot
   const double evRate = t > 0 ? events / t : 0;
   // remaining time: whichever limit is reached first
-  double eta = evRate > 0 ? (fRequested - events) / evRate : NAN;
-  if (fTarget > 0 && recorded > 0 && t > 0) eta = std::min(eta, (fTarget - recorded) / (recorded / t));
+  double eta = (evRate > 0 && !NoEventCap()) ? (fRequested - events) / evRate : NAN;
+  if (fTarget > 0 && recorded > 0 && t > 0) {
+    const double e = (fTarget - recorded) / (recorded / t);
+    eta = std::isnan(eta) ? e : std::min(eta, e);
+  }
+  if (fMaxTime > 0) eta = std::isnan(eta) ? fMaxTime - t : std::min(eta, fMaxTime - t);
 
+  // "elapsed/limit" with a time limit; "beam ions N" without a cap
   char buf[400];
+  G4String time = Duration(t);
+  if (fMaxTime > 0) time += "/" + Duration(fMaxTime);
+  char ions[100];
+  if (NoEventCap()) std::snprintf(ions, sizeof ions, "%ld", events);
+  else std::snprintf(ions, sizeof ions, "%ld/%ld (%.1f%%)", events, fRequested,
+                     fRequested > 0 ? 100. * events / fRequested : 0.);
   std::snprintf(buf, sizeof buf,
-                "[StopSim] %s  beam ions %ld/%ld (%.1f%%)  reactions %ld (%.3g%%)  recorded %ld",
-                Duration(t).c_str(), events, fRequested,
-                fRequested > 0 ? 100. * events / fRequested : 0., reactions,
+                "[StopSim] %s  beam ions %s  reactions %ld (%.3g%%)  recorded %ld",
+                time.c_str(), ions, reactions,
                 events > 0 ? 100. * reactions / events : 0., recorded);
   G4cout << buf;
   if (fTarget > 0) G4cout << "/" << fTarget;
@@ -169,6 +197,12 @@ void StopSimRunControl::EndRun()
     G4cout << "[StopSim] Run stopped early on request." << G4endl;
   else if (fStoppedOnTarget)
     G4cout << "[StopSim] Stopped after reaching " << fTarget << " recorded reactions." << G4endl;
+  else if (fStoppedOnTime) {
+    G4cout << "[StopSim] Stopped at the time limit (" << Duration(fMaxTime) << ")";
+    if (fTarget > 0) G4cout << ": WARNING, only " << fRecorded << " of the requested " << fTarget
+                            << " reactions were recorded";
+    G4cout << "." << G4endl;
+  }
   else if (fTarget > 0)
     G4cout << "[StopSim] WARNING: only " << fRecorded << " of the requested " << fTarget
            << " reactions were recorded before the beam-ion limit (/run/beamOn " << fRequested
@@ -178,21 +212,27 @@ void StopSimRunControl::EndRun()
 G4String StopSimRunControl::Summary() const
 {
   char buf[400];
+  const G4String cap = NoEventCap() ? G4String("no beam-ion limit")
+                                    : G4String("requested up to " + std::to_string(fRequested));
   const long events = fEvents, reactions = fReactions, recorded = fRecorded;   // snapshot
   std::snprintf(buf, sizeof buf,
                 "\n================ StopSim: run summary ================\n"
-                "  beam ions simulated   %ld (requested up to %ld)\n"
+                "  beam ions simulated   %ld (%s)\n"
                 "  reactions             %ld\n"
                 "  recorded reactions    %ld%s\n"
                 "  wall-clock time       %s\n"
                 "======================================================\n",
-                events, fRequested, reactions, recorded,
+                events, cap.c_str(), reactions, recorded,
                 fStoppedByUser ? "  (STOPPED EARLY BY USER)"
                 : fTarget > 0 ? (fStoppedOnTarget ? "  (target reached)" : "  (TARGET NOT REACHED)") : "",
-                Duration(Elapsed()).c_str());
+                (Duration(Elapsed()) + (fStoppedOnTime ? "  (time limit reached)" : "")).c_str());
   G4String s = buf;
   if (fTarget > 0) {
     std::snprintf(buf, sizeof buf, "  reaction target       %ld\n", fTarget);
+    s.insert(s.find("  wall-clock"), buf);
+  }
+  if (fMaxTime > 0) {
+    std::snprintf(buf, sizeof buf, "  time limit            %s\n", Duration(fMaxTime).c_str());
     s.insert(s.find("  wall-clock"), buf);
   }
   return s;
@@ -220,6 +260,16 @@ StopSimRunControlMessenger::StopSimRunControlMessenger(StopSimRunControl* rc) : 
   fIntervalCmd->SetRange("T>=0");
   fIntervalCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
 
+  fMaxTimeCmd = new G4UIcmdWithADoubleAndUnit("/StopSim/run/maxTime", this);
+  fMaxTimeCmd->SetGuidance("End the run once this much wall-clock time has passed (after the events");
+  fMaxTimeCmd->SetGuidance("in progress); the output is written as usual. 0 = off.");
+  fMaxTimeCmd->SetGuidance("/run/beamOn 2147483647 (the largest) then means no beam-ion cap.");
+  fMaxTimeCmd->SetParameterName("T", false);
+  fMaxTimeCmd->SetUnitCategory("Time");
+  fMaxTimeCmd->SetDefaultUnit("s");
+  fMaxTimeCmd->SetRange("T>=0");
+  fMaxTimeCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+
   fPlotsCmd = new G4UIcmdWithABool("/StopSim/run/diagnosticsPlots", this);
   fPlotsCmd->SetGuidance("Write <output>_diagnostics.pdf with the end-of-run plots (default true).");
   fPlotsCmd->SetParameterName("on", true);
@@ -238,6 +288,7 @@ StopSimRunControlMessenger::~StopSimRunControlMessenger()
 {
   delete fTargetCmd;
   delete fIntervalCmd;
+  delete fMaxTimeCmd;
   delete fPlotsCmd;
   delete fBuiltinCmd;
   delete fDir;
@@ -247,6 +298,7 @@ void StopSimRunControlMessenger::SetNewValue(G4UIcommand* cmd, G4String value)
 {
   if (cmd == fTargetCmd) fControl->SetReactionTarget(fTargetCmd->GetNewIntValue(value));
   else if (cmd == fIntervalCmd) fControl->SetProgressInterval(fIntervalCmd->GetNewDoubleValue(value) / s);
+  else if (cmd == fMaxTimeCmd) fControl->SetMaxTime(fMaxTimeCmd->GetNewDoubleValue(value) / s);
   else if (cmd == fPlotsCmd) StopSimDiagnostics::Instance()->SetPlotFile(fPlotsCmd->GetNewBoolValue(value));
   else if (cmd == fBuiltinCmd) fControl->SetPrintBuiltin(fBuiltinCmd->GetNewBoolValue(value));
 }

@@ -21,6 +21,10 @@
 #include "TArrow.h"
 #include "TPolyLine.h"
 #include "TLatex.h"
+#include "TGraph.h"
+#include "TH1F.h"
+#include "TGaxis.h"
+#include "TEllipse.h"
 #include "TGPicture.h"
 #include "TGButton.h"
 #include "TQObject.h"
@@ -64,7 +68,7 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
   MainWin = const_cast<TGWindow*>(main);
   rApp = reinterpret_cast<RootApp*>(const_cast<TGWindow*>(main));
   
-  UserMatCombo=0; RemMatButton=0; TcenterCheck=0; TdrawECanvas=0; TargetDrawReady=false; TtotalLabel=0;
+  UserMatCombo=0; RemMatButton=0; TcenterCheck=0; TdrawECanvas=0; BEnDrawECanvas=0; BSpotDrawECanvas=0; BSpotShapeCombo=0; TargetDrawReady=false; TtotalLabel=0;
   for(int i=0; i<kMaxLayers; i++){
     LayerMatName[i]="Aluminium";
     LayerThick[i]=1.;
@@ -180,7 +184,7 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 	// Number of layers
 	TGHorizontalFrame *TSetupHFrame = new TGHorizontalFrame(tSetupFrame,UIS(119),UIS(26),kHorizontalFrame);
 	tSetupFrame->AddFrame(TSetupHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),UIS(2),UIS(20),UIS(2)));
-		TGLabel *TnumLabel = new TGLabel(TSetupHFrame,"Number of layers:");
+		TGLabel *TnumLabel = new TGLabel(TSetupHFrame,"Layers:");
 		TnumLabel->SetTextJustify(36);
 		TnumLabel->SetMargins(0,0,0,0);
 		TnumLabel->SetWrapLength(-1);
@@ -197,7 +201,7 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 		TnumCombo->Resize(UIS(56),UIS(22));
 		TnumCombo->Connect("Selected(Int_t)", "StopSim", this, "SetLayerNum(Int_t)");	
 		
-		TGLabel *TrotLabel = new TGLabel(TSetupHFrame,"Rotation around Y-axis:");
+		TGLabel *TrotLabel = new TGLabel(TSetupHFrame,"Rotation (Y):");
 		TrotLabel->SetTextJustify(36);
 		TrotLabel->SetMargins(0,0,0,0);
 		TrotLabel->SetWrapLength(-1);
@@ -394,6 +398,15 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 			BAnumber = new TGNumberEntry(BspeciesHFrame, (Double_t) 1,5,-1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAPositive);
 			BspeciesHFrame->AddFrame(BAnumber, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
+			// the isotope the Z and A make, e.g. "11B"
+			BIsotopeLabel = new TGLabel(BspeciesHFrame,"");
+			BIsotopeLabel->SetTextJustify(kTextLeft);
+			BIsotopeLabel->SetMinWidth(UIS(120));
+			BspeciesHFrame->AddFrame(BIsotopeLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(20),UIS(2),UIS(2),UIS(2)));
+			BZnumber->GetNumberEntry()->Connect("TextChanged(char*)", "StopSim", this, "UpdateBeamIsotope()");
+			BAnumber->GetNumberEntry()->Connect("TextChanged(char*)", "StopSim", this, "UpdateBeamIsotope()");
+			UpdateBeamIsotope();
+			
 			// no initial charge state field for now: the ion starts fully stripped
 			// (Q = Z, Geant4's default). See ROADMAP "To investigate".
 			
@@ -407,9 +420,17 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 		BEnGaussCheck->Connect("Clicked()","StopSim",this,"ToggleGauss()");
 		bSetupFrame->AddFrame(BEnGaussCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),UIS(2),UIS(2),UIS(2)));
 		
+		// energy and width rows on the left, the Gaussian drawn on the right
+		BEnOuterHFrame = new TGHorizontalFrame(bSetupFrame,UIS(430),UIS(70),kHorizontalFrame);
+		bSetupFrame->AddFrame(BEnOuterHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,0,0,0,0));
+		TGVerticalFrame *BEnRowsVFrame = new TGVerticalFrame(BEnOuterHFrame);
+		BEnOuterHFrame->AddFrame(BEnRowsVFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,0,0));
+		BEnDrawECanvas = new TRootEmbeddedCanvas("BeamEnergyDrawing", BEnOuterHFrame, UIS(165), UIS(66));
+		BEnOuterHFrame->AddFrame(BEnDrawECanvas, new TGLayoutHints(kLHintsRight | kLHintsTop,UIS(2),UIS(10),UIS(2),UIS(2)));
+		
 		// horizontal frame
-		BEnHFrame = new TGHorizontalFrame(bSetupFrame,UIS(736),UIS(36),kHorizontalFrame);
-		bSetupFrame->AddFrame(BEnHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(20),UIS(2),UIS(2),UIS(2)));
+		BEnHFrame = new TGHorizontalFrame(BEnRowsVFrame,UIS(736),UIS(36),kHorizontalFrame);
+		BEnRowsVFrame->AddFrame(BEnHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),UIS(2),UIS(2),UIS(2)));
 				
 			TGLabel *BEnLabel = new TGLabel(BEnHFrame,"Beam Energy");
 			BEnLabel->SetTextJustify(36);
@@ -429,8 +450,8 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 			BEnUnit->Select(0);
 
 		// horizontal frame
-		BEnGaussHFrame = new TGHorizontalFrame(bSetupFrame,UIS(736),UIS(32),kHorizontalFrame);
-		bSetupFrame->AddFrame(BEnGaussHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),UIS(2),UIS(2),UIS(2)));
+		BEnGaussHFrame = new TGHorizontalFrame(BEnRowsVFrame,UIS(736),UIS(32),kHorizontalFrame);
+		BEnRowsVFrame->AddFrame(BEnGaussHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),UIS(2),UIS(2),UIS(2)));
 		
 			BEnSigmaLabel = new TGLabel(BEnGaussHFrame,"Width Sigma:");
 			BEnSigmaLabel->SetTextJustify(36);
@@ -447,6 +468,13 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 			BEnSigmaUnit->Resize(UIS(65),UIS(22));
 			BEnSigmaUnit->Select(0);
 			
+			// redraw the Gaussian on any change of energy, width, units or A (MeV/u)
+			BEnNumber->Connect("TextChanged(char*)", "StopSim", this, "DrawBeamEnergy()");
+			BEnSigmaNumber->Connect("TextChanged(char*)", "StopSim", this, "DrawBeamEnergy()");
+			BEnUnit->Connect("Selected(Int_t)", "StopSim", this, "DrawBeamEnergy()");
+			BEnSigmaUnit->Connect("Selected(Int_t)", "StopSim", this, "DrawBeamEnergy()");
+			BAnumber->GetNumberEntry()->Connect("TextChanged(char*)", "StopSim", this, "DrawBeamEnergy()");
+			
 		TGHorizontal3DLine *fHorizontal3DLine1459 = new TGHorizontal3DLine(bSetupFrame);
 		bSetupFrame->AddFrame(fHorizontal3DLine1459, new TGLayoutHints(kLHintsExpandX | kLHintsTop,UIS(20),UIS(20),UIS(10),UIS(10)));
 		
@@ -458,81 +486,60 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 		BSizeCheck->Connect("Clicked()","StopSim",this,"ToggleBSize()");
 		bSetupFrame->AddFrame(BSizeCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),UIS(2),UIS(2),UIS(2)));
 		
-		// horizontal frame
-		BWidthXFrame = new TGHorizontalFrame(bSetupFrame,UIS(736),UIS(36),kHorizontalFrame);
-		bSetupFrame->AddFrame(BWidthXFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(20),0,0,0));
-				
-			BWidthXLabel = new TGLabel(BWidthXFrame,"Half width in X-direction");
-			BWidthXLabel->SetTextJustify(36);
-			BWidthXLabel->SetMargins(0,0,0,0);
-			BWidthXLabel->SetWrapLength(-1);
-			
- 			BWidthXNumber = new TGNumberEntryField(BWidthXFrame, -1, 0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
- 			BWidthXNumber->Resize(UIS(60),BWidthXNumber->GetDefaultHeight());
-			
-			BWidthXUnit = new TGComboBox(BWidthXFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-			BWidthXUnit->AddEntry("um",0);
-			BWidthXUnit->AddEntry("mm",1);
-			BWidthXUnit->AddEntry("cm",2);
-			BWidthXUnit->Resize(UIS(50),UIS(22));
-			BWidthXUnit->Select(1);
-			
-			// horizontal frame
-		BSigmaXFrame = new TGHorizontalFrame(bSetupFrame,UIS(736),UIS(36),kHorizontalFrame);
-		bSetupFrame->AddFrame(BSigmaXFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(20),0,0,0));
-				
-			BSigmaXLabel = new TGLabel(BSigmaXFrame,"Diffuseness (Sigma) in X");
-			BSigmaXLabel->SetTextJustify(36);
-			BSigmaXLabel->SetMargins(0,0,0,0);
-			BSigmaXLabel->SetWrapLength(-1);
-			
- 			BSigmaXNumber = new TGNumberEntryField(BSigmaXFrame, -1, 0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
- 			BSigmaXNumber->Resize(UIS(60),BSigmaXNumber->GetDefaultHeight());
-			
-			BSigmaXUnit = new TGComboBox(BSigmaXFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-			BSigmaXUnit->AddEntry("um",0);
-			BSigmaXUnit->AddEntry("mm",1);
-			BSigmaXUnit->AddEntry("cm",2);
-			BSigmaXUnit->Resize(UIS(50),UIS(22));
-			BSigmaXUnit->Select(1);
-			
-		// horizontal frame
-		BWidthYFrame = new TGHorizontalFrame(bSetupFrame,UIS(736),UIS(36),kHorizontalFrame);
-		bSetupFrame->AddFrame(BWidthYFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(20),0,0,0));
-				
-			BWidthYLabel = new TGLabel(BWidthYFrame,"Half width in Y-direction");
-			BWidthYLabel->SetTextJustify(36);
-			BWidthYLabel->SetMargins(0,0,0,0);
-			BWidthYLabel->SetWrapLength(-1);
-			
- 			BWidthYNumber = new TGNumberEntryField(BWidthYFrame, -1, 0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
- 			BWidthYNumber->Resize(UIS(60),BWidthYNumber->GetDefaultHeight());
-			
-			BWidthYUnit = new TGComboBox(BWidthYFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-			BWidthYUnit->AddEntry("um",0);
-			BWidthYUnit->AddEntry("mm",1);
-			BWidthYUnit->AddEntry("cm",2);
-			BWidthYUnit->Resize(UIS(50),UIS(22));
-			BWidthYUnit->Select(1);
-
-		// horizontal frame
-		BSigmaYFrame = new TGHorizontalFrame(bSetupFrame,UIS(736),UIS(36),kHorizontalFrame);
-		bSetupFrame->AddFrame(BSigmaYFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,UIS(20),0,0,0));
-				
-			BSigmaYLabel = new TGLabel(BSigmaYFrame,"Diffuseness (Sigma) in Y");
-			BSigmaYLabel->SetTextJustify(36);
-			BSigmaYLabel->SetMargins(0,0,0,0);
-			BSigmaYLabel->SetWrapLength(-1);
-			
- 			BSigmaYNumber = new TGNumberEntryField(BSigmaYFrame, -1, 0, TGNumberFormat::kNESReal,TGNumberFormat::kNEAPositive);
- 			BSigmaYNumber->Resize(UIS(60),BSigmaYNumber->GetDefaultHeight());
-			
-			BSigmaYUnit = new TGComboBox(BSigmaYFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
-			BSigmaYUnit->AddEntry("um",0);
-			BSigmaYUnit->AddEntry("mm",1);
-			BSigmaYUnit->AddEntry("cm",2);
-			BSigmaYUnit->Resize(UIS(50),UIS(22));
-			BSigmaYUnit->Select(1);		
+		// spot rows on the left, the spot drawn on the right (all hidden for a pencil beam)
+		BSpotOuterHFrame = new TGHorizontalFrame(bSetupFrame,UIS(430),UIS(120),kHorizontalFrame);
+		bSetupFrame->AddFrame(BSpotOuterHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsExpandX,0,0,0,0));
+		TGVerticalFrame *BSpotRowsVFrame = new TGVerticalFrame(BSpotOuterHFrame);
+		BSpotOuterHFrame->AddFrame(BSpotRowsVFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,0,0));
+		BSpotDrawECanvas = new TRootEmbeddedCanvas("BeamSpotDrawing", BSpotOuterHFrame, UIS(120), UIS(120));
+		BSpotOuterHFrame->AddFrame(BSpotDrawECanvas, new TGLayoutHints(kLHintsRight | kLHintsTop,UIS(2),UIS(10),UIS(2),UIS(2)));
+		
+		// one row: a label in a fixed-width box (so the numbers line up), number, unit
+		auto spotRow = [&](const char *text, TGLabel *&label, TGNumberEntryField *&number, TGComboBox *&unit) -> TGHorizontalFrame* {
+			TGHorizontalFrame *row = new TGHorizontalFrame(BSpotRowsVFrame,UIS(300),UIS(26),kHorizontalFrame);
+			BSpotRowsVFrame->AddFrame(row, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),0,0,0));
+			TGHorizontalFrame *box = new TGHorizontalFrame(row,UIS(80),UIS(22),kHorizontalFrame | kFixedWidth);
+			row->AddFrame(box, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+			label = new TGLabel(box,text);
+			box->AddFrame(label, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,0,0,0,0));
+			number = new TGNumberEntryField(row, -1, 0, TGNumberFormat::kNESReal,TGNumberFormat::kNEANonNegative);
+			number->Resize(UIS(60),number->GetDefaultHeight());
+			number->Connect("TextChanged(char*)", "StopSim", this, "DrawBeamSpot()");
+			row->AddFrame(number, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+			unit = new TGComboBox(row,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
+			unit->AddEntry("um",0);
+			unit->AddEntry("mm",1);
+			unit->AddEntry("cm",2);
+			unit->Resize(UIS(50),UIS(22));
+			unit->Select(1);
+			unit->Connect("Selected(Int_t)", "StopSim", this, "DrawBeamSpot()");
+			row->AddFrame(unit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+			return row;
+		};
+		
+		TGHorizontalFrame *BShapeFrame = new TGHorizontalFrame(BSpotRowsVFrame,UIS(300),UIS(26),kHorizontalFrame);
+		BSpotRowsVFrame->AddFrame(BShapeFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),0,0,0));
+			TGHorizontalFrame *BShapeBox = new TGHorizontalFrame(BShapeFrame,UIS(80),UIS(22),kHorizontalFrame | kFixedWidth);
+			BShapeFrame->AddFrame(BShapeBox, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+			BShapeBox->AddFrame(new TGLabel(BShapeBox,"Shape"), new TGLayoutHints(kLHintsLeft | kLHintsCenterY,0,0,0,0));
+			BSpotShapeCombo = new TGComboBox(BShapeFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
+			BSpotShapeCombo->AddEntry("Circle",0);
+			BSpotShapeCombo->AddEntry("Rectangle",1);
+			BSpotShapeCombo->Resize(UIS(114),UIS(22));
+			BSpotShapeCombo->Select(0, kFALSE);
+			BSpotShapeCombo->Connect("Selected(Int_t)", "StopSim", this, "SetSpotShape()");
+			BShapeFrame->AddFrame(BSpotShapeCombo, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+		
+		// GPS (/gps/pos/type Beam): x = uniform over the circle or the rectangle,
+		// plus a Gaussian of sigma_x; the same in y
+		BWidthXFrame = spotRow("Radius", BWidthXLabel, BWidthXNumber, BWidthXUnit);
+		BWidthYFrame = spotRow("Half width Y", BWidthYLabel, BWidthYNumber, BWidthYUnit);
+		BSigmaXFrame = spotRow("Sigma X", BSigmaXLabel, BSigmaXNumber, BSigmaXUnit);
+		BSigmaYFrame = spotRow("Sigma Y", BSigmaYLabel, BSigmaYNumber, BSigmaYUnit);
+		BWidthXNumber->SetToolTipText("Circle: radius of the uniformly filled disc (/gps/pos/radius).\nRectangle: half width in x (/gps/pos/halfx); the spot is uniform over +-this.");
+		BWidthYNumber->SetToolTipText("Half width in y (/gps/pos/halfy); the spot is uniform over +-this.");
+		BSigmaXNumber->SetToolTipText("Gaussian smearing added to each ion's x (/gps/pos/sigma_x).\nWith radius / half width 0 the spot is a pure Gaussian.");
+		BSigmaYNumber->SetToolTipText("Gaussian smearing added to each ion's y (/gps/pos/sigma_y).\nWith radius / half width 0 the spot is a pure Gaussian.");
 		
 		
 		TGHorizontal3DLine *fHorizontal3DLine1452 = new TGHorizontal3DLine(bSetupFrame);
@@ -556,7 +563,7 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 		bSetupFrame->AddFrame(BreacHFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(20),UIS(2),UIS(2),UIS(2)));
 		
 			BreacCheck = new TGCheckButton(BreacHFrame,"Stop after");
-			BreacCheck->SetToolTipText("End the run once this many reactions have been recorded (written as traces).\nThe number of primary ions above is then only an upper limit.");
+			BreacCheck->SetToolTipText("End the run once this many reactions have been recorded (written as traces).\nThe run can also be capped on beam ions or time (rows below).");
 			BreacCheck->Connect("Clicked()","StopSim",this,"ToggleReactionTarget()");
 			BreacHFrame->AddFrame(BreacCheck, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			
@@ -567,27 +574,44 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
 			BreacHFrame->AddFrame(BreacLabel, new TGLayoutHints(kLHintsLeft | kLHintsTop | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 			BreacNumber->SetState(kFALSE);
 		
+		// caps for a run that ends on the reaction target (shown with it)
+		BcapVFrame = new TGVerticalFrame(bSetupFrame);
+		bSetupFrame->AddFrame(BcapVFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(42),UIS(2),0,UIS(2)));
+			TGHorizontalFrame *BcapEvFrame = new TGHorizontalFrame(BcapVFrame);
+			BcapVFrame->AddFrame(BcapEvFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,0,0));
+			BcapEvCheck = new TGCheckButton(BcapEvFrame,"At most");
+			BcapEvCheck->SetState(kButtonDown);
+			BcapEvCheck->SetToolTipText("Also end the run after this many beam ions (/run/beamOn),\neven if the reaction target is not reached.");
+			BcapEvCheck->Connect("Clicked()","StopSim",this,"ToggleCaps()");
+			BcapEvFrame->AddFrame(BcapEvCheck, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+			BcapEvNumber = new TGNumberEntry(BcapEvFrame, (Double_t) 10000000,10,-1, TGNumberFormat::kNESInteger, TGNumberFormat::kNEAPositive, TGNumberFormat::kNELLimitMinMax, 1, 2147483646);
+			BcapEvFrame->AddFrame(BcapEvNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+			BcapEvFrame->AddFrame(new TGLabel(BcapEvFrame,"beam ions"), new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+			
+			TGHorizontalFrame *BcapTimeFrame = new TGHorizontalFrame(BcapVFrame);
+			BcapVFrame->AddFrame(BcapTimeFrame, new TGLayoutHints(kLHintsLeft | kLHintsTop,0,0,0,0));
+			BcapTimeCheck = new TGCheckButton(BcapTimeFrame,"At most");
+			BcapTimeCheck->SetToolTipText("Also end the run after this much wall-clock time (/StopSim/run/maxTime),\neven if the reaction target is not reached. The events in progress are\nfinished and the output is written as usual.");
+			BcapTimeCheck->Connect("Clicked()","StopSim",this,"ToggleCaps()");
+			BcapTimeFrame->AddFrame(BcapTimeCheck, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+			BcapTimeNumber = new TGNumberEntryField(BcapTimeFrame, -1, 60, TGNumberFormat::kNESReal, TGNumberFormat::kNEAPositive);
+			BcapTimeNumber->Resize(UIS(60),BcapTimeNumber->GetDefaultHeight());
+			BcapTimeFrame->AddFrame(BcapTimeNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+			BcapTimeUnit = new TGComboBox(BcapTimeFrame,-1,kHorizontalFrame | kSunkenFrame | kDoubleBorder | kOwnBackground);
+			BcapTimeUnit->AddEntry("s",0);
+			BcapTimeUnit->AddEntry("min",1);
+			BcapTimeUnit->AddEntry("h",2);
+			BcapTimeUnit->Resize(UIS(50),UIS(22));
+			BcapTimeUnit->Select(1, kFALSE);
+			BcapTimeFrame->AddFrame(BcapTimeUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+			BcapTimeFrame->AddFrame(new TGLabel(BcapTimeFrame,"of run time"), new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
+		
 		// widgets of the optional rows (shown/hidden by ToggleGauss/ToggleBSize)
 
 	BEnGaussHFrame->AddFrame(BEnSigmaLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 	BEnGaussHFrame->AddFrame(BEnSigmaNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(15),UIS(2),UIS(2),UIS(2)));
 	BEnGaussHFrame->AddFrame(BEnSigmaUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 
-	BWidthXFrame->AddFrame(BWidthXLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
-	BWidthXFrame->AddFrame(BWidthXNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(12),UIS(2),UIS(2),UIS(2)));
-	BWidthXFrame->AddFrame(BWidthXUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
-	
-	BSigmaXFrame->AddFrame(BSigmaXLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
-	BSigmaXFrame->AddFrame(BSigmaXNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(10),UIS(2),UIS(2),UIS(2)));
-	BSigmaXFrame->AddFrame(BSigmaXUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
-	
-	BWidthYFrame->AddFrame(BWidthYLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
-	BWidthYFrame->AddFrame(BWidthYNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(12),UIS(2),UIS(2),UIS(2)));
-	BWidthYFrame->AddFrame(BWidthYUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
-	
-	BSigmaYFrame->AddFrame(BSigmaYLabel, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
-	BSigmaYFrame->AddFrame(BSigmaYNumber, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(10),UIS(2),UIS(2),UIS(2)));
-	BSigmaYFrame->AddFrame(BSigmaYUnit, new TGLayoutHints(kLHintsLeft | kLHintsCenterY,UIS(2),UIS(2),UIS(2),UIS(2)));
 		
 /// Physics Setup
 	pSetupFrame = TabFrame->AddTab("Physics");
@@ -1486,6 +1510,7 @@ StopSim::StopSim(const TGWindow *p, const TGWindow *main) : TGTransientFrame(p,m
   ToggleTransfer();
   ToggleGauss();
   ToggleBSize();
+  ToggleReactionTarget();
   
   TargetDrawReady = true;   // every widget the drawing reads exists now
   DrawTarget();
@@ -1643,6 +1668,23 @@ void StopSim::CheckRun(){
         size_t r = text.find("recorded ");
         if(r!=string::npos && sscanf(text.c_str()+r, "recorded %lf/%lf", &rec, &tgt)==2 && tgt>0)
           frac = std::max(frac, rec/tgt);
+        // with a time limit the line starts "elapsed/limit" (h:mm:ss or m:ss)
+        size_t sl = text.find('/');
+        if(sl!=string::npos && sl < b){
+          auto secs = [](const string &t){
+            double v = 0; size_t p = 0;
+            while(p < t.size()){
+              size_t q = t.find(':', p);
+              v = 60*v + atof(t.substr(p, q==string::npos ? string::npos : q-p).c_str());
+              if(q==string::npos) break;
+              p = q+1;
+            }
+            return v;
+          };
+          size_t e = text.find(' ', sl);
+          double lim = secs(text.substr(sl+1, e==string::npos ? string::npos : e-sl-1));
+          if(lim > 0) frac = std::max(frac, secs(text.substr(0, sl))/lim);
+        }
         RunProgress->SetPosition(100.*std::min(frac,1.));
       }
       RunStatus->SetText(text.c_str());
@@ -1870,7 +1912,7 @@ void StopSim::BuildLayerRows(int n){
 	THFrame[i] = new TGHorizontalFrame(TListFrame,UIS(469),UIS(26),kHorizontalFrame);
 	TListFrame->AddFrame(THFrame[i], new TGLayoutHints(kLHintsLeft | kLHintsTop,UIS(2),UIS(2),UIS(2),UIS(2)));
 	
-	sprintf(tmpchar, "Layer %i: Material", i+1);
+	sprintf(tmpchar, "Layer %i:", i+1);
 	
 	TmatLabel[i] = new TGLabel(THFrame[i],tmpchar);
 	TmatLabel[i]->SetTextJustify(36);
@@ -1885,7 +1927,7 @@ void StopSim::BuildLayerRows(int n){
 	for(unsigned int k=0; k<Materials.size(); k++){
 	  TmatCombo[i]->AddEntry(const_cast<char*>(Materials[k].name.c_str()),k);
 	}	
-	TmatCombo[i]->Resize(UIS(86),UIS(22));
+	TmatCombo[i]->Resize(UIS(110),UIS(22));
 	TmatCombo[i]->GetListBox()->Resize(TmatCombo[i]->GetListBox()->GetWidth(), UIS(230));   // ~20 rows instead of 7
 	int sel = MaterialIndex(LayerMatName[i]);
 	if(sel<0) sel = max(0, MaterialIndex("Aluminium"));
@@ -2112,30 +2154,303 @@ void StopSim::ToggleGasState(){
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
+void StopSim::UpdateBeamIsotope(){
+  int Z = int(BZnumber->GetNumber()), A = int(BAnumber->GetNumber());
+  string txt;
+  if(Z<1 || Z>109) txt = "(no element with Z = " + to_string(Z) + ")";
+  else{
+    string sym = ELU[Z];
+    sym.erase(0, sym.find_first_not_of(' '));   // ELU pads " W"
+    txt = to_string(A) + sym;
+    if(A<Z) txt += "  (A < Z?)";
+  }
+  BIsotopeLabel->SetText(txt.c_str());
+  bSetupFrame->Layout();   // the row itself is sized by the tab: re-lay that out
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
 void StopSim::ToggleGauss(){
   // the width row is built once; only shown or hidden here (adding and
   // removing its widgets left them in two rows and drawn where they were)
-  if(BEnGaussCheck->IsDown()) bSetupFrame->ShowFrame(BEnGaussHFrame);
-  else bSetupFrame->HideFrame(BEnGaussHFrame);
+  TGCompositeFrame *rows = (TGCompositeFrame*)BEnGaussHFrame->GetParent();
+  if(BEnGaussCheck->IsDown()){
+    rows->ShowFrame(BEnGaussHFrame);
+    BEnOuterHFrame->ShowFrame(BEnDrawECanvas);
+  }else{
+    rows->HideFrame(BEnGaussHFrame);
+    BEnOuterHFrame->HideFrame(BEnDrawECanvas);
+  }
   Layout();
+  DrawBeamEnergy();
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+void StopSim::DrawBeamEnergy(){
+  // the Gaussian the form writes (/gps/ene/type Gauss): mean E, sigma, +-4 sigma
+  // shown, +-1 sigma shaded
+  if(!TargetDrawReady || !BEnDrawECanvas || !BEnGaussCheck->IsDown()) return;
+  TCanvas *c = BEnDrawECanvas->GetCanvas();
+  if(!c) return;
+  TVirtualPad *oldPad = gPad;
+  c->cd();
+  c->Clear();
+  c->SetFillColor(kWhite);
+  c->SetBorderMode(0);
+  c->SetMargin(0.05, 0.05, 0.30, 0.18);
+  
+  const Double_t E = BeamEnergyMeV(), s = BeamSigmaMeV();
+  if(!(E > 0) || !(s > 0)){
+    TLatex *l = new TLatex(0.5, 0.5, "Energy and sigma must be > 0"); l->SetBit(kCanDelete);
+    l->SetNDC(); l->SetTextFont(43); l->SetTextSize(UIS(9)); l->SetTextAlign(22); l->SetTextColor(kRed+1);
+    l->Draw();
+  }else{
+    const Double_t x0 = E - 4*s, x1 = E + 4*s;
+    TH1F *fr = c->DrawFrame(x0, 0, x1, 1.08);
+    fr->GetYaxis()->SetLabelSize(0); fr->GetYaxis()->SetTickLength(0);
+    fr->GetXaxis()->SetNdivisions(504);
+    fr->GetXaxis()->SetLabelFont(43); fr->GetXaxis()->SetLabelSize(UIS(9));
+    fr->GetXaxis()->SetLabelOffset(0.02);
+    fr->GetXaxis()->SetTickLength(0.06);
+    
+    const int n = 161;
+    TGraph *band = new TGraph(), *curve = new TGraph(n);
+    band->SetBit(kCanDelete); curve->SetBit(kCanDelete);
+    for(int i=0; i<n; i++){
+      Double_t u = -4. + 8.*i/(n-1);
+      curve->SetPoint(i, E + u*s, exp(-0.5*u*u));
+      if(fabs(u) <= 1. + 1e-9) band->SetPoint(band->GetN(), E + u*s, exp(-0.5*u*u));
+    }
+    band->SetPoint(band->GetN(), E + s, 0);
+    band->SetPoint(band->GetN(), E - s, 0);
+    band->SetFillColor(TColor::GetColor("#cfe0f3"));
+    band->Draw("F");
+    curve->SetLineColor(TColor::GetColor("#1f5fa8")); curve->SetLineWidth(2);
+    curve->Draw("L");
+    
+    char tb[120];
+    sprintf(tb, "FWHM %.3g MeV (%.2g%%)", 2.35482*s, 235.482*s/E);
+    TLatex *l = new TLatex(0.5, 0.97, tb); l->SetBit(kCanDelete);
+    l->SetNDC(); l->SetTextFont(43); l->SetTextSize(UIS(9)); l->SetTextAlign(23);
+    l->Draw();
+  }
+  c->Modified(); c->Update();
+  if(oldPad) oldPad->cd();
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
 void StopSim::ToggleReactionTarget(){
-  // with a reaction target, the beam-ion number only caps the run
-  BreacNumber->SetState(BreacCheck->IsDown());
-  BprimLabel->SetText(BreacCheck->IsDown() ? "Max. number of primary Ions" : "Number of primary Ions");
-  ((TGCompositeFrame*)BprimLabel->GetParent())->Layout();
+  // with a reaction target, the beam-ion number is replaced by the optional caps below it
+  const bool on = BreacCheck->IsDown();
+  BreacNumber->SetState(on);
+  Bprimnumber->SetState(!on);
+  if(on) BprimLabel->Disable(); else BprimLabel->Enable();
+  if(on) bSetupFrame->ShowFrame(BcapVFrame);
+  else bSetupFrame->HideFrame(BcapVFrame);
+  ToggleCaps();
+  Layout();
+}
+
+void StopSim::ToggleCaps(){
+  BcapEvNumber->SetState(BcapEvCheck->IsDown());
+  BcapTimeNumber->SetState(BcapTimeCheck->IsDown());
+  BcapTimeUnit->SetEnabled(BcapTimeCheck->IsDown());
+}
+
+Double_t StopSim::MaxTimeSeconds(){
+  const Double_t f[3] = {1., 60., 3600.};
+  int u = BcapTimeUnit->GetSelected();
+  return BcapTimeNumber->GetNumber()*f[(u>=0 && u<3) ? u : 0];
 }
 
 void StopSim::ToggleBSize(){
-  for(TGFrame *row : {(TGFrame*)BWidthXFrame, (TGFrame*)BSigmaXFrame, (TGFrame*)BWidthYFrame, (TGFrame*)BSigmaYFrame}){
-    if(BSizeCheck->IsDown()) bSetupFrame->ShowFrame(row);
-    else bSetupFrame->HideFrame(row);
+  if(BSizeCheck->IsDown()) bSetupFrame->ShowFrame(BSpotOuterHFrame);
+  else bSetupFrame->HideFrame(BSpotOuterHFrame);
+  SetSpotShape();   // lays out, draws the spot and the target
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+void StopSim::SetSpotShape(){
+  // circle: one radius (the x row), no y half width
+  TGCompositeFrame *rows = (TGCompositeFrame*)BWidthYFrame->GetParent();
+  if(SpotIsCircle()){
+    BWidthXLabel->SetText("Radius");
+    rows->HideFrame(BWidthYFrame);
+  }else{
+    BWidthXLabel->SetText("Half width X");
+    rows->ShowFrame(BWidthYFrame);
   }
   Layout();
+  DrawBeamSpot();
   DrawTarget();   // the target size follows the beam spot
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
+
+void StopSim::DrawBeamSpot(){
+  // Beam's-eye view of the spot (beam coming towards the viewer: x right,
+  // y up), to scale, with its projections on x (above) and y (right). The
+  // density is computed on a grid: the uniform disc or rectangle (cells
+  // partly inside count their fraction), smeared by the Gaussians.
+  if(!TargetDrawReady || !BSpotDrawECanvas || !BSizeCheck->IsDown()) return;
+  TCanvas *c = BSpotDrawECanvas->GetCanvas();
+  if(!c) return;
+  TVirtualPad *oldPad = gPad;
+  c->cd();
+  c->Clear();
+  c->SetFillColor(kWhite);
+  c->SetBorderMode(0);
+  const Double_t W = c->GetWw(), H = c->GetWh();
+  c->Range(0, 0, W, H);
+  auto keep = [](TObject *o){ o->SetBit(kCanDelete); };
+  auto text = [&](Double_t x, Double_t y, const char *t, Int_t align, Int_t col=kBlack){
+    TLatex *l = new TLatex(x, y, t); keep(l);
+    l->SetTextFont(43); l->SetTextSize(UIS(9)); l->SetTextAlign(align); l->SetTextColor(col);
+    l->Draw();
+  };
+  
+  Double_t hx, sx, hy, sy;
+  BeamSpotMm(hx, sx, hy, sy);
+  const bool circle = SpotIsCircle();
+  if(!(hx >= 0 && hy >= 0 && sx >= 0 && sy >= 0) || (hx==0 && hy==0 && sx==0 && sy==0)){
+    text(W/2, H/2, hx==0 && hy==0 && sx==0 && sy==0 ? "All zero: pencil beam" : "Negative size", 22, kRed+1);
+    c->Modified(); c->Update(); if(oldPad) oldPad->cd();
+    return;
+  }
+  // half range shown, the same on both axes (to scale)
+  const Double_t L = 1.05*max(hx + 3.5*sx, hy + 3.5*sy);
+  
+  // layout in pixels: main square, x projection above, y projection right
+  const Double_t lm = UIS(4), bm = UIS(16), band = UIS(24), gap = UIS(3);
+  const Double_t m = min(W - lm - band - gap - UIS(2), H - bm - band - gap - UIS(2));
+  const Double_t x0 = lm, y0 = bm;                 // main square, lower left
+  auto px = [&](Double_t v){ return x0 + (v + L)/(2*L)*m; };
+  auto py = [&](Double_t v){ return y0 + (v + L)/(2*L)*m; };
+  
+  // density grid
+  const int n = 64;
+  const Double_t d = 2*L/n;
+  vector<Double_t> g(n*n, 0.);
+  const int sub = 4;
+  for(int i=0; i<n; i++) for(int j=0; j<n; j++){
+    int in = 0;
+    for(int a=0; a<sub; a++) for(int b=0; b<sub; b++){
+      Double_t x = -L + (i + (a+0.5)/sub)*d, y = -L + (j + (b+0.5)/sub)*d;
+      if(circle) in += (x*x + y*y <= hx*hx) ? 1 : 0;
+      else       in += (fabs(x) <= hx && fabs(y) <= hy) ? 1 : 0;
+    }
+    g[i*n+j] = in;
+  }
+  // a zero radius / half width is a point (or a line): put it in the centre cells
+  bool any = false;
+  for(Double_t v : g) if(v > 0){ any = true; break; }
+  if(!any){
+    auto idx = [&](Double_t h){ int k = int(floor((h + L)/d)); return max(0, min(n-1, k)); };
+    int i0 = idx(-hx), i1 = idx(hx), j0 = idx(-hy), j1 = idx(hy);
+    if(circle){ i0 = i1 = idx(0); j0 = j1 = idx(0); }
+    for(int i=i0; i<=i1; i++) for(int j=j0; j<=j1; j++) g[i*n+j] = 1;
+  }
+  // Gaussian smearing, separable
+  auto smear = [&](Double_t sig, bool alongX){
+    if(!(sig > 0.25*d)) return;
+    int K = int(ceil(4*sig/d));
+    vector<Double_t> k(2*K+1);
+    for(int t=-K; t<=K; t++) k[t+K] = exp(-0.5*(t*d/sig)*(t*d/sig));
+    vector<Double_t> out(n*n, 0.);
+    for(int i=0; i<n; i++) for(int j=0; j<n; j++){
+      Double_t v = g[i*n+j];
+      if(v == 0) continue;
+      for(int t=-K; t<=K; t++){
+        int ii = alongX ? i+t : i, jj = alongX ? j : j+t;
+        if(ii<0 || ii>=n || jj<0 || jj>=n) continue;
+        out[ii*n+jj] += v*k[t+K];
+      }
+    }
+    g.swap(out);
+  };
+  smear(sx, true);
+  smear(sy, false);
+  Double_t gmax = 0;
+  for(Double_t v : g) gmax = max(gmax, v);
+  
+  // head-on map: 12 shades white -> blue, runs of equal shade drawn as one box
+  const int nLev = 12;
+  static int shade[nLev+1] = {0};
+  if(!shade[1]){
+    for(int l=1; l<=nLev; l++){
+      Double_t f = Double_t(l)/nLev;
+      shade[l] = TColor::GetColor(Int_t(255 - f*(255-31)), Int_t(255 - f*(255-95)), Int_t(255 - f*(255-168)));
+    }
+  }
+  for(int j=0; j<n; j++){
+    int i = 0;
+    while(i < n){
+      // rounded: the faint far tails (below half a shade) stay white
+      int lev = int(g[i*n+j]/gmax*nLev + 0.5);
+      int i2 = i+1;
+      while(i2 < n && int(g[i2*n+j]/gmax*nLev + 0.5) == lev) i2++;
+      if(lev > 0){
+        TBox *bx = new TBox(px(-L + i*d), py(-L + j*d), px(-L + i2*d), py(-L + (j+1)*d)); keep(bx);
+        bx->SetFillColor(shade[min(lev, nLev)]); bx->SetLineWidth(0);
+        bx->Draw();
+      }
+      i = i2;
+    }
+  }
+  // nominal edge of the disc / rectangle
+  if(hx > 0 && (circle || hy > 0)){
+    if(circle){
+      TEllipse *e = new TEllipse(px(0), py(0), hx/(2*L)*m, hx/(2*L)*m); keep(e);
+      e->SetFillStyle(0); e->SetLineStyle(2); e->SetLineColor(kGray+2);
+      e->Draw();
+    }else{
+      TBox *e = new TBox(px(-hx), py(-hy), px(hx), py(hy)); keep(e);
+      e->SetFillStyle(0); e->SetLineStyle(2); e->SetLineColor(kGray+2);
+      e->Draw("l");
+    }
+  }
+  TBox *fr = new TBox(x0, y0, x0+m, y0+m); keep(fr);
+  fr->SetFillStyle(0); fr->SetLineColor(kGray+1);
+  fr->Draw("l");
+  
+  // projections, from the grid, peak scaled to the band
+  vector<Double_t> pxv(n, 0.), pyv(n, 0.);
+  for(int i=0; i<n; i++) for(int j=0; j<n; j++){ pxv[i] += g[i*n+j]; pyv[j] += g[i*n+j]; }
+  const Double_t mx = *max_element(pxv.begin(), pxv.end()), my = *max_element(pyv.begin(), pyv.end());
+  const Int_t fillC = TColor::GetColor("#cfe0f3"), lineC = TColor::GetColor("#1f5fa8");
+  auto profile = [&](const vector<Double_t> &p, Double_t pmax, bool top){
+    // closed polygon along the band's baseline, through the cell centres
+    vector<Double_t> X, Y;
+    const Double_t base = top ? y0 + m + gap : x0 + m + gap;
+    auto put = [&](Double_t along, Double_t h){
+      if(top){ X.push_back(along); Y.push_back(base + h); }
+      else   { X.push_back(base + h); Y.push_back(along); }
+    };
+    const Double_t s0 = top ? x0 : y0;
+    put(s0, 0);
+    for(int i=0; i<n; i++) put(s0 + (i+0.5)*m/n, p[i]/pmax*(band - UIS(2)));
+    put(s0 + m, 0);
+    TPolyLine *f = new TPolyLine(X.size(), X.data(), Y.data()); keep(f);
+    f->SetFillColor(fillC); f->Draw("f");
+    TPolyLine *l = new TPolyLine(X.size(), X.data(), Y.data()); keep(l);
+    l->SetLineColor(lineC); l->SetLineWidth(2); l->Draw();
+  };
+  profile(pxv, mx, true);
+  profile(pyv, my, false);
+  
+  // x axis in mm under the map; the y axis has the same scale
+  TGaxis *ax = new TGaxis(x0, y0, x0+m, y0, -L, L, 504, ""); keep(ax);
+  ax->SetLabelFont(43); ax->SetLabelSize(UIS(9)); ax->SetLabelOffset(0.03);
+  ax->SetTickSize(0.03); ax->SetLineColor(kGray+1);
+  ax->Draw();
+  text(x0 + m + gap + band/2, y0 + m + gap + band*0.70, "x, y", 22, kGray+2);
+  text(x0 + m + gap + band/2, y0 + m + gap + band*0.25, "mm", 22, kGray+2);
+  
+  c->Modified(); c->Update();
+  if(oldPad) oldPad->cd();
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -2680,10 +2995,10 @@ void StopSim::DrawTarget(){
     int n = sprintf(tb, "Total: %.4g mg/cm2 = %.4g um", mg, um);
     if(fabs(rot) < 90. && fabs(rot) > 1e-9){
       Double_t cr = cos(rot*TMath::Pi()/180.);
-      sprintf(tb+n, ";  along beam: %.4g mg/cm2 = %.4g um", mg/cr, um/cr);
+      sprintf(tb+n, "\nAlong beam: %.4g mg/cm2 = %.4g um", mg/cr, um/cr);   // 2nd line: one line overflows
     }
     TtotalLabel->SetText(tb);
-    ((TGCompositeFrame*)TtotalLabel->GetParent())->Layout();
+    tSetupFrame->Layout();   // the row's height changes with the 2nd line
   }
   
   TCanvas *c = TdrawECanvas->GetCanvas();
@@ -2862,7 +3177,8 @@ void StopSim::DrawTarget(){
 
 void StopSim::BeamSpotMm(Double_t &halfX, Double_t &sigX, Double_t &halfY, Double_t &sigY){
   // beam spot of the "spatially extended beam" in mm (0 for a pencil beam):
-  // GPS spreads it uniformly over +-half and adds a Gaussian of width sigma
+  // GPS spreads it uniformly over +-half (circle: over the disc of radius
+  // half, returned in both) and adds a Gaussian of width sigma
   auto toMm = [](TGComboBox *unit){
     if(unit->GetSelected()==0) return 0.001;	//unit=um
     else if(unit->GetSelected()==2) return 10.;	//unit=cm
@@ -2872,7 +3188,7 @@ void StopSim::BeamSpotMm(Double_t &halfX, Double_t &sigX, Double_t &halfY, Doubl
   if(!BSizeCheck->IsDown()) return;
   halfX = BWidthXNumber->GetNumber()*toMm(BWidthXUnit);
   sigX  = BSigmaXNumber->GetNumber()*toMm(BSigmaXUnit);
-  halfY = BWidthYNumber->GetNumber()*toMm(BWidthYUnit);
+  halfY = SpotIsCircle() ? halfX : BWidthYNumber->GetNumber()*toMm(BWidthYUnit);   // circle: the radius
   sigY  = BSigmaYNumber->GetNumber()*toMm(BSigmaYUnit);
 }
 
@@ -2918,9 +3234,11 @@ bool StopSim::SetupMacro(){
     else if(!(BEnNumber->GetNumber() > 0)) bad = "The beam energy must be larger than 0.";
     else if(BEnGaussCheck->IsDown() && !(BEnSigmaNumber->GetNumber() >= 0)) bad = "The width of the beam energy must not be negative.";
     else if(BSizeCheck->IsDown() && !(BWidthXNumber->GetNumber() >= 0 && BSigmaXNumber->GetNumber() >= 0 &&
-                                      BWidthYNumber->GetNumber() >= 0 && BSigmaYNumber->GetNumber() >= 0))
-      bad = "The beam spot half widths and sigmas must not be negative.";
-    else if(Bprimnumber->GetNumber() < 1) bad = "The number of primary ions must be at least 1.";
+                                      (SpotIsCircle() || BWidthYNumber->GetNumber() >= 0) && BSigmaYNumber->GetNumber() >= 0))
+      bad = "The beam spot radius / half widths and sigmas must not be negative.";
+    else if(!BreacCheck->IsDown() && Bprimnumber->GetNumber() < 1) bad = "The number of primary ions must be at least 1.";
+    else if(BreacCheck->IsDown() && BcapEvCheck->IsDown() && BcapEvNumber->GetNumber() < 1) bad = "The cap on beam ions must be at least 1.";
+    else if(BreacCheck->IsDown() && BcapTimeCheck->IsDown() && !(MaxTimeSeconds() > 0)) bad = "The time cap must be larger than 0.";
     else if(BreacCheck->IsDown() && BreacNumber->GetNumber() < 1) bad = "The number of recorded reactions to stop after must be at least 1.";
     if(!bad.empty()){
       bad = "Beam tab: " + bad;
@@ -3280,6 +3598,12 @@ bool StopSim::SetupMacro(){
 	sprintf(unit, "cm");
       }
       
+      if(SpotIsCircle()){
+	// uniform over the disc, then the Gaussians in x and y (no sigma_r: it sets both)
+	macro.append("/gps/pos/shape Circle\n");
+	sprintf(tmp, "/gps/pos/radius %f %s\n", BWidthXNumber->GetNumber(), unit);
+	macro.append(tmp);
+      }else{
       sprintf(tmp, "/gps/pos/halfx %f %s\n", BWidthXNumber->GetNumber(), unit);
       macro.append(tmp);
       
@@ -3293,6 +3617,7 @@ bool StopSim::SetupMacro(){
       
       sprintf(tmp, "/gps/pos/halfy %f %s\n", BWidthYNumber->GetNumber(), unit);
       macro.append(tmp);
+      }
       
       if(BSigmaXUnit->GetSelected()==0){	//unit=um
 	sprintf(unit, "micrometer");
@@ -3340,11 +3665,19 @@ bool StopSim::SetupMacro(){
   sprintf(tmp, "/gps/ion %i %i %i 0\n", int(BZnumber->GetNumber()), int(BAnumber->GetNumber()), int(BZnumber->GetNumber()));
   macro.append(tmp);
   
+  // with a reaction target: /run/beamOn is the optional beam-ion cap
+  // (2147483647, the largest, = none) and /StopSim/run/maxTime the time cap
+  long beamOn = long(Bprimnumber->GetNumber());
   if(BreacCheck->IsDown()){
     sprintf(tmp, "\n/StopSim/run/stopAfterReactions %i", int(BreacNumber->GetNumber()));
     macro.append(tmp);
+    if(BcapTimeCheck->IsDown()){
+      sprintf(tmp, "\n/StopSim/run/maxTime %g s", MaxTimeSeconds());
+      macro.append(tmp);
+    }
+    beamOn = BcapEvCheck->IsDown() ? long(BcapEvNumber->GetNumber()) : 2147483647L;
   }
-  sprintf(tmp, "\n/run/beamOn %i\n", int(Bprimnumber->GetNumber()));
+  sprintf(tmp, "\n/run/beamOn %ld\n", beamOn);
   macro.append(tmp);
   
   return true;
@@ -3395,8 +3728,11 @@ void StopSim::LoadMacroFile(string tmp_string){
       BEnGaussCheck->SetState(kButtonUp); 
       ToggleGauss();
       BSizeCheck->SetState(kButtonUp); 
+      BSpotShapeCombo->Select(0, kFALSE);   // circle, the form's default
       ToggleBSize();
       BreacCheck->SetState(kButtonUp);
+      BcapEvCheck->SetState(kButtonUp);     // a macro with a reaction target sets it by its /run/beamOn
+      BcapTimeCheck->SetState(kButtonUp);
       ToggleReactionTarget();
       RunThreadsNumber->SetNumber(0);   // all threads unless the macro sets /run/numberOfThreads
       ResetTarget();                    // StopSim's target defaults; drops user materials
@@ -3707,7 +4043,27 @@ void StopSim::ProcessCommand(string cmd, char* arg1, char* arg2, char* arg3, cha
    ToggleBSize();
  }else if(cmd == "/gps/pos/type" && string(arg1)=="Beam"){ //spatially extended beam
    BSizeCheck->SetState(kButtonDown);
+   BSpotShapeCombo->Select(1, kFALSE);   // GPS's default shape; /gps/pos/shape Circle may follow
    ToggleBSize();
+ }else if(cmd == "/gps/pos/shape"){
+   if(string(arg1)=="Circle") BSpotShapeCombo->Select(0, kFALSE);
+   else{
+     BSpotShapeCombo->Select(1, kFALSE);
+     ImportWarnings += "Beam: /gps/pos/shape " + string(arg1) + " is read as a rectangle (GPS treats every beam shape but Circle so).\n";
+   }
+   SetSpotShape();
+ }else if(cmd == "/gps/pos/radius"){
+   BWidthXNumber->SetNumber(atof(arg1));
+   if(string(arg2) == "micrometer" || string(arg2) == "um")  BWidthXUnit->Select(0);
+   else if(string(arg2) == "mm")  BWidthXUnit->Select(1);
+   else if(string(arg2) == "cm")  BWidthXUnit->Select(2);
+ }else if(cmd == "/gps/pos/sigma_r"){
+   for(TGNumberEntryField *f : {BSigmaXNumber, BSigmaYNumber}) f->SetNumber(atof(arg1));
+   for(TGComboBox *u : {BSigmaXUnit, BSigmaYUnit}){
+     if(string(arg2) == "micrometer" || string(arg2) == "um")  u->Select(0);
+     else if(string(arg2) == "mm")  u->Select(1);
+     else if(string(arg2) == "cm")  u->Select(2);
+   }
  }else if(cmd == "/gps/pos/centre"){
    // the form always writes 0 0 0
    if(atof(arg1)!=0 || atof(arg2)!=0 || atof(arg3)!=0)
@@ -3766,7 +4122,30 @@ void StopSim::ProcessCommand(string cmd, char* arg1, char* arg2, char* arg3, cha
    if(string(arg3)!="" && atoi(arg3)!=atoi(arg1))
      ImportWarnings += "Beam: initial charge state " + string(arg3) + " is not kept; the form writes Q = Z = " + string(arg1) + " (fully stripped; practically no effect on the stopping).\n";
  }else if(cmd == "/run/beamOn"){
-   Bprimnumber->SetNumber(atoi(arg1));
+   // 2147483647 (the largest) = no beam-ion cap behind a reaction target
+   long n = atol(arg1);
+   if(n >= 2147483647L) BcapEvCheck->SetState(kButtonUp);
+   else{
+     Bprimnumber->SetNumber(n);
+     BcapEvNumber->SetNumber(n);
+     BcapEvCheck->SetState(kButtonDown);
+   }
+   ToggleCaps();
+ }else if(cmd == "/StopSim/run/maxTime"){
+   // shown in the largest unit that keeps the number whole
+   string u = arg2;
+   Double_t sec = atof(arg1);
+   if(u=="ms") sec *= 1e-3;
+   else if(u=="min" || u=="minute") sec *= 60.;
+   else if(u=="h" || u=="hour") sec *= 3600.;
+   else if(u!="" && u!="s" && u!="second") ImportWarnings += "Run: /StopSim/run/maxTime unit '" + u + "' not understood; the number is read as seconds.\n";
+   if(sec > 0){
+     int unit = (fmod(sec, 3600.)==0) ? 2 : (fmod(sec, 60.)==0) ? 1 : 0;
+     BcapTimeNumber->SetNumber(sec/(unit==2 ? 3600. : unit==1 ? 60. : 1.));
+     BcapTimeUnit->Select(unit, kFALSE);
+     BcapTimeCheck->SetState(kButtonDown);
+   }else BcapTimeCheck->SetState(kButtonUp);
+   ToggleCaps();
  }else if(cmd == "/run/numberOfThreads"){
    RunThreadsNumber->SetNumber(std::max(0, atoi(arg1)));
  }else if(cmd == "/StopSim/run/stopAfterReactions"){
